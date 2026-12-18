@@ -48,7 +48,7 @@ function heroStats(h) {
   h.model = heroModel(h);
 }
 // 3D-Figur des Helden (wird mit dem Editor E2 erweitert).
-function heroModel(h) { return Object.assign({}, MODEL.hero, { weapon: CLASSES[h.cls].weapon }); }
+function heroModel(h) { return typeof lookModel === 'function' && h.look ? lookModel(h) : Object.assign({}, MODEL.hero, { weapon: CLASSES[h.cls].weapon }); }
 // Schaden würfeln: Vielfaches, Talent-Bonus der Fähigkeit (qPct …), kritischer Treffer = doppelt.
 function roll(h, mult, key) {
   const crit = Math.random() * 100 < h.crit;
@@ -70,6 +70,7 @@ function onKill(e) {
 }
 function gainXp(h, n) {
   if (h.lvl >= LVL_MAX) return;
+  n = Math.round(n * (1 + mod(h, 'xpPct') / 100));   // Mensch: mehr Erfahrung
   h.xp += n;
   floats.push({ x: h.x, y: h.y, h: 30, t: 1, txt: '+' + n + ' EP', c: 13 });
   while (h.lvl < LVL_MAX && h.xp >= LVL_XP[h.lvl - 1]) { h.xp -= LVL_XP[h.lvl - 1]; h.lvl++; levelUp(h); }
@@ -197,6 +198,7 @@ function drawSkills() {
 window.addEventListener('keydown', e => { const k = e.key.toUpperCase(); if (KEYS.includes(k) && !e.repeat) cast(k); });
 // Fingerdruck auf einen Knopf: sofort auslösen (zählt nicht als Tippen/Zoom, Joystick läuft weiter).
 function rpgDown(sx, sy) {
+  if (charDown(sx, sy)) return true;                // Editor / Knöpfe Held, Talente (char.js)
   if (shopOpen) { shopTap(sx, sy); return true; }   // offener Laden schluckt alle Tipps
   if (questDown(sx, sy)) return true;               // Quest-Fenster / Quest-Anzeige
   const s = slotAt(sx, sy);
@@ -356,6 +358,7 @@ function updateRpg(dt) {
   for (let i = rings.length - 1; i >= 0; i--) if ((rings[i].t -= dt) <= 0) rings.splice(i, 1);
   updateLoot(dt);
   updateQuest(dt);
+  updateChar(dt);
   if ((saveT -= dt) <= 0) { saveT = 2; saveGame(); }
   if (sel.wantShop && sel.tx === null) { sel.wantShop = false; if (dist(sel, merchant) <= SHOP_R + 8) shopOpen = true; }
   if (shopOpen && dist(sel, merchant) > SHOP_R + 20) shopOpen = false;

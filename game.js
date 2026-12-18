@@ -1,7 +1,7 @@
 // Fantasy – Stufe 1. Reines JS + Canvas, kein Build.
 'use strict';
 
-const VERSION = 'v0.38';
+const VERSION = 'v0.39';
 
 // DawnBringer 16 (freie Palette). Index -> Farbe.
 const PAL = ['#140c1c', '#442434', '#30346d', '#4e4a4e', '#854c30', '#346524', '#d04648', '#757161',
@@ -303,11 +303,11 @@ function updateCam(dt) {
   if (cam.fly > 0) {            // Flug: weich auf Standard-Zoom und zum Held
     const k = 1 - Math.exp(-6 * dt);
     cam.zoom += (zDef() - cam.zoom) * k;
-    cam.x += (sel.x - cam.x) * k; cam.y += (sel.y - 8 - cam.y) * k;
+    cam.x += (sel.x - cam.x) * k; cam.y += (sel.y - 8 + camLift - cam.y) * k;
     cam.fly -= dt;
   } else if (following()) {
     const k = 1 - Math.exp(-8 * dt);
-    cam.x += (sel.x - cam.x) * k; cam.y += (sel.y - 8 - cam.y) * k;
+    cam.x += (sel.x - cam.x) * k; cam.y += (sel.y - 8 + camLift - cam.y) * k;
   }
   clampCam();
 }
@@ -333,6 +333,7 @@ function drawUI() {
   drawBar();
   drawRpg();
   drawQuest();
+  drawChar();
   drawMute();
   drawGear();
   drawFloats();
@@ -340,6 +341,7 @@ function drawUI() {
   drawVersion();
   if (shopOpen) drawShop();                   // Laden-Fenster (rpg.js) liegt über allem
   drawDialog();                               // Quest-Fenster (quest.js)
+  drawEditor();                               // Charakter-Editor (char.js)
 }
 // 3D: Welt per WebGL, darüber diese Leinwand durchsichtig für Figuren (vorerst 2D-Bilder), Balken, Knöpfe.
 function draw3d() {

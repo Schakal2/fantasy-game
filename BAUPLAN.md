@@ -398,7 +398,7 @@ Als Spieler will ich meinen Held selbst gestalten, damit er meiner ist.
 - [ ] Rassen sehen anders aus (Zwerg klein und breit mit Bart, Elf groß mit spitzen Ohren, Ork grün mit Hauern) und haben je einen kleinen Vorteil (Mensch +10 % Erfahrung, Zwerg +20 Leben, Elf +8 Tempo, Ork +2 Schaden)
 - [ ] Die Figur ändert sich sofort sichtbar
 
-Status: offen
+Status: in Arbeit (gebaut, wartet auf Test)
 
 ### E3 Talentbäume
 Als Spieler will ich mit Talentpunkten meinen eigenen Spielstil bauen, damit kein Held wie der andere ist.

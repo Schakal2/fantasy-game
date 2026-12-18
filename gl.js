@@ -190,7 +190,8 @@ function unitMesh(m, u, tc) {
   const M = u.model || MODEL[u.kind || 'hero'], S = M.s, ca = Math.cos(u.rd), sa = Math.sin(u.rd);
   const lunge = u.swing > 0 ? 2.5 : 0;
   const col = c => u.flash > 0 ? 15 : u.frozen > 0 ? 13 : c === 'X' ? tc[0] : c === 'Y' ? tc[1] : c;   // Treffer: alles weiß
-  const place = q => { const x = (q[0] + lunge) * S, z = q[2] * S; return [u.x + x * ca - z * sa, q[1] * S, u.y + x * sa + z * ca]; };
+  const SW = S * (M.wide || 1), SY = S * (M.sy || 1);                                  // Rasse: breiter / größer
+  const place = q => { const x = (q[0] + lunge) * SW, z = q[2] * SW; return [u.x + x * ca - z * sa, q[1] * SY, u.y + x * sa + z * ca]; };
   const rot = (px, py, t) => q => { const dx = q[0] - px, dy = q[1] - py, c = Math.cos(t), s = Math.sin(t); return place([px + dx * c - dy * s, py + dx * s + dy * c, q[2]]); };
   // Schatten
   const sh = [];
@@ -214,7 +215,18 @@ function unitMesh(m, u, tc) {
   m.tbox(-2, 11, -2, 2, 15, 2, col(M.skin), place);                          // Kopf
   m.tbox(2, 13, -1.2, 2.2, 14, -0.4, col(0), place);                         // Augen
   m.tbox(2, 13, 0.4, 2.2, 14, 1.2, col(0), place);
-  if (M.hat !== null) m.tbox(-2.3, 14, -2.3, 2.3, 16.5, 2.3, col(M.hat), place);   // Helm
+  if (M.hat != null) m.tbox(-2.3, 14, -2.3, 2.3, 16.5, 2.3, col(M.hat), place);     // Helm (Gegner, Figuren im Lager)
+  // Held: Kopf nach Wahl im Editor
+  if (M.head === 'helm') { m.tbox(-2.3, 14, -2.3, 2.3, 16.5, 2.3, col(10), place); m.tbox(2, 12.3, -0.3, 2.6, 14.5, 0.3, col(10), place); }
+  if (M.head === 'hair') { m.tbox(-2.2, 14.6, -2.2, 2.2, 15.8, 2.2, col(M.hairC), place); m.tbox(-2.4, 11, -2.2, -1.2, 15.8, 2.2, col(M.hairC), place); }
+  if (M.head === 'hood') {
+    m.tbox(-2.6, 15, -2.6, 2.4, 17, 2.6, col('Y'), place); m.tbox(-2.6, 10.5, -2.6, -1.4, 17, 2.6, col('Y'), place);
+    m.tbox(-1.4, 11, -2.6, 2.4, 17, -2.1, col('Y'), place); m.tbox(-1.4, 11, 2.1, 2.4, 17, 2.6, col('Y'), place);
+  }
+  if (M.head === 'grukk') { m.tbox(-2.4, 14, -2.4, 2.4, 17, 2.4, col(6), place); m.tbox(-0.6, 15.5, -4, 0.6, 19, -2.4, col(15), place); m.tbox(-0.6, 15.5, 2.4, 0.6, 19, 4, col(15), place); }
+  if (M.tusks) { m.tbox(2, 11, -1.4, 2.8, 12.6, -0.8, col(15), place); m.tbox(2, 11, 0.8, 2.8, 12.6, 1.4, col(15), place); }   // Hauer
+  if (M.beard) m.tbox(1.8, 10, -1.7, 2.6, 13, 1.7, col(M.hairC), place);                       // Bart
+  if (M.ears) { m.tbox(-0.6, 13, -3, 0.6, 15.8, -2, col(M.skin), place); m.tbox(-0.6, 13, 2, 0.6, 15.8, 3, col(M.skin), place); }   // Elfenohren
   if (M.tusks) { m.tbox(1.6, 11, -1.4, 2.6, 12, -0.8, col(15), place); m.tbox(1.6, 11, 0.8, 2.6, 12, 1.4, col(15), place); }   // Hauer
   const arm = u.swing > 0 ? 1.4 : 0.3 + step * 0.5;                         // Schwertarm schwingt beim Schlag nach vorn
   m.tbox(-1, 6, -4.4, 1, 11, -3, col(M.arms), rot(0, 10.5, -step * 0.8));    // linker Arm
