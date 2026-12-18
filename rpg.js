@@ -18,7 +18,7 @@ const CLASSES = {
     W: { name: 'Schlachtruf', short: 'Ruf', type: 'heal', heal: 25, healLvl: 5, r: 64, cd: 12, mana: 25, lvl: 1 },
     E: { name: 'Ansturm', short: 'Sturm', type: 'dash', dmg: 1.5, r: 96, cd: 8, mana: 20, lvl: 1 },
     R: { name: 'Wirbelwind', short: 'Wirbel', type: 'spin', dmg: 0.6, r: 24, time: 2, tick: 0.25, cd: 30, mana: 40, lvl: 6 } } },
-  hunter: { name: 'Jäger', hp: 95, dmg: 9, range: 64, cd: 1.1, mana: 70, weapon: 'bow', shot: 15, skills: {
+  hunter: { name: 'Jäger', hp: 95, dmg: 10, range: 64, cd: 1.0, mana: 70, weapon: 'bow', shot: 15, skills: {
     Q: { name: 'Gezielter Schuss', short: 'Schuss', type: 'strike', dmg: 3, cd: 6, mana: 15, lvl: 1 },
     W: { name: 'Verband', short: 'Verband', type: 'heal', heal: 20, healLvl: 5, r: 48, cd: 12, mana: 20, lvl: 1 },
     E: { name: 'Rückzug', short: 'Rückzug', type: 'blink', away: true, dist: 64, cd: 8, mana: 15, lvl: 1 },

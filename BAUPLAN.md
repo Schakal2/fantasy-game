@@ -484,7 +484,7 @@ Als Entwickler will ich messen, ob die Klassen gleich stark sind, damit kein Hel
 - [ ] Seite `tools/balance.html`: jede Klasse auf Level 1, 5 und 10 gegen jeden Gegnertyp, je 100 Kämpfe; Siegquote und Kampfdauer
 - [ ] Ergebnis steht in `BALANCE.md`; Klassen liegen beim Schaden pro Sekunde höchstens 15 % auseinander (sonst Werte anpassen)
 
-Status: offen
+Status: in Arbeit (gebaut, wartet auf Test)
 
 ---
 
