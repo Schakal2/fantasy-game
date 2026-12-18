@@ -1,7 +1,7 @@
 // Fantasy – Stufe 1. Reines JS + Canvas, kein Build.
 'use strict';
 
-const VERSION = 'v0.2';
+const VERSION = 'v0.3';
 
 // DawnBringer 16 (freie Palette). Index -> Farbe.
 const PAL = ['#140c1c', '#442434', '#30346d', '#4e4a4e', '#854c30', '#346524', '#d04648', '#757161',
@@ -107,8 +107,67 @@ function buildMap() {
 }
 buildMap();
 
+// ---------- Sprites als Code-Daten ----------
+// Ein Zeichen = ein Pixel. Hex-Ziffer = Palettenindex, '.' = durchsichtig,
+// 'X'/'Y' = Teamfarbe hell/dunkel (Farbtausch: ein Sprite, mehrere Figuren).
+const SPR_HERO = [
+  '......0000......',
+  '.....0aaaa0.....',
+  '....0afaaaa0....',
+  '....0a0000a0....',
+  '....0cc0c0c0....',
+  '....0cccccc0....',
+  '.....0cccc0..f..',
+  '...00XXXXXX00f..',
+  '..0cXXXYYXXXc0f.',
+  '..0c0XXYYXX0c9f.',
+  '..00.XXYYXX.090.',
+  '....0XXXXXX0.0..',
+  '....04444440....',
+  '....0Y0..0Y0....',
+  '....0Y0..0Y0....',
+  '....000..000....',
+];
+function makeSprite(rows, X, Y) {
+  const c = document.createElement('canvas'); c.width = rows[0].length; c.height = rows.length;
+  const q = c.getContext('2d');
+  rows.forEach((row, y) => [...row].forEach((ch, x) => {
+    if (ch === '.') return;
+    q.fillStyle = PAL[ch === 'X' ? X : ch === 'Y' ? Y : parseInt(ch, 16)];
+    q.fillRect(x, y, 1, 1);
+  }));
+  return c;
+}
+
+// ---------- Held ----------
+const walkable = t => t === GRASS || t === FOREST;
+const tileAt = (wx, wy) => {
+  const tx = Math.floor(wx / T), ty = Math.floor(wy / T);
+  return tx < 0 || ty < 0 || tx >= MW || ty >= MH ? WATER : map[ty * MW + tx];
+};
+// Nächstes Graskachel-Feld zu einer Wunschposition (spiralförmig suchen).
+function findGrass(tx, ty) {
+  for (let r = 0; r < MW; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+    const x = tx + dx, y = ty + dy;
+    if (x >= 0 && y >= 0 && x < MW && y < MH && map[y * MW + x] === GRASS) return [x * T + T / 2, y * T + T / 2];
+  }
+  return [tx * T, ty * T];
+}
+function makeHero(tx, ty, X, Y) {
+  const [x, y] = findGrass(tx, ty);
+  return { x, y, img: makeSprite(SPR_HERO, X, Y) };   // x/y = Fußpunkt in Welt-Pixeln
+}
+const hero = makeHero(MW >> 1, MH >> 1, 6, 1);         // Rot
+
+function drawUnit(u) {
+  // Schatten, dann Figur mit Füßen auf (x, y).
+  g.fillStyle = 'rgba(20,12,28,.45)';
+  g.beginPath(); g.ellipse(u.x, u.y - 1, 6, 2, 0, 0, 7); g.fill();
+  g.drawImage(u.img, Math.round(u.x - 8), Math.round(u.y - 16));
+}
+
 // ---------- Kamera ----------
-const cam = { x: MW * T / 2, y: MH * T / 2, zoom: 2 };   // Mittelpunkt in Welt-Pixeln, Zoom = CSS-Pixel pro Welt-Pixel
+const cam = { x: hero.x, y: hero.y, zoom: 2 };   // Mittelpunkt in Welt-Pixeln, Zoom = CSS-Pixel pro Welt-Pixel
 
 function draw() {
   g.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -120,6 +179,7 @@ function draw() {
   g.setTransform(s, 0, 0, s, ox, oy);
   g.imageSmoothingEnabled = false;
   g.drawImage(mapImg, 0, 0);
+  drawUnit(hero);
   drawVersion();
 }
 

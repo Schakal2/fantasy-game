@@ -22,9 +22,10 @@ Individualisierung wie WoW + Mechanik wie LoL. Keine gekauften Skins: Aussehen u
 Techniken aus der Recherche (`ANALYSE.md`, Rohdaten lokal in `research/`): Sprites als Code-Daten, feste Palette + Farbtausch, Karte aus Seed, Karte als `Uint8Array`, Pointer Events, Effekte per Code.
 **Fremder Code:** erlaubt, wenn die Lizenz es erlaubt (MIT, BSD, CC0). Quelle + Lizenz stehen in `CREDITS.md`. Keine Grafiken/Sounds aus kommerziellen Spielen.
 
-**Reihenfolge:** G0.1 → K1–K3 → H1–H3 → S1 → Z1–Z3 → C1–C4 → V1–V2 → A1–A2.
+**Reihenfolge:** G0.1 → K1 → H1 → S1 → K2 → K3 → H2 → H3 → Z1–Z3 → C1–C4 → V1–V2 → A1–A2.
 
-**Größe (geschätzt, nicht gemessen):** Stufe 1 ≈ 20–45 KB. Sicherheit < 100 KB: 90 %. Gemessen wird nach jedem Push.
+**Größe (geschätzt, nicht gemessen):** Stufe 1 ≈ 20–45 KB.
+*(Umgestellt 2026-12-18: H1 und S1 vor K2/K3, weil Kamera-Folgen und Hindernisse nur mit laufendem Held prüfbar sind.)* Sicherheit < 100 KB: 90 %. Gemessen wird nach jedem Push.
 
 ---
 
@@ -76,7 +77,7 @@ Als Spieler will ich meinen Helden als Pixel-Figur sehen, damit ich weiß, wer i
 - [ ] Held steht beim Start auf begehbarem Boden
 - [ ] Figur hebt sich klar vom Boden ab
 
-Status: offen
+Status: in Arbeit (gebaut, wartet auf Test)
 
 ### H2 Lebensbalken
 Als Spieler will ich über meinem Helden einen Lebensbalken sehen, damit ich meine Gesundheit kenne.
@@ -208,8 +209,8 @@ Status: offen
 ---
 
 ## Testpakete (je ≤ 10 Min, Details in TESTS.md)
-- **TP1:** G0.1, K1, K2, K3, H1
-- **TP2:** H2, H3, S1, Z1, Z2, Z3
+- **TP1:** G0.1, K1, H1, S1, K2, K3
+- **TP2:** H2, H3, Z1, Z2, Z3
 - **TP3:** C1–C4
 - **TP4:** V1, V2, A1, A2
 
