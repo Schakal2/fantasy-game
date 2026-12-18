@@ -178,6 +178,7 @@ function questCommand(wx, wy) {
 }
 function questDown(sx, sy) {
   if (dialog) { dialogTap(sx, sy); return true; }
+  if (inMinimap(sx, sy)) { minimapTap(sx, sy); return true; }
   if (inTrack(sx, sy)) { const q = cur(); if (q) openDialog(q.title, q.text, 'OK'); return true; }
   return false;
 }
@@ -197,6 +198,7 @@ function drawQuest() {
     if (mark) { g.font = 'bold 26px monospace'; g.fillStyle = PAL[0]; g.fillText(mark, sx + 2, sy - 20); g.fillStyle = PAL[14]; g.fillText(mark, sx, sy - 22); }
   }
   drawTrack();
+  drawMinimap();
   if (banner > 0) {
     g.globalAlpha = Math.min(1, banner); g.textAlign = 'center'; g.textBaseline = 'middle';
     g.font = 'bold ' + Math.round(Math.min(W, H) / 13) + 'px monospace';
@@ -204,4 +206,44 @@ function drawQuest() {
     g.fillStyle = PAL[14]; g.fillText('Kapitel 1 abgeschlossen', W / 2, H / 3);
     g.globalAlpha = 1;
   }
+}
+
+// ---------- Minikarte (M1) ----------
+const MM = 96;                                          // Größe in CSS-Pixeln
+const mmPos = () => [W - 8 - MM, 16 + 2 * GEAR + 8];    // unter Zahnrad und Ton-Knopf
+const mmImg = (() => {                                  // Kachelfarben einmal vorgemalt
+  const c = document.createElement('canvas'); c.width = MW; c.height = MH;
+  const q = c.getContext('2d');
+  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { q.fillStyle = PAL[[11, 5, 2, 7][map[y * MW + x]]]; q.fillRect(x, y, 1, 1); }
+  return c;
+})();
+const inMinimap = (sx, sy) => { const [x, y] = mmPos(); return sx >= x && sx < x + MM && sy >= y && sy < y + MM; };
+function questTarget() {
+  const q = cur();
+  if (!q) return null;
+  if (Q.st === 'avail') return q.giver;
+  if (Q.st === 'ready') return q.back;
+  return q.kind === 'chief' ? boss : null;
+}
+function drawMinimap() {
+  const [x, y] = mmPos(), k = MM / (MW * T), blink = (performance.now() / 300 | 0) % 2;
+  g.fillStyle = PAL[0]; g.fillRect(x - 2, y - 2, MM + 4, MM + 4);
+  g.imageSmoothingEnabled = false; g.drawImage(mmImg, x, y, MM, MM);
+  const dot = (wx, wy, c, s) => { g.fillStyle = PAL[c]; g.fillRect(Math.round(x + wx * k - s / 2), Math.round(y + wy * k - s / 2), s, s); };
+  // Sichtbereich der Kamera (Ecken des Bildschirms auf dem Boden)
+  g.globalAlpha = 0.6; g.strokeStyle = PAL[15]; g.lineWidth = 1; g.beginPath();
+  [[0, 0], [W, 0], [W, H], [0, H]].forEach(([sx, sy], i) => { const [wx, wy] = toWorld(sx, sy); const px = Math.max(x, Math.min(x + MM, x + wx * k)), py = Math.max(y, Math.min(y + MM, y + wy * k)); i ? g.lineTo(px, py) : g.moveTo(px, py); });
+  g.closePath(); g.stroke(); g.globalAlpha = 1;
+  dot(CAMP[0], CAMP[1], 9, 5);
+  for (const e of enemies) if (e.hp > 0) dot(e.x, e.y, 6, e === boss ? 6 : 2);
+  const t = questTarget();
+  if (t && blink) dot(t.x, t.y, t === boss ? 6 : 14, 7);
+  for (const h of heroes) if (h.hp > 0) { dot(h.x, h.y, 0, 6); dot(h.x, h.y, h.tc[0], 4); }
+}
+// Tipp auf die Minikarte: gewählter Held läuft dorthin.
+function minimapTap(sx, sy) {
+  const [x, y] = mmPos(), k = MM / (MW * T), wx = (sx - x) / k, wy = (sy - y) / k;
+  if (sel.hp <= 0) return;
+  sel.target = null; sel.tx = wx; sel.ty = wy; sel.pathKey = null; sel.wantNpc = null;
+  marker = { x: wx, y: wy, t: 0.6 };
 }

@@ -370,7 +370,7 @@ Als Spieler will ich eine kleine Karte sehen, damit ich mich zurechtfinde.
 - [ ] Oben rechts unter den Knöpfen: Karte mit Helden, Gegnern, Lager und Quest-Ziel
 - [ ] Antippen → gewählter Held läuft dorthin
 
-Status: offen
+Status: in Arbeit (gebaut, wartet auf Test)
 
 ### Q3 Quest speichern
 Als Spieler will ich, dass mein Quest-Fortschritt bleibt, damit ich das Kapitel über mehrere Tage spielen kann.
