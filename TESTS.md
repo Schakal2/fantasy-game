@@ -116,3 +116,25 @@ Erwartete Version unten rechts: **v0.22**
 - [ ] 4.8 Der Knopf bewegt den Held nicht und funktioniert auch auf dem „Sieg“/„Niederlage“-Bild
 
 **Bekannte Grenzen (kein Fehler):** „Stumm“ wird nicht gespeichert (stand nicht in der Story) – nach Neuladen ist der Ton wieder an. Musik pausiert, wenn der Tab im Hintergrund ist. Klingt die Musik schief oder nervig: sag Bescheid, Noten sind eine Zeile im Code.
+
+## TP5 – 3D-Ansicht (ca. 7 Min)
+Stories: 3D1–3D5
+URL: https://schakal2.github.io/fantasy-game/
+Erwartete Version unten rechts: **v0.27**
+
+**Auf dem Handy**
+- [ ] 5.1 (3D1) Karte schräg von oben in 3D, Wasser liegt tiefer, Ufer hat eine braune Kante
+- [ ] 5.2 (3D1) Tippen auf Gras → Held läuft genau dorthin, wo der Finger war
+- [ ] 5.3 (3D2) Wald = spitze Low-Poly-Bäume, Fels = graue Blöcke; Licht kommt von links oben (rechte Seiten dunkel)
+- [ ] 5.4 (3D3) Rot und Blau sind Klotz-Figuren mit Helm und Schwert; laufen → Beine bewegen sich, Figur dreht sich in Laufrichtung
+- [ ] 5.5 (3D3) Ork antippen → Held schlägt mit Ausfallschritt zu, getroffene Figur blitzt weiß, Zahlen steigen auf
+- [ ] 5.6 (3D4) Mit zwei Fingern ganz herauszoomen → ganze Insel sichtbar; wischen → Karte klebt am Finger
+- [ ] 5.7 (3D4) Wieder hineinzoomen → Kamera folgt dem Held; gelber Ring liegt flach unter ihm
+- [ ] 5.8 (3D5) Die 3D-Welt ist grob gepixelt, Knöpfe, Balken und Schrift sind scharf
+- [ ] 5.9 (3D5) Läuft flüssig, kein Ruckeln beim Laufen und Zoomen
+- [ ] 5.10 Alles aus TP3/TP4 geht noch: Porträt antippen, Joystick-Modus, Sieg/Niederlage, Ton
+
+**Am PC (optional, 1 Min)**
+- [ ] 5.11 Mausrad zoomt, Rechtsklick läuft, Linksklick auf Blau wählt ihn
+
+**Bekannte Grenzen (kein Fehler):** Figuren verdecken sich mit Bäumen richtig, Balken und Ringe liegen aber immer obenauf. Keine Wegsuche (Held bleibt vor Felsen stehen). Ohne WebGL (sehr alte Geräte) kommt automatisch die alte 2D-Ansicht.

@@ -90,7 +90,8 @@ function initGL(canvas) {
   return {
     // Welt-Mesh einmal hochladen.
     setWorld(mesh) { bind(world); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(mesh.a), gl.STATIC_DRAW); worldN = mesh.a.length / 6; },
-    resize() { canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR); },
+    // Pixel-Look: kurze Bildseite = 320 Pixel, der Browser skaliert scharf hoch (image-rendering: pixelated).
+    resize() { const k = PIX / Math.min(W, H); canvas.width = Math.round(W * k); canvas.height = Math.round(H * k); },
     draw(mesh) {
       setCam();
       gl.viewport(0, 0, canvas.width, canvas.height);
@@ -117,6 +118,7 @@ function initGL(canvas) {
 }
 
 // ---------- Welt-Mesh aus der Karte ----------
+const PIX = 320;              // Auflösung der 3D-Welt (kurze Seite)
 const WATER_H = -4;            // Wasser liegt tiefer als Land
 function buildWorld() {
   const m = new Mesh();

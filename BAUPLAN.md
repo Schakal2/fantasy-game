@@ -272,7 +272,7 @@ Als Spieler will ich die 3D-Welt grob gepixelt sehen, damit der Demoscene-Stil b
 - [ ] 3D-Bild wird niedrig aufgelöst gerendert und scharf hochskaliert (Knöpfe und Schrift bleiben scharf)
 - [ ] Läuft flüssig (Ziel: ≥ 50 Bilder/s im Test)
 
-Status: offen
+Status: in Arbeit (gebaut, wartet auf Test)
 
 ---
 
