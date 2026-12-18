@@ -172,7 +172,7 @@ Als Spieler will ich auf den Gegner tippen und mein Held läuft hin und schlägt
 - [ ] Tipp (PC: Rechtsklick) auf Ork → Held läuft in Reichweite und greift automatisch an
 - [ ] Ca. 1 Schlag pro Sekunde, Ork-Balken sinkt sichtbar
 
-Status: offen
+Status: in Arbeit (gebaut, wartet auf Test)
 
 ### C3 Gegner wehrt sich
 Als Spieler will ich, dass der Ork zurückschlägt, wenn ich nah bin, damit der Kampf eine Gefahr hat.

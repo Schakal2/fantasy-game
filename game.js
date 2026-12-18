@@ -1,7 +1,7 @@
 // Fantasy – Stufe 1. Reines JS + Canvas, kein Build.
 'use strict';
 
-const VERSION = 'v0.14';
+const VERSION = 'v0.15';
 
 // DawnBringer 16 (freie Palette). Index -> Farbe.
 const PAL = ['#140c1c', '#442434', '#30346d', '#4e4a4e', '#854c30', '#346524', '#d04648', '#757161',
@@ -147,8 +147,9 @@ function makeSprite(rows, X, Y) {
 
 // ---------- Werte-Tabelle (alle Spielwerte an einer Stelle, später offen fürs Balancing) ----------
 const STATS = {
-  hero: { hp: 100, speed: 48 },
-  orc:  { hp: 80,  speed: 0 },
+  // hp = Leben, speed = Welt-Pixel/s, dmg = Schaden pro Schlag, range = Reichweite (Welt-Pixel), cd = Sekunden zwischen Schlägen
+  hero: { hp: 100, speed: 48, dmg: 10, range: 16, cd: 1.0 },
+  orc:  { hp: 80,  speed: 0,  dmg: 8,  range: 16, cd: 1.2 },
 };
 
 // ---------- Held ----------
@@ -168,7 +169,7 @@ function findTile(type, tx, ty) {
 function makeHero(type, tx, ty, X, Y) {
   const [x, y] = findTile(type, tx, ty);
   const st = STATS.hero;
-  return { x, y, tx: null, ty: null, speed: st.speed, hp: st.hp, maxHp: st.hp,
+  return { x, y, tx: null, ty: null, speed: st.speed, hp: st.hp, maxHp: st.hp, st, target: null, cool: 0, swing: 0,
            face: 1, anim: 0, img: [makeSprite(SPR_HERO, X, Y), makeSprite(SPR_HERO_STEP, X, Y)] };   // x/y = Fußpunkt, tx/ty = Laufziel
 }
 const hero = makeHero(GRASS, MW >> 1, MH >> 1, 6, 1);   // Rot, Kartenmitte
@@ -196,7 +197,7 @@ const SPR_ORC = [
 ];
 function makeOrc(tx, ty) {
   const [x, y] = findTile(GRASS, tx, ty), st = STATS.orc, img = makeSprite(SPR_ORC, 11, 1);
-  return { x, y, tx: null, ty: null, speed: st.speed, hp: st.hp, maxHp: st.hp, face: -1, anim: 0, img: [img, img], enemy: true };
+  return { x, y, tx: null, ty: null, speed: st.speed, hp: st.hp, maxHp: st.hp, st, target: null, cool: 0, swing: 0, face: -1, anim: 0, img: [img, img], enemy: true };
 }
 // Fester Platz: ein paar Kacheln rechts unterhalb vom roten Held, nach kurzem Laufen sichtbar.
 const orc = makeOrc((MW >> 1) + 6, (MH >> 1) + 4);
@@ -208,7 +209,7 @@ function drawUnit(u) {
   g.beginPath(); g.ellipse(u.x, u.y - 1, 6, 2, 0, 0, 7); g.fill();
   // 2-Bild-Animation nur beim Laufen; Blickrichtung per Spiegeln (face = 1 rechts, -1 links).
   const img = u.img[u.moving ? Math.floor(u.anim * 6) % 2 : 0];
-  g.save(); g.translate(Math.round(u.x), 0); g.scale(u.face, 1);
+  g.save(); g.translate(Math.round(u.x + (u.swing > 0 ? 2 * u.face : 0)), 0); g.scale(u.face, 1);   // kurzer Ausfallschritt beim Schlag
   g.drawImage(img, -8, Math.round(u.y - 16));
   g.restore();
   drawHpBar(u);
@@ -301,9 +302,24 @@ function frame(now) {
 }
 function update(dt) {
   updateJoy();
+  for (const h of heroes) fight(h, dt);
   for (const h of heroes) moveUnit(h, dt);
   updateCam(dt);
   if (marker) marker.t -= dt;
+}
+
+// ---------- Kampf ----------
+// Ziel zu weit weg: hinlaufen. In Reichweite: stehen bleiben und im Takt zuschlagen.
+function fight(u, dt) {
+  u.cool -= dt; u.swing -= dt;
+  const t = u.target;
+  if (!t) return;
+  if (t.hp <= 0 || u.jx || u.jy) { u.target = null; return; }   // tot oder Spieler steuert per Joystick
+  const d = Math.hypot(t.x - u.x, t.y - u.y);
+  if (d > u.st.range) { u.tx = t.x; u.ty = t.y; return; }
+  u.tx = u.ty = null;
+  u.face = t.x < u.x ? -1 : 1;
+  if (u.cool <= 0) { t.hp = Math.max(0, t.hp - u.st.dmg); u.cool = u.st.cd; u.swing = 0.12; }
 }
 
 // ---------- Laufen ----------
@@ -338,9 +354,14 @@ let marker = null;   // Tipp-Markierung {x, y, t}
 const toWorld = (sx, sy) => [cam.x + (sx - W / 2) / cam.zoom, cam.y + (sy - H / 2) / cam.zoom];
 function command(sx, sy) {
   const [wx, wy] = toWorld(sx, sy);
+  const foe = enemyAt(wx, wy);
+  if (foe) { sel.target = foe; marker = { x: foe.x, y: foe.y, t: 0.6, foe: true }; return; }   // Gegner: angreifen
+  sel.target = null;
   sel.tx = wx; sel.ty = wy;
   marker = { x: wx, y: wy, t: 0.6 };
 }
+// Gegner unter einem Weltpunkt (großzügig, damit der Finger trifft).
+const enemyAt = (wx, wy) => enemies.find(u => u.hp > 0 && Math.abs(wx - u.x) < 10 && wy > u.y - 18 && wy < u.y + 4);
 // Steuerung auf dem Handy: 'tap' = zum Punkt laufen, 'joy' = Daumen-Joystick (gespeichert).
 let ctrl = localStorage.getItem('ctrl') || 'tap';
 // Joystick: Kreis an der Berührungsstelle; Abstand Daumen–Mitte bestimmt das Tempo.
@@ -402,7 +423,7 @@ function endPtr(e) {
   if (uiHit(e.clientX, e.clientY)) return;                          // Zahnrad / Menü
   if (barHit(e.clientX, e.clientY)) return;                         // Heldenleiste
   if (e.pointerType === 'mouse') leftClick(e.clientX, e.clientY);   // Linksklick: auswählen
-  else if (ctrl === 'tap' || !following()) command(e.clientX, e.clientY);   // Tippen: laufen
+  else if (ctrl === 'tap' || !following() || enemyAt(...toWorld(e.clientX, e.clientY))) command(e.clientX, e.clientY);   // Tippen: laufen / Gegner angreifen
 }
 cv.addEventListener('pointerup', endPtr);
 cv.addEventListener('pointercancel', endPtr);
@@ -417,7 +438,7 @@ function leftClick(sx, sy) {
 function drawMarker() {
   if (!marker || marker.t <= 0) return;
   const k = marker.t / 0.6;
-  g.strokeStyle = PAL[14]; g.globalAlpha = k; g.lineWidth = 1;
+  g.strokeStyle = PAL[marker.foe ? 6 : 14]; g.globalAlpha = k; g.lineWidth = 1;
   g.beginPath(); g.ellipse(marker.x, marker.y, 3 + 5 * (1 - k), 1.5 + 2.5 * (1 - k), 0, 0, 7); g.stroke();
   g.globalAlpha = 1;
 }
