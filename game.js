@@ -1,7 +1,7 @@
 // Fantasy – Stufe 1. Reines JS + Canvas, kein Build.
 'use strict';
 
-const VERSION = 'v0.47';
+const VERSION = 'v0.48';
 
 // DawnBringer 16 (freie Palette). Index -> Farbe.
 const PAL = ['#140c1c', '#442434', '#30346d', '#4e4a4e', '#854c30', '#346524', '#d04648', '#757161',
@@ -44,6 +44,11 @@ function fbm(x, y, s) { return noise(x, y, s) * 0.6 + noise(x * 2, y * 2, s + 1)
 
 // ---------- Karte ----------
 const T = 16;                 // Kachelgröße in Welt-Pixeln
+// Haken für spätere Dateien (Werte, Wirtschaft, Armeen): jede Datei trägt ihre Funktionen ein.
+// update(dt) · mesh(m) · ui() Anzeige · top() Fenster ganz oben · down(sx, sy) Tipp auf Knöpfe/Fenster → true = verbraucht
+// cmd(wx, wy, sx, sy) Befehl auf die Welt → true = verbraucht · left(wx, wy) PC-Linksklick → true = verbraucht
+const HOOKS = { update: [], mesh: [], ui: [], top: [], down: [], cmd: [], left: [] };
+const runHooks = (k, ...a) => { for (const f of HOOKS[k]) if (f(...a)) return true; return false; };
 const MW = 96, MH = 48;       // Weltgröße in Kacheln (WE1): Westen Wald, Osten Sumpf
 const FW = 48;                // Breite des Waldes (Kapitel 1); dahinter Fluss und Sumpf
 const GRASS = 0, FOREST = 1, WATER = 2, ROCK = 3, SWAMP = 4, DEAD = 5, FORD = 6;   // DEAD = tote Bäume, FORD = Furt
@@ -383,6 +388,7 @@ function drawUI() {
   drawRpg();
   drawQuest();
   drawChar();
+  runHooks('ui');
   drawMute();
   drawGear();
   drawFloats();
@@ -391,6 +397,7 @@ function drawUI() {
   if (shopOpen) drawShop();                   // Laden-Fenster (rpg.js) liegt über allem
   drawDialog();                               // Quest-Fenster (quest.js)
   drawEditor();                               // Charakter-Editor (char.js)
+  runHooks('top');
 }
 // 3D: Welt per WebGL, darüber diese Leinwand durchsichtig für Figuren (vorerst 2D-Bilder), Balken, Knöpfe.
 function draw3d() {
@@ -399,6 +406,7 @@ function draw3d() {
   for (const c of CAMPS) campMesh(m, c[0], c[1], performance.now() / 1000);
   for (const a of shots) arrowMesh(m, a);
   rpgMesh(m);
+  runHooks('mesh', m);
   R3.draw(m);
   g.setTransform(DPR, 0, 0, DPR, 0, 0);
   g.clearRect(0, 0, W, H);
@@ -452,6 +460,7 @@ function update(dt) {
   for (const u of [...heroes, ...enemies]) if (u.hp > 0) moveUnit(u, dt);
   updateShots(dt);
   updateRpg(dt);
+  runHooks('update', dt);
   updateCam(dt);
   if (marker) marker.t -= dt;
 }
@@ -564,6 +573,7 @@ function hit(t, dmg, src, crit) {
   if (!t.enemy && t.armor) dmg = Math.max(1, Math.round(dmg * (1 - t.armor / 100)));   // Rüstungs-Talente
   if (t.enemy && src && src.leech) src.hp = Math.min(src.maxHp, src.hp + dmg * src.leech / 100);   // Lebensraub
   if (!t.enemy && src && src.st && src.st.poison) { t.poison = 4; t.poisonDmg = src.st.poison; }   // Gift (WE3)
+  if (t.enemy && src && src.dlog) src.dlog.push([performance.now(), Math.min(dmg, t.hp)]);   // Kampf-Statistik (BA2)
   t.hp = Math.max(0, t.hp - dmg);
   t.flash = 0.1;
   sfx(t.enemy ? 'swing' : 'hurt');
@@ -679,6 +689,7 @@ const toScreen = (wx, wy, h = 0) => R3 ? R3.project(wx, wy, h) : [W / 2 + (wx - 
 function command(sx, sy) {
   if (sel.hp <= 0) return;                    // gefallener Held wartet aufs Wiederbeleben
   const [wx, wy] = toWorld(sx, sy);
+  if (runHooks('cmd', wx, wy, sx, sy)) return;  // Gebäude, Arbeiter, Armee
   if (rpgCommand(wx, wy)) return;             // Händler (rpg.js)
   const foe = enemyAt(wx, wy);
   if (foe) { sel.target = foe; marker = { x: foe.x, y: foe.y, t: 0.6, foe: true }; return; }   // Gegner: angreifen
@@ -717,6 +728,7 @@ let pinch = null;         // {d, zoom} beim Start des Zwei-Finger-Zooms
 cv.addEventListener('pointerdown', e => {
   cv.setPointerCapture(e.pointerId);
   unlockAudio();
+  if (!menuOpen && runHooks('down', e.clientX, e.clientY)) return;   // Fenster/Knöpfe späterer Dateien
   if (rpgDown(e.clientX, e.clientY)) return;     // Fähigkeits-Knöpfe, Inventar, Laden (rpg.js)
   if (e.pointerType === 'mouse' && e.button === 2) { if (!inUI(e.clientX, e.clientY)) command(e.clientX, e.clientY); return; }
   ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, time: performance.now(), moved: false });
@@ -761,6 +773,7 @@ cv.addEventListener('wheel', e => { e.preventDefault(); zoomAt(cam.zoom * Math.p
 // PC-Linksklick auf einen Helden wählt ihn aus.
 function leftClick(sx, sy) {
   const [wx, wy] = toWorld(sx, sy);
+  if (runHooks('left', wx, wy)) return;
   if (rpgCommand(wx, wy)) return;
   const h = heroes.find(h => Math.abs(wx - h.x) < 8 && wy > h.y - 16 && wy < h.y + 1);
   if (h) select(h);
@@ -788,7 +801,8 @@ const gearPos = () => [W - GEAR - 8, 8];
 const mutePos = () => [W - GEAR - 8, 16 + GEAR];          // Ton-Knopf unter dem Zahnrad
 const inMute = (sx, sy) => { const [x, y] = mutePos(); return sx >= x && sx < x + GEAR && sy >= y && sy < y + GEAR; };
 const inGear = (sx, sy) => { const [x, y] = gearPos(); return sx >= x && sx < x + GEAR && sy >= y && sy < y + GEAR; };
-const MENU = { w: 220, h: 180 };
+const MENU = { w: 220, get h() { return 44 + (3 + MENU_EXTRA.length) * 40 + 16; } };
+const MENU_EXTRA = [];     // weitere Menüpunkte [Text, Funktion] aus späteren Dateien
 const menuBox = () => [(W - MENU.w) / 2, (H - MENU.h) / 2];
 const OPTS = [['tap', 'Tippen'], ['joy', 'Joystick']];
 const optBox = i => { const [x, y] = menuBox(); return [x + 16, y + 44 + i * 40, MENU.w - 32, 32]; };
@@ -803,7 +817,8 @@ function uiHit(sx, sy) {
     const [x, y, w, h] = optBox(i);
     if (sx >= x && sx < x + w && sy >= y && sy < y + h) { ctrl = id; localStorage.setItem('ctrl', id); }
   });
-  const [x, y, w, h] = optBox(2);
+  MENU_EXTRA.forEach(([, fn], i) => { const [x, y, w, h] = optBox(2 + i); if (sx >= x && sx < x + w && sy >= y && sy < y + h) { menuOpen = false; fn(); } });
+  const [x, y, w, h] = optBox(2 + MENU_EXTRA.length);
   if (sx >= x && sx < x + w && sy >= y + 8 && sy < y + h + 8) { if (delAsk) resetSave(); delAsk = true; } else delAsk = false;
   return true;                               // offenes Menü schluckt alle Tipps
 }
@@ -850,7 +865,11 @@ function drawGear() {
     g.fillStyle = on ? PAL[0] : PAL[15]; g.font = '15px monospace';
     g.fillText((on ? '● ' : '○ ') + label, x + w / 2, y + h / 2 + 1);
   });
-  const [bx, by, bw, bh] = optBox(2);
+  MENU_EXTRA.forEach(([label], i) => {
+    const [x, y, w, h] = optBox(2 + i);
+    g.fillStyle = PAL[3]; g.fillRect(x, y, w, h); g.fillStyle = PAL[15]; g.font = '15px monospace'; g.fillText(label, x + w / 2, y + h / 2 + 1);
+  });
+  const [bx, by, bw, bh] = optBox(2 + MENU_EXTRA.length);
   g.fillStyle = delAsk ? PAL[6] : PAL[1]; g.fillRect(bx, by + 8, bw, bh);
   g.fillStyle = PAL[15]; g.font = '14px monospace';
   g.fillText(delAsk ? 'Wirklich löschen?' : 'Spielstand löschen', bx + bw / 2, by + 8 + bh / 2 + 1);

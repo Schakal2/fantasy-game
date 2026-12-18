@@ -471,13 +471,13 @@ Status: in Arbeit (gebaut, wartet auf Test)
 Als Spieler will ich alle Werte offen sehen, damit nichts versteckt ist.
 - [ ] Menü → „Werte“: Klassen (Leben, Schaden, Reichweite, Tempo, Mana), Fähigkeiten, Gegner
 
-Status: offen
+Status: in Arbeit (gebaut, wartet auf Test)
 
 ### BA2 Kampf-Statistik
 Als Spieler will ich meinen Schaden pro Sekunde sehen, damit ich Talente vergleichen kann.
 - [ ] Unter dem Porträt: Schaden pro Sekunde der letzten 10 Sekunden
 
-Status: offen
+Status: in Arbeit (gebaut, wartet auf Test)
 
 ### BA3 Balance-Simulation
 Als Entwickler will ich messen, ob die Klassen gleich stark sind, damit kein Held hinten runterfällt.
