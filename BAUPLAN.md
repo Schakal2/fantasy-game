@@ -418,7 +418,7 @@ Status: in Arbeit (gebaut, wartet auf Test)
 Als Spieler will ich besondere Optik freispielen statt kaufen, damit sie etwas bedeutet.
 - [ ] Gold-Farbe ab Level 5, weiße Farbe und Grukks Helm nach Kapitel 1; gesperrte Optionen zeigen, wie man sie bekommt
 
-Status: offen
+Status: in Arbeit (gebaut, wartet auf Test)
 
 ---
 

@@ -13,8 +13,13 @@ const RACES = {
 const COLORS = [
   { name: 'Rot', c: [6, 1] }, { name: 'Blau', c: [8, 2] }, { name: 'Grün', c: [11, 5] }, { name: 'Orange', c: [9, 4] },
   { name: 'Grau', c: [10, 3] }, { name: 'Lila', c: [1, 0] },
+  // E5: erspielt, nicht gekauft. lock(h) = Text, solange gesperrt.
+  { name: 'Gold', c: [14, 9], lock: h => h.lvl < 5 ? 'Gold: ab Level 5' : '' },
+  { name: 'Weiß', c: [15, 10], lock: () => chapter1() ? '' : 'Weiß: nach Kapitel 1' },
 ];
-const HEADS = [{ id: 'helm', name: 'Helm' }, { id: 'hair', name: 'Haare' }, { id: 'hood', name: 'Kapuze' }];
+const chapter1 = () => typeof Q !== 'undefined' && Q.i >= QUESTS.length;   // Kapitel 1 abgeschlossen
+const HEADS = [{ id: 'helm', name: 'Helm' }, { id: 'hair', name: 'Haare' }, { id: 'hood', name: 'Kapuze' },
+  { id: 'grukk', name: 'Grukk', lock: () => chapter1() ? '' : 'Grukks Helm: nach Kapitel 1' }];
 const CLASS_INFO = { warrior: 'Nahkampf, viel Leben', hunter: 'Bogen, Fernkampf', mage: 'Zauber, Einfrieren' };
 hero.look = { race: 'human', col: 0, head: 'helm', beard: false };
 hero2.look = { race: 'elf', col: 1, head: 'hair', beard: false };
@@ -93,8 +98,8 @@ function edOptions(row) {
   const h = editor.h;
   if (row === 0) return Object.keys(RACES).map(k => ({ label: RACES[k].name, on: h.look.race === k, set: () => { h.look.race = k; } }));
   if (row === 1) return Object.keys(CLASSES).map(k => ({ label: CLASSES[k].name, on: h.cls === k, set: () => { if (h.cls !== k) { h.cls = k; resetTalents(h); h.cds = { Q: 0, W: 0, E: 0, R: 0 }; } } }));
-  if (row === 2) return COLORS.map((c, i) => ({ swatch: c.c[0], on: h.look.col === i, set: () => { h.look.col = i; } }));
-  if (row === 3) return HEADS.map(o => ({ label: o.name, on: h.look.head === o.id, set: () => { h.look.head = o.id; } }));
+  if (row === 2) return COLORS.map((c, i) => ({ swatch: c.c[0], on: h.look.col === i, lock: c.lock && c.lock(h), set: () => { h.look.col = i; } }));
+  if (row === 3) return HEADS.map(o => ({ label: o.name, on: h.look.head === o.id, lock: o.lock && o.lock(h), set: () => { h.look.head = o.id; } }));
   return [{ label: 'Aus', on: !h.look.beard, set: () => { h.look.beard = false; } }, { label: 'An', on: h.look.beard, set: () => { h.look.beard = true; } }];
 }
 // Rechtecke der Knöpfe einer Zeile
@@ -118,11 +123,15 @@ function drawEditor() {
     for (const [cx, cy, cw, ch, o] of edCells(r)) {
       g.fillStyle = PAL[o.on ? 14 : 3]; g.fillRect(cx, cy, cw, ch);
       if (o.swatch !== undefined) { g.fillStyle = PAL[o.swatch]; g.fillRect(cx + 3, cy + 3, cw - 6, ch - 6); }
-      else { g.textAlign = 'center'; g.fillStyle = PAL[o.on ? 0 : 15]; g.font = (cw < 70 ? '11px' : '13px') + ' monospace'; g.fillText(o.label, cx + cw / 2, cy + ch / 2 + 1); }
+      if (o.lock) { g.globalAlpha = 0.6; g.fillStyle = PAL[0]; g.fillRect(cx, cy, cw, ch); g.globalAlpha = 1;   // gesperrt: abgedunkelt + Schloss
+        const lx = o.swatch === undefined ? cx + cw - 9 : cx + cw / 2, ly = o.swatch === undefined ? cy + 8 : cy + ch / 2;
+        g.fillStyle = PAL[10]; g.fillRect(lx - 4, ly - 1, 8, 7); g.strokeStyle = PAL[10]; g.lineWidth = 2; g.strokeRect(lx - 2.5, ly - 6, 5, 6); }
+      if (o.swatch === undefined) { g.textAlign = 'center'; g.fillStyle = PAL[o.on ? 0 : o.lock ? 10 : 15]; g.font = (cw < 70 ? '11px' : '13px') + ' monospace'; g.fillText(o.label, cx + cw / 2, cy + ch / 2 + 1); }
     }
   });
   g.textAlign = 'center'; g.fillStyle = PAL[15]; g.font = '12px monospace';
-  g.fillText(RACES[h.look.race].name + ': ' + RACES[h.look.race].info + ' · ' + CLASSES[h.cls].name + ': ' + CLASS_INFO[h.cls], x + w / 2, y + hh - 62);
+  if (editor.hint) { g.fillStyle = PAL[9]; g.fillText(editor.hint, x + w / 2, y + hh - 62); }
+  else g.fillText(RACES[h.look.race].name + ': ' + RACES[h.look.race].info + ' · ' + CLASSES[h.cls].name + ': ' + CLASS_INFO[h.cls], x + w / 2, y + hh - 62);
   g.fillStyle = PAL[11]; g.fillRect(x + w / 2 - 60, y + hh - 42, 120, 32);
   g.fillStyle = PAL[0]; g.font = 'bold 14px monospace'; g.fillText('Fertig', x + w / 2, y + hh - 25);
 }
@@ -133,7 +142,7 @@ function editorTap(sx, sy) {
     if (next) next();
     return;
   }
-  ED_ROWS.forEach((_, r) => { for (const [cx, cy, cw, ch, o] of edCells(r)) if (sx >= cx && sx < cx + cw && sy >= cy && sy < cy + ch) { o.set(); applyLook(editor.h); } });
+  ED_ROWS.forEach((_, r) => { for (const [cx, cy, cw, ch, o] of edCells(r)) if (sx >= cx && sx < cx + cw && sy >= cy && sy < cy + ch) { editor.hint = o.lock || ''; if (!o.lock) { o.set(); applyLook(editor.h); } } });
 }
 // Knöpfe „Held“ und „Talente“ über dem Inventar
 const charBtn = i => { const [x, y] = slotPos(0); return [x + i * 56, y - 34, 52, 26]; };
