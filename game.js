@@ -1,7 +1,7 @@
 // Fantasy – Stufe 1. Reines JS + Canvas, kein Build.
 'use strict';
 
-const VERSION = 'v0.13';
+const VERSION = 'v0.14';
 
 // DawnBringer 16 (freie Palette). Index -> Farbe.
 const PAL = ['#140c1c', '#442434', '#30346d', '#4e4a4e', '#854c30', '#346524', '#d04648', '#757161',
@@ -148,6 +148,7 @@ function makeSprite(rows, X, Y) {
 // ---------- Werte-Tabelle (alle Spielwerte an einer Stelle, später offen fürs Balancing) ----------
 const STATS = {
   hero: { hp: 100, speed: 48 },
+  orc:  { hp: 80,  speed: 0 },
 };
 
 // ---------- Held ----------
@@ -174,6 +175,33 @@ const hero = makeHero(GRASS, MW >> 1, MH >> 1, 6, 1);   // Rot, Kartenmitte
 const hero2 = makeHero(FOREST, 8, 10, 8, 2);            // Blau, im Wald oben links
 const heroes = [hero, hero2];
 
+// ---------- Gegner: Ork ----------
+const SPR_ORC = [
+  '................',
+  '.....000000.....',
+  '....0XXXXXX0....',
+  '...0X6XXXX6X0...',
+  '...0XXXXXXXX0...',
+  '...0XfXXXXfX0...',
+  '....0XXXXXX0....',
+  '..004444444400..',
+  '.0XX44YY44XX0.7.',
+  '.0XX04YY40XX07a.',
+  '.000.4444.000a..',
+  '....04444440....',
+  '....01111110....',
+  '....0X0..0X0....',
+  '...0XX0..0XX0...',
+  '...0000..0000...',
+];
+function makeOrc(tx, ty) {
+  const [x, y] = findTile(GRASS, tx, ty), st = STATS.orc, img = makeSprite(SPR_ORC, 11, 1);
+  return { x, y, tx: null, ty: null, speed: st.speed, hp: st.hp, maxHp: st.hp, face: -1, anim: 0, img: [img, img], enemy: true };
+}
+// Fester Platz: ein paar Kacheln rechts unterhalb vom roten Held, nach kurzem Laufen sichtbar.
+const orc = makeOrc((MW >> 1) + 6, (MH >> 1) + 4);
+const enemies = [orc];
+
 function drawUnit(u) {
   // Schatten, dann Figur mit Füßen auf (x, y).
   g.fillStyle = 'rgba(20,12,28,.45)';
@@ -190,10 +218,11 @@ function drawHpBar(u) {
   const w = 14, x = Math.round(u.x - w / 2), y = Math.round(u.y - 20);
   const f = Math.max(0, u.hp / u.maxHp);
   g.fillStyle = PAL[0]; g.fillRect(x - 1, y - 1, w + 2, 4);
-  g.fillStyle = PAL[6]; g.fillRect(x, y, w, 2);
-  // Grün mit hellem Streifen oben, damit der Balken sich vom Gras abhebt.
-  g.fillStyle = PAL[11]; g.fillRect(x, y, Math.round(w * f), 2);
-  g.fillStyle = PAL[14]; g.fillRect(x, y, Math.round(w * f), 1);
+  // Eigene: grün (heller Streifen oben, hebt sich vom Gras ab). Gegner: rot, wie in LoL.
+  const [lo, hi, miss] = u.enemy ? [6, 9, 1] : [11, 14, 6];
+  g.fillStyle = PAL[miss]; g.fillRect(x, y, w, 2);
+  g.fillStyle = PAL[lo]; g.fillRect(x, y, Math.round(w * f), 2);
+  g.fillStyle = PAL[hi]; g.fillRect(x, y, Math.round(w * f), 1);
 }
 
 // ---------- Kamera ----------
@@ -248,7 +277,7 @@ function draw() {
   g.drawImage(mapImg, 0, 0);
   drawMarker();
   drawSelection();
-  for (const h of [...heroes].sort((a, b) => a.y - b.y)) drawUnit(h);
+  for (const u of [...heroes, ...enemies].sort((a, b) => a.y - b.y)) drawUnit(u);
   drawBar();
   drawGear();
   drawJoy();

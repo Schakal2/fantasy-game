@@ -165,7 +165,7 @@ Als Spieler will ich einen Gegner (Ork) mit Lebensbalken auf der Karte sehen, da
 - [ ] Ork steht an fester Stelle, sichtbar nach kurzem Laufen
 - [ ] Lebensbalken über dem Ork
 
-Status: offen
+Status: in Arbeit (gebaut, wartet auf Test)
 
 ### C2 Angreifen
 Als Spieler will ich auf den Gegner tippen und mein Held läuft hin und schlägt zu, damit ich kämpfen kann.
