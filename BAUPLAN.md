@@ -1,0 +1,186 @@
+# BAUPLAN – Fantasy-Game
+
+> Einzige Quelle für den Stand. Status: `offen` / `in Arbeit` / `getestet` (getestet = Julian hat OK gesagt).
+
+## Fertig Stufe 1
+Eine Fantasy-Karte läuft auf dem Handy per URL, ein Held läuft per Touch und kämpft gegen einen Gegner, Gesamtgröße < 1 MB.
+
+## Leitidee
+Individualisierung wie WoW + Mechanik wie LoL. Keine gekauften Skins: Aussehen und Skillbäume erspielt man. Balancing offen und messbar. Kostenlos, sofort per Link spielbar (Test: bringt das Reichweite?). Geld höchstens als freiwilliges „Dankeschön“.
+
+**Technik-Rahmen:** eine `index.html` + eine `game.js`, Canvas, keine Frameworks, kein Build, keine Bilddateien (Pixel-Art als Code-Daten), Hosting GitHub Pages.
+Techniken aus der Recherche (`ANALYSE.md`, Rohdaten lokal in `research/`): Sprites als Code-Daten, feste Palette + Farbtausch, Karte aus Seed, Karte als `Uint8Array`, Pointer Events, Effekte per Code.
+**Fremder Code:** erlaubt, wenn die Lizenz es erlaubt (MIT, BSD, CC0). Quelle + Lizenz stehen in `CREDITS.md`. Keine Grafiken/Sounds aus kommerziellen Spielen.
+
+**Größe (geschätzt, nicht gemessen):** Stufe 1 ≈ 15–40 KB. Sicherheit < 100 KB: 90 %. Gemessen wird nach jedem Push.
+
+---
+
+## Epic 0 – Grundgerüst
+*(Zusätzliches Epic: ohne lauffähige Seite lässt sich keine andere Story im Browser prüfen.)*
+
+### G0.1 Seite läuft per URL
+Als Spieler will ich die Spiel-URL auf dem Handy öffnen, damit ich ohne Installation spielen kann.
+- [ ] URL öffnet im Handy-Browser, Canvas füllt den ganzen Bildschirm
+- [ ] Kein Scrollen, kein Doppeltipp-Zoom, keine Textmarkierung beim Tippen
+- [ ] Hoch- und Querformat: Bild passt sich beim Drehen an
+- [ ] Ecke zeigt Versionsnummer (damit klar ist, welcher Stand geladen ist)
+
+Status: offen
+
+---
+
+## Epic 1 – Karte
+
+### K1 Kachel-Karte sehen
+Als Spieler will ich eine Karte aus Gras, Wald, Wasser und Fels sehen, damit ich mich in einer Fantasy-Welt fühle.
+- [ ] Vier Kacheltypen klar unterscheidbar
+- [ ] Pixel scharf, nicht verschwommen
+- [ ] Karte ist fest (beim Neuladen gleich)
+
+Status: offen
+
+### K2 Kamera folgt dem Held
+Als Spieler will ich eine Karte, die größer als der Bildschirm ist und mitscrollt, damit es etwas zu erkunden gibt.
+- [ ] Karte ca. 3× Bildschirmgröße
+- [ ] Beim Laufen bleibt der Held etwa mittig
+- [ ] Am Kartenrand stoppt die Kamera, kein schwarzer Bereich
+
+Status: offen
+
+### K3 Hindernisse
+Als Spieler will ich, dass Wasser und Fels nicht begehbar sind, damit die Karte eine Form hat.
+- [ ] Held läuft nicht über Wasser oder Fels
+- [ ] Held bleibt am Hindernis stehen statt zu zittern
+
+Status: offen
+
+---
+
+## Epic 2 – Held
+
+### H1 Held sichtbar
+Als Spieler will ich meinen Helden als Pixel-Figur sehen, damit ich weiß, wer ich bin.
+- [ ] Held steht beim Start auf begehbarem Boden
+- [ ] Figur hebt sich klar vom Boden ab
+
+Status: offen
+
+### H2 Lebensbalken
+Als Spieler will ich über meinem Helden einen Lebensbalken sehen, damit ich meine Gesundheit kenne.
+- [ ] Balken über dem Held, voll beim Start
+
+Status: offen
+
+### H3 Laufanimation
+Als Spieler will ich, dass der Held beim Laufen animiert ist und in Laufrichtung schaut, damit er lebendig wirkt.
+- [ ] 2-Bild-Animation beim Laufen, steht still im Stand
+- [ ] Schaut nach links/rechts je nach Richtung
+
+Status: offen
+
+---
+
+## Epic 3 – Steuerung
+
+### S1 Tippen zum Laufen
+Als Spieler will ich auf die Karte tippen und mein Held läuft dorthin, damit ich ihn mit einem Finger steuere.
+- [ ] Tippen → Held läuft zum Punkt und bleibt stehen
+- [ ] Kurze Markierung am Tipp-Punkt
+- [ ] Neuer Tipp während des Laufens ändert das Ziel
+- [ ] Funktioniert auch per Maus am PC (gleiche Pointer-Events, kein Zusatzaufwand)
+
+Status: offen
+
+*Hinweis: Hindernisse werden in Stufe 1 nicht umlaufen (keine Wegsuche), der Held stoppt davor. Wegsuche = spätere Stufe.*
+
+---
+
+## Epic 4 – Kampf
+
+### C1 Gegner auf der Karte
+Als Spieler will ich einen Gegner (Ork) mit Lebensbalken auf der Karte sehen, damit ich ein Ziel habe.
+- [ ] Ork steht an fester Stelle, sichtbar nach kurzem Laufen
+- [ ] Lebensbalken über dem Ork
+
+Status: offen
+
+### C2 Angreifen
+Als Spieler will ich auf den Gegner tippen und mein Held läuft hin und schlägt zu, damit ich kämpfen kann.
+- [ ] Tipp auf Ork → Held läuft in Reichweite und greift automatisch an
+- [ ] Ca. 1 Schlag pro Sekunde, Ork-Balken sinkt sichtbar
+
+Status: offen
+
+### C3 Gegner wehrt sich
+Als Spieler will ich, dass der Ork zurückschlägt, wenn ich nah bin, damit der Kampf eine Gefahr hat.
+- [ ] Ork greift an, wenn der Held in Reichweite ist
+- [ ] Held-Balken sinkt
+- [ ] Weglaufen beendet den Schaden
+
+Status: offen
+
+### C4 Sieg und Niederlage
+Als Spieler will ich sehen, wer gewonnen hat, und neu starten können, damit eine Runde ein Ende hat.
+- [ ] Ork bei 0 → verschwindet, Text „Sieg“
+- [ ] Held bei 0 → Text „Niederlage“
+- [ ] Tippen nach Ende → Neustart
+
+Status: offen
+
+---
+
+## Epic 5 – Grafik
+
+### V1 Feste Palette, keine Bilddateien
+Als Spieler will ich einen einheitlichen Pixel-Look, damit das Spiel wie aus einem Guss wirkt.
+- [ ] Alle Farben aus einer 16-Farben-Palette (DawnBringer 16, frei nutzbar)
+- [ ] Im Repo liegt keine Bilddatei
+
+Status: offen
+
+### V2 Treffer-Effekt
+Als Spieler will ich bei jedem Treffer ein Aufblitzen und eine Schadenszahl sehen, damit sich Schläge spürbar anfühlen.
+- [ ] Getroffene Figur blitzt kurz weiß
+- [ ] Schadenszahl steigt auf und verblasst
+
+Status: offen
+
+---
+
+## Epic 6 – Sound
+*(Nicht Teil von „Fertig Stufe 1“. Vorschlag: trotzdem in Stufe 1, weil klein. Entscheidung offen.)*
+
+### A1 Chip-Soundeffekte
+Als Spieler will ich Chip-Sounds bei Schlag, Treffer und Sieg hören, damit der Kampf Rückmeldung gibt.
+- [ ] Nach dem ersten Tipp hörbar (Handys erlauben Ton erst nach Berührung)
+- [ ] Sounds per ZzFX (MIT-Lizenz, 1,2 KB gemessen), keine Audiodateien
+
+Status: offen
+
+### A2 Musik-Loop + Stumm-Knopf
+Als Spieler will ich eine kurze Chiptune-Melodie im Tracker-Stil hören und abschalten können, damit Stimmung entsteht, ohne zu nerven.
+- [ ] 8-Takt-Loop läuft nach erstem Tipp
+- [ ] Knopf in der Ecke schaltet Ton an/aus
+
+Status: offen
+
+---
+
+## Testpakete (je ≤ 10 Min, Details in TESTS.md)
+- **TP1:** G0.1, K1, K2, K3, H1
+- **TP2:** H2, H3, S1
+- **TP3:** C1–C4
+- **TP4:** V1, V2, A1, A2
+
+---
+
+## Spätere Stufen (nur Stichworte)
+- **Stufe 2 – Held wie LoL:** Erfahrung & Level, Items/Inventar, 2–3 Fähigkeiten, mehrere Gegnertypen, Wegsuche (A*), Speichern (`localStorage`).
+- **Stufe 2b – Individualisierung wie WoW:** Charakter-Editor (Rasse, Farben, Teile), Skillbäume, sichtbare erspielte Ausrüstung.
+- **Stufe 2c – Faires Balancing:** alle Werte in einer offenen Tabelle, Siegquote pro Held messen.
+- **Stufe 3 – Wirtschaft wie AoE:** Ressourcen (Holz, Gold, Nahrung), Arbeiter, Gebäude, Basisbau.
+- **Stufe 4 – Armeen:** Einheiten ausbilden, Gruppen steuern, Gegner-Basis.
+- **Stufe 5 – Zwei Ansichten:** Mobile = Strategie (Lord, Wirtschaft, Armeen), PC = Held herangezoomt (Quests, Kampf), gleiche Welt.
+- **Reichweiten-Test:** Teilen-Link, Spielerzahlen messen, freiwilliger „Dankeschön“-Knopf.
+- **Stufe 6 – MMO:** Mehrspieler, Speicherstände. ⚠ Braucht einen Server – GitHub Pages ist nur statisch. Entscheidung später.
