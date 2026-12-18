@@ -38,7 +38,7 @@ Als Spieler will ich die Spiel-URL auf dem Handy öffnen, damit ich ohne Install
 - [ ] Hoch- und Querformat: Bild passt sich beim Drehen an
 - [ ] Ecke zeigt Versionsnummer (damit klar ist, welcher Stand geladen ist)
 
-Status: offen
+Status: in Arbeit (gebaut, wartet auf Test)
 
 ---
 
