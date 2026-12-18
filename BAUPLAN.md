@@ -220,7 +220,7 @@ Als Spieler will ich Chip-Sounds bei Schlag, Treffer und Sieg hören, damit der 
 - [ ] Nach dem ersten Tipp hörbar (Handys erlauben Ton erst nach Berührung)
 - [ ] Sounds per ZzFX (MIT-Lizenz, 1,2 KB gemessen), keine Audiodateien
 
-Status: offen
+Status: in Arbeit (gebaut, wartet auf Test)
 
 ### A2 Musik-Loop + Stumm-Knopf
 Als Spieler will ich eine kurze Chiptune-Melodie im Tracker-Stil hören und abschalten können, damit Stimmung entsteht, ohne zu nerven.

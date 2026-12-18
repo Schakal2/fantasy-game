@@ -1,7 +1,7 @@
 // Fantasy – Stufe 1. Reines JS + Canvas, kein Build.
 'use strict';
 
-const VERSION = 'v0.20';
+const VERSION = 'v0.21';
 
 // DawnBringer 16 (freie Palette). Index -> Farbe.
 const PAL = ['#140c1c', '#442434', '#30346d', '#4e4a4e', '#854c30', '#346524', '#d04648', '#757161',
@@ -317,6 +317,7 @@ function checkEnd() {
   if (over) return;
   if (enemies.every(e => e.hp <= 0)) over = 'win';
   else if (heroes.some(h => h.hp <= 0)) over = 'lose';
+  if (over) sfx(over);
   if (over) { joy = null; for (const h of heroes) { h.tx = h.ty = h.target = null; h.jx = h.jy = 0; } }
 }
 // Neustart: alle Figuren zurück an ihren Startplatz, volles Leben.
@@ -380,11 +381,22 @@ function guard(e, dt) {
   if (e.cool <= 0) { hit(best, e.st.dmg); e.cool = e.st.cd; e.swing = 0.12; }
 }
 
+// ---------- Ton (ZzFX, MIT, siehe CREDITS.md) ----------
+// Handys erlauben Ton erst nach einer Berührung: beim ersten Tipp den Audio-Kontext wecken.
+const SFX = {
+  swing: [.6, 0, 260, 0, .01, .06, 4, 1, -8],        // Schlag des Helden (kurzes Rauschen)
+  hurt:  [.8, 0, 140, 0, .02, .12, 2, 1, -4, 0, 0, 0, 0, 1], // Held wird getroffen (tiefes Knurren)
+  win:   [.8, 0, 523, .01, .25, .3, 1, 1, 0, 0, 262, .1],    // Sieg: Ton springt nach oben
+  lose:  [.8, 0, 220, .01, .3, .5, 2, 1, -2],         // Niederlage: Ton fällt
+};
+function sfx(n) { if (zzfxX.state === 'running') zzfx(...SFX[n]); }
+function unlockAudio() { if (zzfxX.state !== 'running') zzfxX.resume(); }
 // ---------- Treffer-Effekte ----------
 const floats = [];        // aufsteigende Schadenszahlen {x, y, t, txt, c}
 function hit(t, dmg) {
   t.hp = Math.max(0, t.hp - dmg);
   t.flash = 0.1;
+  sfx(t.enemy ? 'swing' : 'hurt');
   floats.push({ x: t.x, y: t.y - 20, t: 0.8, txt: '-' + dmg, c: t.enemy ? 15 : 6 });   // Gegner: weiß, eigener Held: rot
 }
 function updateFx(dt) {
@@ -472,6 +484,7 @@ const ptrs = new Map();   // pointerId -> {x, y, sx, sy, time, moved}
 let pinch = null;         // {d, zoom} beim Start des Zwei-Finger-Zooms
 cv.addEventListener('pointerdown', e => {
   cv.setPointerCapture(e.pointerId);
+  unlockAudio();
   if (e.pointerType === 'mouse' && e.button === 2) { if (over) return; if (!inUI(e.clientX, e.clientY)) command(e.clientX, e.clientY); return; }
   ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, time: performance.now(), moved: false });
   if (ptrs.size === 2) {
