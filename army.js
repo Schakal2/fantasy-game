@@ -4,20 +4,31 @@
 
 // ---------- Soldaten kämpfen (AR1) ----------
 const ACQUIRE = 64;                          // so nah suchen sich wartende Soldaten selbst einen Gegner
-const isArmy = u => u.kind === 'soldier' || u.kind === 'archer';
+const isArmy = u => u.kind !== 'worker';
+// Kampf der eigenen Truppen. Rassen-Besonderheiten (RA1–RA5): bld = ×Schaden gegen Gebäude, charge = erster Schlag doppelt,
+// root = Ziel festwurzeln, splash = Flächenschaden; dmgMul/cdMul (races.js) = Banner, Blutrausch, Schamane; wall = Schildwall.
 function allyFight(u, dt) {
-  u.cool -= dt; u.swing -= dt;
+  u.cool -= dt; u.swing -= dt; u.rootT = (u.rootT || 0) - dt;
+  if (u.wall) u.tx = u.ty = null;            // Schildwall: stehen bleiben
   let t = u.target && u.target.hp > 0 ? u.target : null;
-  if (!t && u.tx === null) t = [...enemies, ...foeStructs].filter(e => e.hp > 0 && dist(e, u) - (e.r || 0) <= ACQUIRE).sort((a, b) => dist(a, u) - dist(b, u))[0] || null;
+  if (!t && u.tx === null) t = [...enemies, ...foeStructs].filter(e => e.hp > 0 && dist(e, u) - (e.r || 0) <= Math.max(ACQUIRE, u.st.range + 8)).sort((a, b) => dist(a, u) - dist(b, u))[0] || null;
   u.target = t;
   if (!t) return;
-  if (dist(t, u) - (t.r || 0) > u.st.range) return goTo(u, t.x, t.r ? t.y + t.r + 6 : t.y);
+  if (dist(t, u) - (t.r || 0) > u.st.range) return u.wall ? null : goTo(u, t.x, t.r ? t.y + t.r + 6 : t.y);
   u.tx = u.ty = null; u.face = t.x < u.x ? -1 : 1;
   if (u.cool <= 0) {
-    u.cool = u.st.cd; u.swing = 0.15;
-    const dmg = Math.round(u.st.dmg * (1 + 0.15 * UPG.weapons));   // Schmiede: Waffen (WK4)
-    if (u.st.range > 30) shots.push({ x: u.x, y: u.y, h: 10, t, dmg, src: u }); else hit(t, dmg, u);
+    u.cool = u.st.cd * cdMul(u); u.swing = 0.15; u.lastAtk = performance.now();
+    let dmg = u.st.dmg * (0.85 + 0.3 * Math.random()) * (1 + 0.15 * UPG.weapons) * dmgMul(u);   // ±15 % Streuung; Schmiede: Waffen (WK4)
+    if (t.building && u.st.bld) dmg *= u.st.bld;
+    if (u.st.charge && u.lastT !== t) { dmg *= 2; floats.push({ x: u.x, y: u.y, h: 26, t: 0.7, txt: 'Ansturm!', c: 14 }); }
+    u.lastT = t; dmg = Math.round(dmg);
+    if (u.st.root && u.rootT <= 0 && !t.building) { t.frozen = u.st.root.time; u.rootT = u.st.root.cd; }
+    if (u.st.range > 30) shots.push({ x: u.x, y: u.y, h: 10, t, dmg, src: u, splash: u.st.splash, c: u.st.shot });
+    else { hit(t, dmg, u); if (u.st.splash) splashHit(t, dmg, u, u.st.splash); }
   }
+}
+function splashHit(t, dmg, src, r) {         // Flächenschaden um das Ziel (Kanone)
+  for (const e of enemies) if (e !== t && e.hp > 0 && dist(e, t) <= r) hit(e, Math.round(dmg * 0.6), src);
 }
 
 // ---------- Mehrfachauswahl (AR2) ----------
@@ -65,7 +76,7 @@ const FORT = (() => {
 function raiderAI(e, dt) {                   // Ork einer Angriffswelle: kein Heimweg, läuft zur Basis
   e.cool -= dt; e.swing -= dt;
   let t = e.target && e.target.hp > 0 ? e.target : null;
-  if (!t) t = [...heroes, ...allies, ...structures].filter(h => h.hp > 0 && dist(h, e) - (h.r || 0) <= (e.go ? 64 : AGGRO)).sort((a, b) => dist(a, e) - dist(b, e))[0] || null;
+  if (!t) t = [...heroes, ...allies, ...structures].filter(h => h.hp > 0 && !h.hidden && dist(h, e) - (h.r || 0) <= (e.go ? 64 : AGGRO)).sort((a, b) => dist(a, e) - dist(b, e))[0] || null;
   e.target = t;
   if (!t) {
     if (!e.go) return;

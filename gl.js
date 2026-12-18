@@ -255,6 +255,12 @@ function unitMesh(m, u, tc) {
     return;
   }
   const step = u.moving ? Math.sin(u.anim * 12) * 0.6 : 0;
+  if (u.kind === 'cannon') {                                                  // Kanone: Rohr auf zwei Rädern
+    for (const z of [-3, 3]) m.tbox(-2.5, 0, z - 0.8, 2.5, 5, z + 0.8, col(4), place);
+    m.tbox(-3, 3, -2.2, 3, 5, 2.2, col(4), place);
+    m.tbox(-4, 4.5, -1.5, 6 + (u.swing > 0 ? -1.5 : 0), 7.5, 1.5, col(3), place); m.tbox(5.5, 4.8, -1.2, 6.2, 7.2, 1.2, col(0), place);
+    return;
+  }
   if (u.kind === 'spider') {                                                  // Moorspinne: flacher Körper, 8 Beine
     for (let i = 0; i < 4; i++) for (const sd of [-1, 1]) {
       const lx = -3 + i * 2, k = (i % 2 ? 1 : -1) * sd;
@@ -274,6 +280,12 @@ function unitMesh(m, u, tc) {
     m.tbox(4.5, 9.5, -1.6, 5.5, 11, -0.6, col(M.dark), place); m.tbox(4.5, 9.5, 0.6, 5.5, 11, 1.6, col(M.dark), place);
     m.tbox(6.8, 8, -1.2, 7.6, 8.8, -0.4, col(6), place); m.tbox(6.8, 8, 0.4, 7.6, 8.8, 1.2, col(6), place);   // rote Augen
     m.tbox(-7.5, 5.5, -0.6, -4.5, 7, 0.6, col(M.fur), rot(-4.5, 6.5, 0.4 + step * 0.3));
+    if (M.rider) {                                                            // Wolfsreiter: Ork auf dem Rücken mit Axt
+      m.tbox(-1.5, 7.5, -2, 1.5, 12.5, 2, col(1), place); m.tbox(-1.6, 12.5, -1.6, 1.6, 15.5, 1.6, col(M.rider), place);
+      m.tbox(1.4, 13.2, -1.1, 2, 13.8, -0.5, col(15), place); m.tbox(1.4, 13.2, 0.5, 2, 13.8, 1.1, col(15), place);
+      const w = rot(0, 11, u.swing > 0 ? 1.4 : 0.3);
+      m.tbox(-0.3, 5, 2.2, 0.5, 13, 3, col(4), w); m.tbox(-2, 5, 2.1, 1.5, 7.5, 3.1, col(10), w);
+    }
     return;
   }
   m.tbox(-1, 0, 0.4, 1, 5, 2.4, col(M.legs), rot(0, 5, step));             // Beine
@@ -309,6 +321,7 @@ function unitMesh(m, u, tc) {
   if (M.weapon === 'sword') m.tbox(-0.4, -2, 3.4, 0.4, 6, 4, col(M.blade), w);
   if (M.weapon === 'club') m.tbox(-1, -1, 3, 1.4, 8, 4.6, col(M.blade), w);
   if (M.weapon === 'staff') m.tbox(-0.4, -3, 3.4, 0.4, 14, 4, col(4), rot(0, 10.5, arm * 0.4)), m.tbox(-1.2, 13, 2.9, 1.2, 15.5, 4.5, col(M.orb || 13), rot(0, 10.5, arm * 0.4));
+  if (M.weapon === 'spear') m.tbox(-0.3, -4, 3.4, 0.3, 14, 4, col(4), w), m.tbox(-0.6, 14, 3.3, 0.6, 17, 4.1, col(M.blade), w);
   if (M.weapon === 'bow') m.tbox(1, 2, 3.4, 1.8, 12, 4.2, col(M.blade), rot(0, 10.5, 1.2)), m.tbox(1.8, 6, 3.6, 2.2, 8, 4, col(15), rot(0, 10.5, 1.2));
 }
 // Lagerfeuer: Holzscheite und flackernde Flamme (t = Zeit in s).

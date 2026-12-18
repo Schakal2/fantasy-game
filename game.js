@@ -1,7 +1,7 @@
 // Fantasy – Stufe 1. Reines JS + Canvas, kein Build.
 'use strict';
 
-const VERSION = 'v0.55';
+const VERSION = 'v0.56';
 
 // DawnBringer 16 (freie Palette). Index -> Farbe.
 const PAL = ['#140c1c', '#442434', '#30346d', '#4e4a4e', '#854c30', '#346524', '#d04648', '#757161',
@@ -344,6 +344,7 @@ function drawUnit(u) {
   // Schatten, dann Figur mit Füßen auf (x, y).
   g.fillStyle = 'rgba(20,12,28,.45)';
   g.beginPath(); g.ellipse(u.x, u.y - 1, 6, 2, 0, 0, 7); g.fill();
+  if (!u.img) { g.fillStyle = PAL[u.enemy ? 6 : 9]; g.fillRect(Math.round(u.x - 3), Math.round(u.y - 12), 6, 12); drawHpBar(u); return; }   // Truppen ohne Bild (2D-Ansicht ohne WebGL): einfacher Block
   // 2-Bild-Animation nur beim Laufen; Blickrichtung per Spiegeln (face = 1 rechts, -1 links).
   const fr = u.moving ? Math.floor(u.anim * 6) % 2 : 0;
   const img = u.flash > 0 ? (u.white || (u.white = u.img.map(whiteOf)))[fr] : u.img[fr];   // Treffer: kurz weiß
@@ -556,7 +557,7 @@ function guard(e, dt) {
   }
   if (hd > LEASH) { e.back = true; e.target = null; return; }
   let t = e.target && e.target.hp > 0 ? e.target : null, bd = AGGRO;
-  if (!t) for (const h of [...heroes, ...allies, ...structures]) { const d = dist(h, e) - (h.r || 0); if (h.hp > 0 && d <= bd) { t = h; bd = d; } }
+  if (!t) for (const h of [...heroes, ...allies, ...structures]) { const d = dist(h, e) - (h.r || 0); if (h.hp > 0 && !h.hidden && d <= bd) { t = h; bd = d; } }   // hidden = Waldtarnung (RA3)
   e.target = t;
   if (!t) { if (hd > 4) e.back = true; return; }
   if (dist(t, e) - (t.r || 0) > e.st.range) { e.tx = t.x; e.ty = t.y + (t.r ? t.r + 4 : 0); return; }
@@ -577,7 +578,7 @@ function updateShots(dt) {
   for (let i = shots.length - 1; i >= 0; i--) {
     const a = shots[i], d = dist(a, a.t), st = 150 * dt;
     if (a.t.hp <= 0) { shots.splice(i, 1); continue; }
-    if (d <= st) { hit(a.t, a.dmg, a.src, a.crit); shots.splice(i, 1); continue; }
+    if (d <= st) { hit(a.t, a.dmg, a.src, a.crit); if (a.splash) splashHit(a.t, a.dmg, a.src, a.splash); shots.splice(i, 1); continue; }
     a.x += (a.t.x - a.x) / d * st; a.y += (a.t.y - a.y) / d * st;
   }
 }
@@ -632,6 +633,7 @@ function hit(t, dmg, src, crit) {
   if (t.hp <= 0) return;
   if (!t.enemy && t.armor) dmg = Math.max(1, Math.round(dmg * (1 - t.armor / 100)));   // Rüstungs-Talente
   if (t.ally && t.kind !== 'worker' && UPG.armor) dmg = Math.max(1, Math.round(dmg * (1 - UPG.armor / 10)));   // Schmiede: Rüstung
+  if (t.ally && t.wall) dmg = Math.max(1, Math.round(dmg * 0.6));   // Schildwall der Zwerge (RA2)
   if (t.enemy && src && src.leech) src.hp = Math.min(src.maxHp, src.hp + dmg * src.leech / 100);   // Lebensraub
   if (!t.enemy && src && src.st && src.st.poison) { t.poison = 4; t.poisonDmg = src.st.poison; }   // Gift (WE3)
   if (t.enemy && src && src.dlog) src.dlog.push([performance.now(), Math.min(dmg, t.hp)]);   // Kampf-Statistik (BA2)

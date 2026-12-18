@@ -636,25 +636,25 @@ Status: in Arbeit (gebaut, wartet auf Test)
 Als Mensch will ich Soldat, Bogenschütze, Ritter (schnell, Ansturm) und Priesterin (heilt), damit meine Armee ausgewogen ist.
 - [ ] Spezial „Banner“: Truppen in der Nähe machen mehr Schaden
 
-Status: offen
+Status: in Arbeit (gebaut, wartet auf Test)
 
 ### RA2 Zwerge
 Als Zwerg will ich Axtkämpfer, Armbrustschütze, Kanone (Flächenschaden, stark gegen Gebäude) und Runenschmied (repariert), damit ich zäh und stark gegen Gebäude bin.
 - [ ] Spezial „Schildwall“: stehen still, nehmen viel weniger Schaden
 
-Status: offen
+Status: in Arbeit (gebaut, wartet auf Test)
 
 ### RA3 Elfen
 Als Elf will ich Klingentänzerin, Langbogen (große Reichweite), Druidin (heilt, Wurzeln) und Baumhirte (Riese), damit ich schnell und weitreichend bin.
 - [ ] Spezial „Waldtarnung“: im Wald unsichtbar für Gegner, bis man angreift
 
-Status: offen
+Status: in Arbeit (gebaut, wartet auf Test)
 
 ### RA4 Orks
 Als Ork will ich Grunzer, Speerwerfer, Wolfsreiter (sehr schnell) und Schamane (Blutrausch), damit ich hart und schnell zuschlage.
 - [ ] Spezial „Blutrausch“: Truppen greifen kurz viel schneller an
 
-Status: offen
+Status: in Arbeit (gebaut, wartet auf Test)
 
 ### RA5 Rasse bestimmt Armee
 Als Spieler will ich, dass Kaserne und Gebäude zu meiner Rasse passen, damit jede Rasse sich anders spielt.
@@ -662,7 +662,7 @@ Als Spieler will ich, dass Kaserne und Gebäude zu meiner Rasse passen, damit je
 - [ ] Spezialfähigkeit als Knopf in der Strategie-Leiste (mit Abklingzeit)
 - [ ] Balance-Simulation: jede Rassen-Armee gewinnt 40–60 % gegen jede andere
 
-Status: offen
+Status: in Arbeit (gebaut, wartet auf Test)
 
 ## Epic 20 – Handy-Auswahl
 *Entscheidung (Julian): „Antippen sammelt“.*
@@ -675,6 +675,15 @@ Als Handy-Spieler will ich herausgezoomt mehrere Truppen leicht auswählen, dami
 - [ ] Zahl der Ausgewählten steht am Knopf
 
 Status: in Arbeit (gebaut, wartet auf Test)
+
+*Entscheidungen beim Bauen (Epics 17–20, von mir, begründet):*
+- *Armee-Rasse = Rasse von Held 1 (eine Basis, eine Rasse – einfacher). Gegner bleibt die Orkhorde.*
+- *Minikarte antippen: herausgezoomt springt die Kamera, nah läuft der Held (raus = überblicken, nah = handeln).*
+- *18 Felder um das Wald-Lager ohne Gegnerlager, Mine und Haupthaus an sicherer Stelle (sonst starben die Arbeiter sofort).*
+- *Alter Wirtschafts-Spielstand: Rohstoffe bleiben, Basis wird neu aufgebaut (alte Kartenpositionen passen nicht mehr).*
+- *Sichtweite höchstens 110 Felder und vereinfachte Figuren herausgezoomt (Bildrate). Ohne WebGL: Truppen als Blöcke.*
+- *Truppenschaden schwankt ±15 % (sonst enden gleiche Kämpfe immer gleich).*
+- *Balance (RA5): Schildwall −40 % statt −60 %, Kanone weniger Flächenschaden (23/10), Armbrust- und Langbogen-Reichweite 84, Baumhirte schwächer, dann Leben/Schaden je Rasse per Simulation angepasst. Gemessen (je 60 Kämpfe pro Richtung): 4 von 6 Paaren bei 45–58 %; Mensch–Zwerg 32–47 %, Elf–Mensch 32–52 %; **Zwerg–Elf nur 18–23 % für den Zwerg – Ziel nicht erreicht**, die Elfen kontern die Zwerge. Weitere Versuche (Tempo, Reichweite, Schildwall) halfen nicht. Vorschlag: nach Julians Test entscheiden, ob dieser Konter bleibt.*
 
 Bauplan-OK von Julian am 2026-12-18. Status je Story steht unten nach dem Bauen.
 

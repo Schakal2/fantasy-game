@@ -244,3 +244,40 @@ Stories: AR1–AR3, ZA1–ZA2, RW1–RW2
 
 **Geänderte Bedienung (kein Fehler):** Am PC schiebt die linke Maustaste die Karte nicht mehr (sie zieht jetzt den Auswahlrahmen). Karte schieben: mittlere Maustaste, Pfeiltasten oder Minikarte.
 **Bekannte Grenzen:** Ohne WebGL (alte Geräte) fehlen Gebäude und Arbeiter in der Ansicht.
+
+## TP12 – Riesige Karte und Handy-Auswahl (ca. 10 Min)
+Stories: KA1, KA2, HA1 · Erwartete Version: **v0.56** oder höher
+- [ ] 12.1 (KA1) Ganz herauszoomen: Man sieht einen großen Ausschnitt, nicht mehr die ganze Welt. Die Minikarte (größer) zeigt 4 Gebiete: Wald unten links, Sumpf unten Mitte, Gebirge oben (grau), Ödland rechts (sandfarben)
+- [ ] 12.2 (KA1) Herausgezoomt auf die Minikarte tippen → die Kamera springt dorthin. Herangezoomt → der Held läuft hin
+- [ ] 12.3 (KA1) Vom Wald nach Norden durch den Pass: Banner „Gebirge von Khazrim · Level 10–15“ und ein Lagerfeuer gleich dahinter
+- [ ] 12.4 (KA1) Vom Sumpf nach Osten über die Furt: Banner „Ödland von Gor“, ein Lagerfeuer. Neue, harte Gegner: Frostwolf, Bergtroll, Steingolem, Warg, Ork-Krieger, Ork-Schütze
+- [ ] 12.5 (KA1) Die Ork-Festung steht jetzt ganz im Osten des Ödlands (lila Punkt auf der Minikarte)
+- [ ] 12.6 (KA2) Ruckelt es beim Herauszoomen oder Schieben? (Herausgezoomt werden Bäume und Figuren einfacher gezeichnet – Absicht)
+- [ ] 12.7 (HA1) Herausgezoomt eigene Soldaten einzeln antippen → jeder kommt zur Auswahl dazu (gelber Ring). Nochmal antippen → wieder weg
+- [ ] 12.8 (HA1) Schnell zweimal auf einen Soldaten tippen → alle sichtbaren Soldaten dieses Typs sind gewählt
+- [ ] 12.9 (HA1) Boden antippen → alle Gewählten laufen hin. Knopf „✕ 5“ (Zahl = Auswahl) leert die Auswahl
+
+## TP13 – Komplexere Wirtschaft (ca. 10 Min)
+Stories: WK1–WK4
+Hinweis: Ein alter Spielstand behält die Vorräte, aber Basis und Arbeiter starten neu (die Karte ist neu).
+- [ ] 13.1 (WK1) Oben stehen jetzt 6 Werte: Gold, Holz, Nahrung, Stein (grau), Eisen (dunkel mit Orange), Einheiten
+- [ ] 13.2 (WK1) Links neben dem Lager liegt ein Steinbruch: Arbeiter wählen → Steinbruch antippen → er bringt Stein
+- [ ] 13.3 (WK2) Goldmine oder Steinbruch ohne Arbeiter antippen → „Noch … von …“. Weitere Vorkommen sind auf der Minikarte als kleine Punkte zu sehen (gelb Gold, grau Stein, orange Eisen)
+- [ ] 13.4 (WK2) Arbeiter länger Holz fällen lassen → nach 6 Ladungen verschwindet der Baum. Der Arbeiter geht allein zum nächsten
+- [ ] 13.5 (WK2) „Bauen“ zeigt jetzt auch Schmiede („ab Festung“, gesperrt) und Haupthaus (zweites Lager für Rohstoffe)
+- [ ] 13.6 (WK3) Haupthaus antippen → „→ Festung“ (150 Holz, 200 Stein, 100 Gold). Nach 45 s: Ecktürme, mehr Leben, Banner „Festung fertig“. Danach geht „→ Burg“ (braucht Eisen)
+- [ ] 13.7 (WK4) Mit Festung eine Schmiede bauen → „Waffen I“ und „Rüstung I“ erforschen. Stufe III ist erst mit Burg möglich
+- [ ] 13.8 (WK4) Zahnrad → Werte → Seite „Armee“: Der Schaden steigt mit der Waffen-Stufe
+- [ ] 13.9 Neu laden → Stein, Eisen, Ausbaustufe, Forschung und gefällte Bäume sind noch so
+
+## TP14 – Rassen-Armeen (ca. 10 Min)
+Stories: RA1–RA5
+Tipp: Die Rasse von **Held 1** bestimmt die Armee. Im Editor (Knopf „Held“) die Rasse wechseln, um andere Truppen zu sehen.
+- [ ] 14.1 (RA5) Kaserne antippen: Es gibt 4 Truppen der eigenen Rasse. Truppe 3 „ab Festung“, Truppe 4 „ab Burg“
+- [ ] 14.2 (RA1) Mensch: Fußsoldat, Bogenschütze, Ritter (schnell, „Ansturm!“ = erster Schlag doppelt), Priesterin (heilt, grüne +Zahlen)
+- [ ] 14.3 (RA2) Zwerg: Axtkämpfer, Armbrust, Kanone (Rohr auf Rädern, trifft mehrere), Runenschmied (repariert Gebäude, heilt)
+- [ ] 14.4 (RA3) Elf: Klingentänzerin, Langbogen (sehr weit), Druidin (heilt, hält Gegner fest = Gegner wird hellblau), Baumhirte (Riese)
+- [ ] 14.5 (RA4) Ork: Grunzer, Speerwerfer, Wolfsreiter (Ork auf Wolf, sehr schnell), Schamane („Kriegsruf!“ = schneller schlagen)
+- [ ] 14.6 (RA5) Herausgezoomt: Die Strategie-Leiste hat rechts einen 6. Knopf mit der Spezialfähigkeit (Banner / Schildwall / Waldtarnung / Blutrausch). Danach zählt die Abklingzeit
+- [ ] 14.7 (RA5) Haupthaus, Kaserne und Bauernhof haben die Farben der Rasse (Mensch rot, Zwerg grau, Elf grün/weiß, Ork braun)
+- [ ] 14.8 (RA5) `…/fantasy-game/tools/armysim.html` öffnen → Tabelle Rasse gegen Rasse (Ziel: alle Werte 40–60 %)

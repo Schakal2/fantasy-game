@@ -323,8 +323,9 @@ function buildingMesh(m, b) {
   }
   if (b.type === 'hall') {
     const L = b.lvl || 1, hh = 13 + (L - 1) * 4;
-    m.box(x0 + 2, 0, z0 + 2, x1 - 2, hh, z1 - 2, c(L > 1 ? 7 : 12));
-    m.cone(cx, cz, b.w * T * 0.72, hh, hh + 15, 4, Math.PI / 4, c(6));
+    const RL = raceLook();                    // Farben je Rasse (RA5)
+    m.box(x0 + 2, 0, z0 + 2, x1 - 2, hh, z1 - 2, c(RL.wall));
+    m.cone(cx, cz, b.w * T * 0.72, hh, hh + 15, armyRace() === 'elf' ? 6 : 4, Math.PI / 4, c(RL.roof));
     m.box(cx - 3, 0, z1 - 2.5, cx + 3, 8, z1 - 1.5, c(4));                   // Tür
     m.box(x1 - 5, hh, z0 + 4, x1 - 4, hh + 21, z0 + 5, c(4)); m.box(x1 - 4, hh + 15, z0 + 4, x1 + 3, hh + 20, z0 + 4.6, c(8));   // Fahne
     if (L >= 2) for (const [px, pz] of [[x0, z0], [x1 - 6, z0], [x0, z1 - 6], [x1 - 6, z1 - 6]]) {   // Festung: Ecktürme
@@ -335,10 +336,11 @@ function buildingMesh(m, b) {
   } else if (b.type === 'farm') {
     for (let i = 0; i < 5; i++) m.quad([x0 + 2 + i * 5.6, 0.3, z0 + 2], [x0 + 2 + i * 5.6, 0.3, z1 - 2], [x0 + 5 + i * 5.6, 0.3, z1 - 2], [x0 + 5 + i * 5.6, 0.3, z0 + 2], c(i % 2 ? 9 : 14), true);
     m.box(x0, 0, z0, x1, 2.5, z0 + 1, c(4)); m.box(x0, 0, z1 - 1, x1, 2.5, z1, c(4)); m.box(x0, 0, z0, x0 + 1, 2.5, z1, c(4)); m.box(x1 - 1, 0, z0, x1, 2.5, z1, c(4));
-    m.box(x1 - 11, 0, z0 + 2, x1 - 2, 8, z0 + 11, c(12)); m.cone(x1 - 6.5, z0 + 6.5, 7, 8, 15, 4, Math.PI / 4, c(6));
+    m.box(x1 - 11, 0, z0 + 2, x1 - 2, 8, z0 + 11, c(raceLook().wall)); m.cone(x1 - 6.5, z0 + 6.5, 7, 8, 15, 4, Math.PI / 4, c(raceLook().roof));
   } else if (b.type === 'barracks') {
-    m.box(x0 + 2, 0, z0 + 2, x1 - 2, 14, z1 - 2, c(7));
-    m.cone(cx, cz, b.w * T * 0.72, 14, 25, 4, Math.PI / 4, c(1));
+    const RL = raceLook();
+    m.box(x0 + 2, 0, z0 + 2, x1 - 2, 14, z1 - 2, c(RL.wall === 15 ? 10 : RL.wall === 12 ? 7 : RL.wall));
+    m.cone(cx, cz, b.w * T * 0.72, 14, 25, armyRace() === 'elf' ? 6 : 4, Math.PI / 4, c(RL.roof === 6 ? 1 : RL.roof));
     m.box(cx - 4, 4, z1 - 2.6, cx + 4, 11, z1 - 1.6, c(6)); m.box(cx - 1, 5, z1 - 2.8, cx + 1, 10, z1 - 2.4, c(14));   // Wappen
   } else if (b.type === 'smith') {         // Schmiede: Steinhaus, Esse mit Glut, Amboss
     m.box(x0 + 2, 0, z0 + 2, x1 - 8, 11, z1 - 2, c(7));
