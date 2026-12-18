@@ -165,7 +165,7 @@ Als Spieler will ich einen Gegner (Ork) mit Lebensbalken auf der Karte sehen, da
 - [ ] Ork steht an fester Stelle, sichtbar nach kurzem Laufen
 - [ ] Lebensbalken über dem Ork
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: getestet (TP3, OK von Julian am 2026-12-18)
 
 ### C2 Angreifen
 Als Spieler will ich auf den Gegner tippen und mein Held läuft hin und schlägt zu, damit ich kämpfen kann.
@@ -173,7 +173,7 @@ Als Spieler will ich auf den Gegner tippen und mein Held läuft hin und schlägt
 - [ ] Ca. 1 Schlag pro Sekunde, Ork-Balken sinkt sichtbar
 - [ ] Auto-Angriff (wie in Survivors-Spielen): Held steht still und Ork ist in Reichweite → Held schlägt von selbst zu (ergänzt 2026-12-18)
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: getestet (TP3, OK von Julian am 2026-12-18)
 
 ### C3 Gegner wehrt sich
 Als Spieler will ich, dass der Ork zurückschlägt, wenn ich nah bin, damit der Kampf eine Gefahr hat.
@@ -181,7 +181,7 @@ Als Spieler will ich, dass der Ork zurückschlägt, wenn ich nah bin, damit der 
 - [ ] Held-Balken sinkt
 - [ ] Weglaufen beendet den Schaden
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: getestet (TP3, OK von Julian am 2026-12-18)
 
 ### C4 Sieg und Niederlage
 Als Spieler will ich sehen, wer gewonnen hat, und neu starten können, damit eine Runde ein Ende hat.
@@ -190,7 +190,7 @@ Als Spieler will ich sehen, wer gewonnen hat, und neu starten können, damit ein
 - [ ] Tippen nach Ende → Neustart
 - [ ] Balance: Ein Held allein verliert gegen den Ork, beide zusammen gewinnen knapp (Ork 150 Leben, 12 Schaden/s; ergänzt 2026-12-18)
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: getestet (TP3, OK von Julian am 2026-12-18)
 
 ---
 
@@ -251,3 +251,132 @@ Status: offen
 - **Stufe 5 – Zwei Ansichten ausbauen:** Mobile = Strategie (Lord, Wirtschaft, Armeen), PC = Held herangezoomt (Quests, Kampf), gleiche Welt. Grundlage (Zoom, Heldenleiste) ab Stufe 1.
 - **Reichweiten-Test:** Teilen-Link, Spielerzahlen messen, freiwilliger „Dankeschön“-Knopf.
 - **Stufe 6 – MMO:** Mehrspieler, Speicherstände. ⚠ Braucht einen Server – GitHub Pages ist nur statisch. Entscheidung später.
+
+---
+
+## Entwicklungsliste (100 Punkte, Stichworte, Reihenfolge = Vorschlag)
+*Nur Stufe 1 ist als Stories ausformuliert. Alles ab Punkt 11 wird erst zur Story, wenn die Stufe dran ist.*
+
+**Stufe 1 – Rest (TP4)**
+1. V1 Palette prüfen: alle Farben aus DawnBringer 16
+2. V1 Keine Bilddatei im Repo
+3. V2 Treffer-Blitz (Figur kurz weiß)
+4. V2 Schadenszahlen steigen auf und verblassen
+5. A1 ZzFX einbinden, Quelle in `CREDITS.md`
+6. A1 Sounds: Schlag, Treffer, Sieg, Niederlage
+7. A1 Ton erst nach dem ersten Tipp (Handy-Regel)
+8. A2 Musik-Loop: 8 Takte, Pentatonik, Thema mutiert
+9. A2 Stumm-Knopf
+10. TP4 testen → **Stufe 1 fertig**
+
+**Aufräumen und Qualität**
+11. Spiellogik und Zeichnen in getrennte Dateien (Vorbereitung 3D)
+12. Automatische Browser-Tests ins Repo
+13. FPS auf echtem Handy messen und anzeigen (Debug)
+14. Größen-Check als Skript im Repo
+15. Notch/Safe-Area für Leiste und Zahnrad
+16. Wegsuche A* (Hindernisse umlaufen)
+
+**Stufe 1b – 3D (WebGL)**
+17. WebGL-Grundgerüst (eigener Mini-Renderer)
+18. Niedrig auflösend rendern, hochskalieren (Pixel-Look)
+19. Gelände-Mesh aus der Karte, Höhen per Seed
+20. Wasser mit Wellen per Shader
+21. Bäume Low-Poly per Code
+22. Felsen Low-Poly per Code
+23. Held-Modell aus Teilen (Kopf, Körper, Schwert)
+24. Ork-Modell
+25. Schräge Kamera wie LoL/WC3
+26. Zoom: Kamera fährt heran; Übersicht steil von oben
+27. Tippen trifft den Boden (Raycast)
+28. Blob-Schatten
+29. Lebensbalken und UI als 2D-Ebene darüber
+30. Lauf- und Schlag-Animation (Gelenke drehen)
+31. Licht, Farben auf die Palette gerundet
+32. Leistung auf dem Handy (Ziel 60 FPS)
+33. Testpaket 3D
+
+**Stufe 2 – Held wie LoL**
+34. Erfahrung für Kills
+35. Level-Up mit Effekt
+36. Werte steigen pro Level (Tabelle)
+37. Fähigkeit Q
+38. Fähigkeit W
+39. Fähigkeit E
+40. Ultimate R ab Level 6
+41. Abklingzeiten-Anzeige
+42. Fähigkeiten-Knöpfe auf dem Handy
+43. Mana oder Energie
+44. Inventar mit 6 Plätzen
+45. Gegenstände fallen von Gegnern
+46. Händler im Lager
+47. Gold
+48. Weitere Gegnertypen (Goblin-Schütze, Wolf, Troll)
+49. Gegner-KI: verfolgen und zurückkehren
+50. Gegner tauchen nach Zeit wieder auf
+51. Held-Tod: Wiederbelebung im Lager
+52. Speichern (`localStorage`)
+
+**Stufe 2a – Level und Kapitel wie WoW**
+53. Levelgrenze Kapitel 1: Level 10
+54. Questgeber mit Ausrufezeichen
+55. Quest-Typen: besiegen, sammeln, bringen
+56. Quest-Log
+57. Kapitel 1: Geschichte als Text
+58. Kapitel-Boss
+59. Gebiet 2 (Sumpf) ab Level 5
+60. Größere Welt bzw. mehrere Karten
+61. Übergänge zwischen Gebieten
+62. Minikarte
+
+**Stufe 2b – Individualisierung**
+63. Charakter-Editor: Rasse
+64. Farben
+65. Teile (Helm, Haare, Bart)
+66. Klassen (Krieger, Jäger, Magier)
+67. Skillbaum pro Klasse
+68. Talentpunkte pro Level
+69. Sichtbare Ausrüstung am Modell
+70. Aussehen frei wählen aus Erspieltem (kein Kauf)
+
+**Stufe 2c – Faires Balancing**
+71. Werte-Tabelle im Spiel einsehbar
+72. Kampf-Statistik (Schaden pro Sekunde)
+73. Siegquote pro Held und Klasse messen
+74. Bot-gegen-Bot-Simulation für Balance
+
+**Stufe 3 – Wirtschaft wie AoE**
+75. Ressourcen Holz, Gold, Nahrung
+76. Arbeiter-Einheit
+77. Holz fällen im Wald
+78. Hauptgebäude
+79. Gebäude auf dem Raster platzieren
+80. Bauzeit
+81. Kaserne, Bauernhof, Turm
+82. Ressourcen-Anzeige
+
+**Stufe 4 – Armeen**
+83. Einheiten ausbilden
+84. Mehrfachauswahl (Rahmen ziehen)
+85. Gruppenbefehle
+86. Formationen
+87. Gegner-Basis mit KI
+88. Sieg durch Zerstören des Haupthauses
+
+**Stufe 5 – Zwei Ansichten**
+89. Strategie-Oberfläche Handy (Lord, Wirtschaft, Armeen)
+90. Held-Ansicht PC (Quests, Kampf)
+91. Gleicher Spielstand auf beiden Geräten
+
+**Reichweiten-Test**
+92. Teilen-Link mit Vorschaubild
+93. Offline spielbar (PWA, optional)
+94. Spielerzahlen messen (datensparsam)
+95. Freiwilliger „Dankeschön“-Knopf
+
+**Stufe 6 – MMO**
+96. Server-Entscheidung (Technik, Kosten, Hosting)
+97. Konten und Login
+98. Mehrspieler-Synchronisation
+99. Gemeinsame Welt und Instanzen
+100. Schutz gegen Schummeln (Server entscheidet)
