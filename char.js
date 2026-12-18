@@ -19,8 +19,49 @@ const CLASS_INFO = { warrior: 'Nahkampf, viel Leben', hunter: 'Bogen, Fernkampf'
 hero.look = { race: 'human', col: 0, head: 'helm', beard: false };
 hero2.look = { race: 'elf', col: 1, head: 'hair', beard: false };
 
-// Talent-Boni (E3) – vorerst keine.
-function talentMods(h) { return {}; }
+// ---------- Talentbäume (E3) ----------
+// Pro Klasse 3 Äste × 4 Talente: [Name, Wert-Schlüssel, Wert pro Rang, max. Ränge]. Stufe i braucht 2·i Punkte im Ast.
+const TALENTS = {
+  warrior: [
+    ['Waffen', [['Scharfe Klinge', 'dmgPct', 4, 3], ['Wuchtiger Hieb', 'qPct', 15, 3], ['Tödliche Stöße', 'crit', 4, 3], ['Klingensturm', 'rPct', 25, 1]]],
+    ['Furor', [['Blutdurst', 'leech', 3, 3], ['Raserei', 'acdPct', 6, 3], ['Zorn', 'regen', 1, 3], ['Berserker', 'dmgPct', 10, 1]]],
+    ['Schutz', [['Zähigkeit', 'hpPct', 5, 3], ['Dicke Haut', 'armor', 4, 3], ['Sammeln', 'healPct', 15, 3], ['Bollwerk', 'hpPct', 15, 1]]],
+  ],
+  hunter: [
+    ['Treffsicherheit', [['Weitschuss', 'range', 8, 3], ['Kopfschuss', 'qPct', 15, 3], ['Adlerauge', 'crit', 5, 3], ['Sturmhagel', 'rPct', 25, 1]]],
+    ['Überleben', [['Zäh', 'hpPct', 5, 3], ['Flinke Füße', 'speedPct', 4, 3], ['Feldscher', 'healPct', 15, 3], ['Ausweiden', 'leech', 5, 1]]],
+    ['Wildnis', [['Schnellschuss', 'acdPct', 6, 3], ['Jagdinstinkt', 'dmgPct', 4, 3], ['Ruhe', 'regen', 1, 3], ['Rudelführer', 'cdPct', 15, 1]]],
+  ],
+  mage: [
+    ['Feuer', [['Glut', 'dmgPct', 4, 3], ['Feuersbrunst', 'qPct', 15, 3], ['Entzünden', 'crit', 5, 3], ['Großer Meteor', 'rPct', 25, 1]]],
+    ['Frost', [['Eisige Finger', 'acdPct', 6, 3], ['Permafrost', 'freezePct', 20, 3], ['Eisblock', 'hpPct', 5, 3], ['Frostrüstung', 'armor', 5, 1]]],
+    ['Arkan', [['Arkane Ruhe', 'regen', 1.5, 3], ['Zeitkrümmung', 'cdPct', 5, 3], ['Arkane Macht', 'dmgPct', 3, 3], ['Manaquelle', 'manaPct', 20, 1]]],
+  ],
+};
+// Wirkung als Text (Wert, Fähigkeitsname)
+function talText(h, k, v) {
+  const S = skillsOf(h);
+  const T = { dmgPct: '% Schaden', qPct: '% Schaden ' + S.Q.name, rPct: '% Schaden ' + S.R.name, crit: '% kritische Treffer', leech: '% Lebensraub',
+    acdPct: '% Angriffstempo', regen: ' Mana pro Sek.', hpPct: '% Leben', armor: '% weniger Schaden', healPct: '% Heilung', range: ' Reichweite',
+    speedPct: '% Tempo', cdPct: '% kürzere Abklingzeiten', freezePct: '% längeres Einfrieren', manaPct: '% Mana' };
+  return '+' + v + T[k];
+}
+const talOf = h => (h.tal && h.tal.length === 3 ? h.tal : (h.tal = [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]));
+const talSpent = (h, b) => talOf(h)[b].reduce((a, r) => a + r, 0);
+const talFree = h => h.lvl - 1 - [0, 1, 2].reduce((a, b) => a + talSpent(h, b), 0);   // 1 Punkt pro Level ab Level 2
+// Kann der Spieler hier einen Punkt setzen? Liefert Grund-Text, wenn nicht.
+function talBlock(h, b, i) {
+  const t = TALENTS[h.cls][b][1][i];
+  if (talOf(h)[b][i] >= t[3]) return 'Voll ausgebaut';
+  if (talSpent(h, b) < 2 * i) return 'Braucht ' + 2 * i + ' Punkte in ' + TALENTS[h.cls][b][0];
+  if (talFree(h) <= 0) return h.lvl < 2 ? 'Punkte ab Level 2' : 'Keine freien Punkte';
+  return '';
+}
+function talentMods(h) {
+  const o = {}; if (!h.tal || !TALENTS[h.cls]) return o;
+  TALENTS[h.cls].forEach(([, list], b) => list.forEach(([, k, v], i) => { const r = (h.tal[b] || [])[i] || 0; if (r) o[k] = (o[k] || 0) + v * r; }));
+  return o;
+}
 // Rasse + Talente zusammenzählen, Farben setzen, Werte und Figur neu berechnen.
 function applyLook(h) {
   const L = h.look, tc = COLORS[L.col].c, mods = {};
@@ -61,6 +102,7 @@ function edCells(row) {
   return ops.map((o, i) => [x0 + i * cw + 2, y + 40 + row * 38, cw - 4, 32, o]);
 }
 function drawEditor() {
+  if (talWin) drawTalents();
   if (!editor) return;
   g.setTransform(DPR, 0, 0, DPR, 0, 0);
   const [x, y, w, hh] = edBox(), h = editor.h;
@@ -96,12 +138,14 @@ function editorTap(sx, sy) {
 const charBtn = i => { const [x, y] = slotPos(0); return [x + i * 56, y - 34, 52, 26]; };
 const inBox = (sx, sy, [x, y, w, h]) => sx >= x && sx < x + w && sy >= y && sy < y + h;
 function drawCharButtons() {
-  ['Held'].forEach((t, i) => {
+  ['Held', 'Talente'].forEach((t, i) => {
     const [x, y, w, h] = charBtn(i);
     g.fillStyle = PAL[0]; g.fillRect(x - 1, y - 1, w + 2, h + 2);
     g.fillStyle = PAL[2]; g.fillRect(x, y, w, h);
     g.fillStyle = PAL[15]; g.font = '12px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, x + w / 2, y + h / 2 + 1);
   });
+  const n = talFree(sel);                                    // freie Talentpunkte als Abzeichen
+  if (n > 0) { const [x, y, w] = charBtn(1); g.fillStyle = PAL[14]; g.beginPath(); g.arc(x + w, y, 8, 0, 7); g.fill(); g.fillStyle = PAL[0]; g.font = 'bold 11px monospace'; g.fillText(n, x + w, y + 1); }
 }
 
 // ---------- Speichern ----------
@@ -118,17 +162,66 @@ function loadChar() {
     if (HEADS.some(x => x.id === o.look.head)) h.look.head = o.look.head;
     h.look.beard = !!o.look.beard;
     if (CLASSES[o.cls]) h.cls = o.cls;
-    if (o.tal) h.tal = o.tal;
+    if (Array.isArray(o.tal) && o.tal.length === 3) h.tal = o.tal.map(a => [0, 1, 2, 3].map(i => Math.max(0, a[i] | 0)));
   });
   return true;
 }
-// Talente zurücksetzen (E3 füllt das aus).
-function resetTalents(h) { h.tal = null; }
+// Talente zurücksetzen (kostenlos).
+function resetTalents(h) { h.tal = null; applyLook(h); }
+
+// ---------- Talent-Fenster ----------
+let talWin = null;                         // {h, b, i} = gewähltes Talent
+const talBox = () => { const w = Math.min(W - 16, 380), h = 44 + 4 * 54 + 58 + 44; return [(W - w) / 2, Math.max(8, (H - h) / 2), w, h]; };
+function talCell(b, i) { const [x, y, w] = talBox(), cw = (w - 16) / 3; return [x + 8 + b * cw + 2, y + 62 + i * 54, cw - 4, 46]; }
+const talBtns = () => { const [x, y, w, h] = talBox(); return [[x + 10, y + h - 40, w / 2 - 15, 32], [x + w / 2 + 5, y + h - 40, w / 2 - 15, 32]]; };
+function drawTalents() {
+  const h = talWin.h, [x, y, w, hh] = talBox(), tree = TALENTS[h.cls];
+  g.setTransform(DPR, 0, 0, DPR, 0, 0);
+  g.fillStyle = PAL[0]; g.fillRect(x - 2, y - 2, w + 4, hh + 4);
+  g.fillStyle = PAL[2]; g.fillRect(x, y, w, hh);
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = PAL[14]; g.font = 'bold 15px monospace';
+  g.fillText('Talente – ' + CLASSES[h.cls].name + ' · ' + talFree(h) + ' frei', x + w / 2, y + 18);
+  tree.forEach(([name, list], b) => {
+    const [cx] = talCell(b, 0), cw = talCell(b, 0)[2];
+    g.fillStyle = PAL[10]; g.font = '12px monospace'; g.fillText(name + ' ' + talSpent(h, b), cx + cw / 2, y + 44);
+    list.forEach((t, i) => {
+      const [tx, ty, tw, th] = talCell(b, i), r = talOf(h)[b][i], open = talSpent(h, b) >= 2 * i, sel = talWin.b === b && talWin.i === i;
+      g.fillStyle = PAL[sel ? 15 : 0]; g.fillRect(tx - 1, ty - 1, tw + 2, th + 2);
+      g.fillStyle = PAL[r ? 5 : open ? 3 : 1]; g.fillRect(tx, ty, tw, th);
+      g.fillStyle = PAL[open ? 15 : 10]; g.font = (tw < 110 ? '10px' : '12px') + ' monospace'; g.fillText(t[0], tx + tw / 2, ty + 15);
+      g.fillStyle = PAL[r >= t[3] ? 14 : open ? 12 : 10]; g.font = 'bold 13px monospace'; g.fillText(r + '/' + t[3], tx + tw / 2, ty + 33);
+    });
+  });
+  // Info zum gewählten Talent
+  g.font = '12px monospace'; g.fillStyle = PAL[15];
+  if (talWin.b != null) {
+    const t = tree[talWin.b][1][talWin.i], why = talBlock(h, talWin.b, talWin.i);
+    g.fillText(t[0] + ': ' + talText(h, t[1], t[2]) + (t[3] > 1 ? ' pro Rang' : ''), x + w / 2, y + hh - 72);
+    g.fillStyle = PAL[why ? 9 : 12]; g.fillText(why || 'Nochmal tippen: Punkt setzen', x + w / 2, y + hh - 54);
+  } else g.fillText('Talent antippen: Wirkung sehen', x + w / 2, y + hh - 64);
+  talBtns().forEach(([bx, by, bw, bh], i) => {
+    g.fillStyle = PAL[i ? 11 : 3]; g.fillRect(bx, by, bw, bh);
+    g.fillStyle = PAL[i ? 0 : 15]; g.font = 'bold 13px monospace'; g.fillText(i ? 'Schließen' : 'Zurücksetzen', bx + bw / 2, by + bh / 2 + 1);
+  });
+}
+function talentTap(sx, sy) {
+  const h = talWin.h, [rb, cb] = talBtns();
+  if (inBox(sx, sy, cb)) { talWin = null; return; }
+  if (inBox(sx, sy, rb)) { resetTalents(h); saveChar(); sfx('swing'); return; }
+  for (let b = 0; b < 3; b++) for (let i = 0; i < 4; i++) if (inBox(sx, sy, talCell(b, i))) {
+    if (talWin.b === b && talWin.i === i && !talBlock(h, b, i)) { talOf(h)[b][i]++; applyLook(h); saveChar(); sfx('win'); }
+    else { talWin.b = b; talWin.i = i; }
+    return;
+  }
+}
 
 // ---------- Haken ----------
 function charDown(sx, sy) {
   if (editor) { editorTap(sx, sy); return true; }
+  if (talWin) { talentTap(sx, sy); return true; }
   if (inBox(sx, sy, charBtn(0))) { openEditor(sel); return true; }
+  if (inBox(sx, sy, charBtn(1))) { talWin = { h: sel, b: null, i: null }; return true; }
   return false;
 }
 function updateChar(dt) {

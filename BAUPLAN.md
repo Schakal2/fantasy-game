@@ -406,7 +406,7 @@ Als Spieler will ich mit Talentpunkten meinen eigenen Spielstil bauen, damit kei
 - [ ] Ein Punkt pro Level ab Level 2; tiefere Talente erst nach 2 Punkten pro Stufe im Ast
 - [ ] Knopf „Talente“ zeigt freie Punkte; Antippen zeigt die Wirkung, zweites Antippen verteilt; Zurücksetzen kostenlos
 
-Status: offen
+Status: in Arbeit (gebaut, wartet auf Test)
 
 ### E4 Sichtbare Ausrüstung
 Als Spieler will ich meine Ausrüstung am Held sehen, damit Fortschritt sichtbar ist.
