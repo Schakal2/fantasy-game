@@ -767,7 +767,7 @@ Status: offen
 Als Spieler will ich mich zur Basis zurückrufen, damit ich heilen und einkaufen kann.
 - [ ] Knopf „Rückruf“: 4 s stillhalten, dann in der Basis; Treffer bricht ab
 - [ ] In der Basis: schnelles Heilen und Laden mit Schlacht-Gegenständen
-- [ ] Level 1–13 innerhalb einer Partie
+- [ ] Level 1–15 innerhalb einer Partie (wie Wild Rift, gleiche Grenze wie die Welt)
 
 Status: offen
 
