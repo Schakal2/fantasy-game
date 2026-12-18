@@ -180,7 +180,7 @@ Als Spieler will ich, dass der Ork zurückschlägt, wenn ich nah bin, damit der 
 - [ ] Held-Balken sinkt
 - [ ] Weglaufen beendet den Schaden
 
-Status: offen
+Status: in Arbeit (gebaut, wartet auf Test)
 
 ### C4 Sieg und Niederlage
 Als Spieler will ich sehen, wer gewonnen hat, und neu starten können, damit eine Runde ein Ende hat.

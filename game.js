@@ -1,7 +1,7 @@
 // Fantasy – Stufe 1. Reines JS + Canvas, kein Build.
 'use strict';
 
-const VERSION = 'v0.15';
+const VERSION = 'v0.16';
 
 // DawnBringer 16 (freie Palette). Index -> Farbe.
 const PAL = ['#140c1c', '#442434', '#30346d', '#4e4a4e', '#854c30', '#346524', '#d04648', '#757161',
@@ -303,6 +303,7 @@ function frame(now) {
 function update(dt) {
   updateJoy();
   for (const h of heroes) fight(h, dt);
+  for (const e of enemies) guard(e, dt);
   for (const h of heroes) moveUnit(h, dt);
   updateCam(dt);
   if (marker) marker.t -= dt;
@@ -320,6 +321,17 @@ function fight(u, dt) {
   u.tx = u.ty = null;
   u.face = t.x < u.x ? -1 : 1;
   if (u.cool <= 0) { t.hp = Math.max(0, t.hp - u.st.dmg); u.cool = u.st.cd; u.swing = 0.12; }
+}
+
+// Ork bleibt stehen und schlägt den nächsten Held, der in Reichweite kommt. Weglaufen beendet den Schaden.
+function guard(e, dt) {
+  e.cool -= dt; e.swing -= dt;
+  if (e.hp <= 0) return;
+  let best = null, bd = e.st.range;
+  for (const h of heroes) { const d = Math.hypot(h.x - e.x, h.y - e.y); if (h.hp > 0 && d <= bd) { best = h; bd = d; } }
+  if (!best) return;
+  e.face = best.x < e.x ? -1 : 1;
+  if (e.cool <= 0) { best.hp = Math.max(0, best.hp - e.st.dmg); e.cool = e.st.cd; e.swing = 0.12; }
 }
 
 // ---------- Laufen ----------
