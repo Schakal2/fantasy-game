@@ -90,7 +90,7 @@ Als Spieler will ich, dass der Held beim Laufen animiert ist und in Laufrichtung
 - [ ] 2-Bild-Animation beim Laufen, steht still im Stand
 - [ ] Schaut nach links/rechts je nach Richtung
 
-Status: offen
+Status: in Arbeit (gebaut, wartet auf Test)
 
 ---
 

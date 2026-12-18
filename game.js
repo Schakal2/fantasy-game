@@ -1,7 +1,7 @@
 // Fantasy – Stufe 1. Reines JS + Canvas, kein Build.
 'use strict';
 
-const VERSION = 'v0.7';
+const VERSION = 'v0.8';
 
 // DawnBringer 16 (freie Palette). Index -> Farbe.
 const PAL = ['#140c1c', '#442434', '#30346d', '#4e4a4e', '#854c30', '#346524', '#d04648', '#757161',
@@ -128,6 +128,12 @@ const SPR_HERO = [
   '....0Y0..0Y0....',
   '....000..000....',
 ];
+// Laufbild 2: nur die Beine sind anders (Schritt).
+const SPR_HERO_STEP = SPR_HERO.slice(0, 13).concat([
+  '...0Y0....0Y0...',
+  '..0Y0......0Y0..',
+  '..000......000..',
+]);
 function makeSprite(rows, X, Y) {
   const c = document.createElement('canvas'); c.width = rows[0].length; c.height = rows.length;
   const q = c.getContext('2d');
@@ -161,7 +167,8 @@ function findGrass(tx, ty) {
 function makeHero(tx, ty, X, Y) {
   const [x, y] = findGrass(tx, ty);
   const st = STATS.hero;
-  return { x, y, tx: null, ty: null, speed: st.speed, hp: st.hp, maxHp: st.hp, img: makeSprite(SPR_HERO, X, Y) };   // x/y = Fußpunkt, tx/ty = Laufziel
+  return { x, y, tx: null, ty: null, speed: st.speed, hp: st.hp, maxHp: st.hp,
+           face: 1, anim: 0, img: [makeSprite(SPR_HERO, X, Y), makeSprite(SPR_HERO_STEP, X, Y)] };   // x/y = Fußpunkt, tx/ty = Laufziel
 }
 const hero = makeHero(MW >> 1, MH >> 1, 6, 1);         // Rot
 
@@ -169,7 +176,11 @@ function drawUnit(u) {
   // Schatten, dann Figur mit Füßen auf (x, y).
   g.fillStyle = 'rgba(20,12,28,.45)';
   g.beginPath(); g.ellipse(u.x, u.y - 1, 6, 2, 0, 0, 7); g.fill();
-  g.drawImage(u.img, Math.round(u.x - 8), Math.round(u.y - 16));
+  // 2-Bild-Animation nur beim Laufen; Blickrichtung per Spiegeln (face = 1 rechts, -1 links).
+  const img = u.img[u.tx !== null ? Math.floor(u.anim * 6) % 2 : 0];
+  g.save(); g.translate(Math.round(u.x), 0); g.scale(u.face, 1);
+  g.drawImage(img, -8, Math.round(u.y - 16));
+  g.restore();
   drawHpBar(u);
 }
 // Lebensbalken über der Figur: dunkler Rahmen, rot = fehlend, grün = vorhanden.
@@ -240,6 +251,8 @@ function moveUnit(u, dt) {
   if (u.tx === null) return;
   const dx = u.tx - u.x, dy = u.ty - u.y, d = Math.hypot(dx, dy);
   const step = u.speed * dt;
+  u.anim += dt;
+  if (Math.abs(dx) > 0.2 * d) u.face = dx < 0 ? -1 : 1;
   if (d <= step) { u.x = u.tx; u.y = u.ty; u.tx = u.ty = null; return; }
   const nx = u.x + dx / d * step, ny = u.y + dy / d * step;
   // Wasser/Fels: stehen bleiben statt zittern (Ziel verwerfen). Füße links und rechts prüfen.
