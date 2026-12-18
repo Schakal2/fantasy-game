@@ -311,7 +311,7 @@ Als Spieler will ich durch Kämpfe stärker werden, damit sich Fortschritt lohnt
 - [ ] Level-Aufstieg mit Lichtsäule und Ton, Level steht am Porträt
 - [ ] Werte steigen pro Level laut Tabelle; Levelgrenze 10 (Kapitel 1)
 
-Status: offen
+Status: in Arbeit (gebaut, wartet auf Test)
 
 ### F1 Fähigkeiten Q W E R
 Als Spieler will ich vier Fähigkeiten einsetzen, damit Kämpfe taktisch werden.

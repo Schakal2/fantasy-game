@@ -1,7 +1,7 @@
 // Fantasy – Stufe 1. Reines JS + Canvas, kein Build.
 'use strict';
 
-const VERSION = 'v0.29';
+const VERSION = 'v0.30';
 
 // DawnBringer 16 (freie Palette). Index -> Farbe.
 const PAL = ['#140c1c', '#442434', '#30346d', '#4e4a4e', '#854c30', '#346524', '#d04648', '#757161',
@@ -331,6 +331,7 @@ function draw() {
 const alive = () => [...heroes, ...enemies].filter(u => u.hp > 0);
 function drawUI() {
   drawBar();
+  drawRpg();
   drawMute();
   drawGear();
   drawFloats();
@@ -343,6 +344,7 @@ function draw3d() {
   for (const u of alive()) unitMesh(m, u, u.tc || [9, 1]);   // Besiegte verschwinden
   campMesh(m, CAMP[0], CAMP[1], performance.now() / 1000);
   for (const a of shots) arrowMesh(m, a);
+  rpgMesh(m);
   R3.draw(m);
   g.setTransform(DPR, 0, 0, DPR, 0, 0);
   g.clearRect(0, 0, W, H);
@@ -395,6 +397,7 @@ function update(dt) {
   for (const e of enemies) guard(e, dt);
   for (const u of [...heroes, ...enemies]) if (u.hp > 0) moveUnit(u, dt);
   updateShots(dt);
+  updateRpg(dt);
   updateCam(dt);
   if (marker) marker.t -= dt;
 }
@@ -413,7 +416,7 @@ function fight(u, dt) {
   if (d > u.st.range) { u.tx = t.x; u.ty = t.y; return; }
   u.tx = u.ty = null;
   u.face = t.x < u.x ? -1 : 1;
-  if (u.cool <= 0) { hit(t, u.st.dmg, u); u.cool = u.st.cd; u.swing = 0.12; }
+  if (u.cool <= 0) { hit(t, u.dmg || u.st.dmg, u); u.cool = u.st.cd; u.swing = 0.12; }
 }
 
 // Gegner: greift an, wer nahe kommt (oder ihn schlägt), verfolgt bis LEASH und kehrt dann heim (heilt sich dabei).
@@ -465,8 +468,6 @@ function life(h, dt) {
   }
   if (Math.hypot(h.x - CAMP[0], h.y - CAMP[1]) < CAMP_R) h.hp = Math.min(h.maxHp, h.hp + 15 * dt);
 }
-// Platzhalter für Erfahrung/Beute (L1, I1).
-function onKill(e, src) {}
 // ---------- Ton (ZzFX, MIT, siehe CREDITS.md) ----------
 // Handys erlauben Ton erst nach einer Berührung: beim ersten Tipp den Audio-Kontext wecken.
 const SFX = {
@@ -513,7 +514,7 @@ function hit(t, dmg, src) {
 function updateFx(dt) {
   for (const u of [...heroes, ...enemies]) u.flash = (u.flash || 0) - dt;
   for (const f of floats) { f.t -= dt; f.h += 14 * dt; }
-  while (floats.length && floats[0].t <= 0) floats.shift();
+  for (let i = floats.length - 1; i >= 0; i--) if (floats[i].t <= 0) floats.splice(i, 1);
 }
 function drawFloats() {
   g.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -810,4 +811,5 @@ function drawSelection() {
   g.strokeStyle = PAL[14]; g.lineWidth = 1;
   g.beginPath(); g.ellipse(sel.x, sel.y - 1, 7, 3, 0, 0, 7); g.stroke();
 }
-requestAnimationFrame(frame);
+// Start erst, wenn alle Dateien (gl.js, rpg.js) geladen sind.
+window.addEventListener('load', () => requestAnimationFrame(frame));
