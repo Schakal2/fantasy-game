@@ -39,7 +39,7 @@ Als Spieler will ich die Spiel-URL auf dem Handy öffnen, damit ich ohne Install
 - [ ] Hoch- und Querformat: Bild passt sich beim Drehen an
 - [ ] Ecke zeigt Versionsnummer (damit klar ist, welcher Stand geladen ist)
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: getestet (TP1, OK von Julian am 2026-12-18)
 
 ---
 
@@ -51,7 +51,7 @@ Als Spieler will ich eine Karte aus Gras, Wald, Wasser und Fels sehen, damit ich
 - [ ] Pixel scharf, nicht verschwommen
 - [ ] Karte ist fest (beim Neuladen gleich)
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: getestet (TP1, OK von Julian am 2026-12-18)
 
 ### K2 Kamera folgt dem Held
 Als Spieler will ich eine Karte, die größer als der Bildschirm ist und mitscrollt, damit es etwas zu erkunden gibt.
@@ -59,14 +59,14 @@ Als Spieler will ich eine Karte, die größer als der Bildschirm ist und mitscro
 - [ ] Beim Laufen bleibt der Held etwa mittig
 - [ ] Am Kartenrand stoppt die Kamera, kein schwarzer Bereich
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: getestet (TP1, OK von Julian am 2026-12-18)
 
 ### K3 Hindernisse
 Als Spieler will ich, dass Wasser und Fels nicht begehbar sind, damit die Karte eine Form hat.
 - [ ] Held läuft nicht über Wasser oder Fels
 - [ ] Held bleibt am Hindernis stehen statt zu zittern
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: getestet (TP1, OK von Julian am 2026-12-18)
 
 ---
 
@@ -77,7 +77,7 @@ Als Spieler will ich meinen Helden als Pixel-Figur sehen, damit ich weiß, wer i
 - [ ] Held steht beim Start auf begehbarem Boden
 - [ ] Figur hebt sich klar vom Boden ab
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: getestet (TP1, OK von Julian am 2026-12-18)
 
 ### H2 Lebensbalken
 Als Spieler will ich über meinem Helden einen Lebensbalken sehen, damit ich meine Gesundheit kenne.
@@ -103,7 +103,7 @@ Als Spieler will ich auf die Karte tippen und mein Held läuft dorthin, damit ic
 - [ ] Neuer Tipp während des Laufens ändert das Ziel
 - [ ] PC: Rechtsklick auf die Karte → Held läuft dorthin (kein Kontextmenü)
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: getestet (TP1, OK von Julian am 2026-12-18)
 
 *Hinweis: Hindernisse werden in Stufe 1 nicht umlaufen (keine Wegsuche), der Held stoppt davor. Wegsuche = spätere Stufe.*
 
