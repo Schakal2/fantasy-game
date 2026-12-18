@@ -28,3 +28,29 @@ Erwartete Version unten rechts: **v0.6** (sonst Seite neu laden; GitHub braucht 
 - [ ] 1.16 Rechtsklick auf die Karte → Held läuft hin, kein Kontextmenü
 
 **Bekannte Grenzen (kein Fehler):** kein Umlaufen von Hindernissen (Wegsuche kommt in Stufe 2), noch kein Zoom, keine Animation, kein Gegner.
+
+## TP2 – Lebensbalken, Animation, Zoom, Heldenleiste (ca. 7 Min)
+Stories: H2, H3, Z1, Z2, Z3
+URL: https://schakal2.github.io/fantasy-game/
+Erwartete Version unten rechts: **v0.11** (sonst neu laden, bis zu 10 Min nach dem Push)
+
+**Auf dem Handy**
+- [ ] 2.1 Über dem roten Held ist ein grüner Lebensbalken, voll
+- [ ] 2.2 Held läuft → Beine bewegen sich; steht → Beine still
+- [ ] 2.3 Nach links tippen → Held schaut nach links; nach rechts → schaut nach rechts
+- [ ] 2.4 Oben links zwei Porträts: Rot (gelber Rahmen = gewählt) und Blau
+- [ ] 2.5 Unter dem roten Held ist ein gelber Ring
+- [ ] 2.6 Zwei Finger zusammenziehen → herauszoomen, bis die ganze Karte sichtbar ist; Bild bleibt scharf
+- [ ] 2.7 Herausgezoomt mit einem Finger wischen → Karte verschiebt sich, Held läuft **nicht** los
+- [ ] 2.8 Herausgezoomt kurz tippen → roter Held läuft dorthin
+- [ ] 2.9 Zwei Finger auseinander → hineinzoomen, Kamera folgt wieder dem Held
+- [ ] 2.10 Blaues Porträt antippen → Kamera fliegt zum blauen Held im Wald und zoomt hinein, gelber Rahmen/Ring wechseln zu Blau
+- [ ] 2.11 Auf die Karte tippen → **nur** Blau läuft, Rot bleibt stehen
+- [ ] 2.12 Rotes Porträt antippen → Kamera fliegt zurück zu Rot, Rot steht noch dort, wo er war
+
+**Am PC (optional, 2 Min)**
+- [ ] 2.13 Mausrad → zoomt rein/raus
+- [ ] 2.14 Herausgezoomt mit gedrückter linker Maustaste ziehen → Karte verschiebt sich
+- [ ] 2.15 Linksklick auf einen Helden → er wird gewählt (gelber Ring); Rechtsklick → er läuft
+
+**Bekannte Grenzen (kein Fehler):** ganz herausgezoomt im Hochformat dunkle Streifen oben/unten (die ganze Karte passt nur so drauf); noch kein Gegner.
