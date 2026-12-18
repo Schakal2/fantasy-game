@@ -1,7 +1,7 @@
 // Fantasy – Stufe 1. Reines JS + Canvas, kein Build.
 'use strict';
 
-const VERSION = 'v0.37';
+const VERSION = 'v0.38';
 
 // DawnBringer 16 (freie Palette). Index -> Farbe.
 const PAL = ['#140c1c', '#442434', '#30346d', '#4e4a4e', '#854c30', '#346524', '#d04648', '#757161',
@@ -411,15 +411,15 @@ function fight(u, dt) {
   u.cool -= dt; u.swing -= dt;
   // Auto-Angriff: Held steht still (kein Laufziel, kein Joystick) und ein Gegner ist in Reichweite.
   if (!u.target && u.tx === null && !u.jx && !u.jy)
-    u.target = enemies.find(e => e.hp > 0 && Math.hypot(e.x - u.x, e.y - u.y) <= u.st.range) || null;
+    u.target = enemies.find(e => e.hp > 0 && Math.hypot(e.x - u.x, e.y - u.y) <= (u.range || u.st.range)) || null;
   const t = u.target;
   if (!t) return;
   if (t.hp <= 0 || u.jx || u.jy) { u.target = null; return; }   // tot oder Spieler steuert per Joystick
   const d = Math.hypot(t.x - u.x, t.y - u.y);
-  if (d > u.st.range) { u.tx = t.x; u.ty = t.y; return; }
+  if (d > (u.range || u.st.range)) { u.tx = t.x; u.ty = t.y; return; }
   u.tx = u.ty = null;
   u.face = t.x < u.x ? -1 : 1;
-  if (u.cool <= 0) { hit(t, u.dmg || u.st.dmg, u); u.cool = u.st.cd; u.swing = 0.12; }
+  if (u.cool <= 0) { heroAttack(u, t); u.cool = u.acd || u.st.cd; u.swing = 0.12; }   // Klasse: Nah- oder Fernkampf (rpg.js)
 }
 
 // Gegner: greift an, wer nahe kommt (oder ihn schlägt), verfolgt bis LEASH und kehrt dann heim (heilt sich dabei).
@@ -427,6 +427,7 @@ const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 function guard(e, dt) {
   e.cool -= dt; e.swing -= dt;
   if (e.hp <= 0) { if ((e.respawn -= dt) <= 0) respawnEnemy(e); return; }
+  if (e.frozen > 0) { e.frozen -= dt; e.tx = e.ty = null; return; }   // eingefroren (Frostnova)
   const hd = Math.hypot(e.x - e.home[0], e.y - e.home[1]);
   if (e.back) {
     e.hp = Math.min(e.maxHp, e.hp + e.maxHp * 0.5 * dt);
@@ -456,7 +457,7 @@ function updateShots(dt) {
   for (let i = shots.length - 1; i >= 0; i--) {
     const a = shots[i], d = dist(a, a.t), st = 150 * dt;
     if (a.t.hp <= 0) { shots.splice(i, 1); continue; }
-    if (d <= st) { hit(a.t, a.dmg, a.src); shots.splice(i, 1); continue; }
+    if (d <= st) { hit(a.t, a.dmg, a.src, a.crit); shots.splice(i, 1); continue; }
     a.x += (a.t.x - a.x) / d * st; a.y += (a.t.y - a.y) / d * st;
   }
 }
@@ -501,8 +502,10 @@ function updateMusic() {
 }
 // ---------- Treffer-Effekte ----------
 const floats = [];        // aufsteigende Schadenszahlen {x, y, t, txt, c}
-function hit(t, dmg, src) {
+function hit(t, dmg, src, crit) {
   if (t.hp <= 0) return;
+  if (!t.enemy && t.armor) dmg = Math.max(1, Math.round(dmg * (1 - t.armor / 100)));   // Rüstungs-Talente
+  if (t.enemy && src && src.leech) src.hp = Math.min(src.maxHp, src.hp + dmg * src.leech / 100);   // Lebensraub
   t.hp = Math.max(0, t.hp - dmg);
   t.flash = 0.1;
   sfx(t.enemy ? 'swing' : 'hurt');
@@ -512,7 +515,7 @@ function hit(t, dmg, src) {
     if (t.enemy) { t.respawn = RESPAWN; onKill(t, src); }
     else { t.dead = HERO_RESPAWN; sfx('lose'); }
   }
-  floats.push({ x: t.x, y: t.y, h: 20, t: 0.8, txt: '-' + dmg, c: t.enemy ? 15 : 6 });   // Gegner: weiß, eigener Held: rot
+  floats.push({ x: t.x, y: t.y, h: 20, t: 0.8, txt: '-' + dmg + (crit ? '!' : ''), c: crit ? 14 : t.enemy ? 15 : 6 });   // Gegner: weiß, Held: rot, kritisch: gelb
 }
 function updateFx(dt) {
   for (const u of [...heroes, ...enemies]) u.flash = (u.flash || 0) - dt;

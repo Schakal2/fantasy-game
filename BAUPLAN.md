@@ -380,6 +380,48 @@ Status: in Arbeit (gebaut, wartet auf Test)
 
 ---
 
+## Epic 10 – Stufe 2b: Individualisierung wie WoW
+*Freigegeben 2026-12-18: Rassen Mensch, Zwerg, Elf, Ork; Klassen Krieger, Jäger, Magier; Skillbaum wie WoW Classic (3 Äste pro Klasse). Entscheidungen von mir (begründet): Talentpunkte ab Level 2, einer pro Level (WoW Classic gibt sie ab Level 10, unsere Grenze ist aber 10). Eine Talent-Stufe öffnet sich nach je 2 Punkten im Ast (WoW: 5) – sonst wäre bei 9 Punkten nichts erreichbar. Zurücksetzen und Umgestalten kosten nichts (fair, kein Kauf).*
+
+### E1 Klassen
+Als Spieler will ich Krieger, Jäger oder Magier spielen, damit sich jeder Held anders anfühlt.
+- [ ] Krieger: Nahkampf, viel Leben (Fähigkeiten wie bisher)
+- [ ] Jäger: Bogen, schießt aus Entfernung; Q Gezielter Schuss, W Verband, E Rückzug (Sprung weg vom Gegner), R Pfeilhagel
+- [ ] Magier: Stab, Zauber-Geschosse; Q Feuerball, W Frostnova (friert Gegner ein), E Blinzeln (Sprung nach vorn), R Meteor
+- [ ] Werte pro Klasse in einer Tabelle
+
+Status: in Arbeit (gebaut, wartet auf Test)
+
+### E2 Charakter-Editor
+Als Spieler will ich meinen Held selbst gestalten, damit er meiner ist.
+- [ ] Beim ersten Start und jederzeit über den Knopf „Held“: Rasse, Klasse, Farbe, Kopf (Helm, Haare, Kapuze), Bart
+- [ ] Rassen sehen anders aus (Zwerg klein und breit mit Bart, Elf groß mit spitzen Ohren, Ork grün mit Hauern) und haben je einen kleinen Vorteil (Mensch +10 % Erfahrung, Zwerg +20 Leben, Elf +8 Tempo, Ork +2 Schaden)
+- [ ] Die Figur ändert sich sofort sichtbar
+
+Status: offen
+
+### E3 Talentbäume
+Als Spieler will ich mit Talentpunkten meinen eigenen Spielstil bauen, damit kein Held wie der andere ist.
+- [ ] Pro Klasse 3 Äste mit je 4 Talenten (bis zu 3 Ränge, das letzte 1 Rang)
+- [ ] Ein Punkt pro Level ab Level 2; tiefere Talente erst nach 2 Punkten pro Stufe im Ast
+- [ ] Knopf „Talente“ zeigt freie Punkte; Antippen zeigt die Wirkung, zweites Antippen verteilt; Zurücksetzen kostenlos
+
+Status: offen
+
+### E4 Sichtbare Ausrüstung
+Als Spieler will ich meine Ausrüstung am Held sehen, damit Fortschritt sichtbar ist.
+- [ ] Kettenhemd → Schulterplatten, Stiefel → Stiefel, Langschwert → leuchtende Waffe
+
+Status: offen
+
+### E5 Erspieltes Aussehen
+Als Spieler will ich besondere Optik freispielen statt kaufen, damit sie etwas bedeutet.
+- [ ] Gold-Farbe ab Level 5, weiße Farbe und Grukks Helm nach Kapitel 1; gesperrte Optionen zeigen, wie man sie bekommt
+
+Status: offen
+
+---
+
 ## Testpakete (je ≤ 10 Min, Details in TESTS.md)
 - **TP1:** G0.1, K1, H1, S1, K2, K3
 - **TP2:** H2, H3, Z1, Z2, Z3
@@ -389,6 +431,7 @@ Status: in Arbeit (gebaut, wartet auf Test)
 - **TP5:** 3D1–3D5
 - **TP6:** W1, G1, G2, L1, F1, I1, P1
 - **TP7:** Q1, Q2, B1, M1, Q3
+- **TP8:** E1–E5
 
 ---
 

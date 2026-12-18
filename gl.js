@@ -187,9 +187,9 @@ function unitMesh(m, u, tc) {
   else if (foe && Math.hypot(foe.x - u.x, foe.y - u.y) <= u.st.range + 1) want = Math.atan2(foe.y - u.y, foe.x - u.x);
   let d = want - (u.rd ?? want); d = Math.atan2(Math.sin(d), Math.cos(d));
   u.rd = u.spin > 0 ? (u.rd ?? 0) + 0.6 : (u.rd ?? want) + d * 0.25;   // Wirbelwind: dreht sich schnell
-  const M = MODEL[u.kind || 'hero'], S = M.s, ca = Math.cos(u.rd), sa = Math.sin(u.rd);
+  const M = u.model || MODEL[u.kind || 'hero'], S = M.s, ca = Math.cos(u.rd), sa = Math.sin(u.rd);
   const lunge = u.swing > 0 ? 2.5 : 0;
-  const col = c => u.flash > 0 ? 15 : c === 'X' ? tc[0] : c === 'Y' ? tc[1] : c;   // Treffer: alles weiß
+  const col = c => u.flash > 0 ? 15 : u.frozen > 0 ? 13 : c === 'X' ? tc[0] : c === 'Y' ? tc[1] : c;   // Treffer: alles weiß
   const place = q => { const x = (q[0] + lunge) * S, z = q[2] * S; return [u.x + x * ca - z * sa, q[1] * S, u.y + x * sa + z * ca]; };
   const rot = (px, py, t) => q => { const dx = q[0] - px, dy = q[1] - py, c = Math.cos(t), s = Math.sin(t); return place([px + dx * c - dy * s, py + dx * s + dy * c, q[2]]); };
   // Schatten
@@ -224,6 +224,7 @@ function unitMesh(m, u, tc) {
   if (M.weapon === 'axe') m.tbox(-0.3, 1, 3.3, 0.5, 8, 4.1, col(M.grip), w), m.tbox(-2.5, 0, 3.2, 1.5, 3, 4.2, col(M.blade), w);
   if (M.weapon === 'sword') m.tbox(-0.4, -2, 3.4, 0.4, 6, 4, col(M.blade), w);
   if (M.weapon === 'club') m.tbox(-1, -1, 3, 1.4, 8, 4.6, col(M.blade), w);
+  if (M.weapon === 'staff') m.tbox(-0.4, -3, 3.4, 0.4, 14, 4, col(4), rot(0, 10.5, arm * 0.4)), m.tbox(-1.2, 13, 2.9, 1.2, 15.5, 4.5, col(M.orb || 13), rot(0, 10.5, arm * 0.4));
   if (M.weapon === 'bow') m.tbox(1, 2, 3.4, 1.8, 12, 4.2, col(M.blade), rot(0, 10.5, 1.2)), m.tbox(1.8, 6, 3.6, 2.2, 8, 4, col(15), rot(0, 10.5, 1.2));
 }
 // Lagerfeuer: Holzscheite und flackernde Flamme (t = Zeit in s).
@@ -241,5 +242,5 @@ function campMesh(m, x, z, t) {
 // Pfeil (kurzer Stab in Flugrichtung).
 function arrowMesh(m, a) {
   const d = Math.atan2(a.t.y - a.y, a.t.x - a.x), c = Math.cos(d), s = Math.sin(d);
-  m.tbox(-3, -0.4, -0.4, 3, 0.4, 0.4, 15, q => [a.x + q[0] * c - q[2] * s, a.h + q[1], a.y + q[0] * s + q[2] * c]);
+  m.tbox(-3, -0.4, -0.4, 3, 0.4, 0.4, a.c || 15, q => [a.x + q[0] * c - q[2] * s, a.h + q[1], a.y + q[0] * s + q[2] * c]);
 }

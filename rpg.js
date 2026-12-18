@@ -9,15 +9,56 @@ const PER_LVL = { hp: 20, dmg: 2, mana: 10 };                     // Zuwachs pro
 const MANA = 60, MANA_REGEN = 4;                                  // Grund-Mana, Aufladen pro Sekunde
 const XP_R = 160;                                                 // Helden in diesem Umkreis bekommen Erfahrung
 const bonus = (h, k) => (h.inv || []).reduce((n, id) => n + (ITEMS[id][k] || 0), 0);   // Ausrüstung im Inventar
-// Werte eines Helden aus Level (+ Ausrüstung) neu berechnen. Leben bleibt anteilig.
+// ---------- Klassen (E1): Grundwerte und Fähigkeiten Q W E R ----------
+// hp/dmg/mana = Grundwerte, range = Reichweite, cd = Sekunden zwischen Angriffen, shot = Farbe der Geschosse.
+// Fähigkeiten: dmg = Vielfaches des Schadens, cd = Abklingzeit (s), mana = Kosten, lvl = ab Level, type = Art.
+const CLASSES = {
+  warrior: { name: 'Krieger', hp: 120, dmg: 10, range: 16, cd: 1.0, mana: 60, weapon: 'sword', skills: {
+    Q: { name: 'Hieb', short: 'Hieb', type: 'strike', dmg: 2.5, cd: 5, mana: 15, lvl: 1 },
+    W: { name: 'Schlachtruf', short: 'Ruf', type: 'heal', heal: 25, healLvl: 5, r: 64, cd: 12, mana: 25, lvl: 1 },
+    E: { name: 'Ansturm', short: 'Sturm', type: 'dash', dmg: 1.5, r: 96, cd: 8, mana: 20, lvl: 1 },
+    R: { name: 'Wirbelwind', short: 'Wirbel', type: 'spin', dmg: 0.6, r: 24, time: 2, tick: 0.25, cd: 30, mana: 40, lvl: 6 } } },
+  hunter: { name: 'Jäger', hp: 95, dmg: 9, range: 64, cd: 1.1, mana: 70, weapon: 'bow', shot: 15, skills: {
+    Q: { name: 'Gezielter Schuss', short: 'Schuss', type: 'strike', dmg: 3, cd: 6, mana: 15, lvl: 1 },
+    W: { name: 'Verband', short: 'Verband', type: 'heal', heal: 20, healLvl: 5, r: 48, cd: 12, mana: 20, lvl: 1 },
+    E: { name: 'Rückzug', short: 'Rückzug', type: 'blink', away: true, dist: 64, cd: 8, mana: 15, lvl: 1 },
+    R: { name: 'Pfeilhagel', short: 'Hagel', type: 'rain', dmg: 0.8, r: 32, time: 2, tick: 0.25, cd: 30, mana: 40, lvl: 6 } } },
+  mage: { name: 'Magier', hp: 80, dmg: 12, range: 56, cd: 1.3, mana: 100, weapon: 'staff', shot: 13, skills: {
+    Q: { name: 'Feuerball', short: 'Feuer', type: 'strike', dmg: 3, cd: 5, mana: 20, lvl: 1, shot: 9 },
+    W: { name: 'Frostnova', short: 'Frost', type: 'nova', dmg: 1, r: 36, freeze: 2.5, cd: 14, mana: 25, lvl: 1 },
+    E: { name: 'Blinzeln', short: 'Blinzeln', type: 'blink', dist: 64, cd: 9, mana: 15, lvl: 1 },
+    R: { name: 'Meteor', short: 'Meteor', type: 'rain', dmg: 1.4, r: 36, time: 1.5, tick: 0.3, delay: 0.6, cd: 35, mana: 50, lvl: 6 } } },
+};
+const skillsOf = h => CLASSES[h.cls].skills;
+const mod = (h, k) => (h.mods && h.mods[k]) || 0;    // Boni aus Rasse und Talenten (E2, E3)
+hero.cls = 'warrior'; hero2.cls = 'hunter';
+// Werte eines Helden aus Klasse, Level, Ausrüstung und Boni neu berechnen. Leben bleibt anteilig.
 function heroStats(h) {
-  const l = h.lvl - 1, st = STATS.hero, f = h.maxHp ? h.hp / h.maxHp : 1;
-  h.maxHp = st.hp + PER_LVL.hp * l + bonus(h, 'hp');
-  h.dmg = st.dmg + PER_LVL.dmg * l + bonus(h, 'dmg');
-  h.maxMana = MANA + PER_LVL.mana * l + bonus(h, 'mana');
+  const C = CLASSES[h.cls], l = h.lvl - 1, f = h.maxHp ? h.hp / h.maxHp : 1, m = k => mod(h, k);
+  h.maxHp = Math.round((C.hp + PER_LVL.hp * l + bonus(h, 'hp') + m('hp')) * (1 + m('hpPct') / 100));
+  h.dmg = (C.dmg + PER_LVL.dmg * l + bonus(h, 'dmg') + m('dmg')) * (1 + m('dmgPct') / 100);
+  h.maxMana = Math.round((C.mana + PER_LVL.mana * l + bonus(h, 'mana')) * (1 + m('manaPct') / 100));
   h.mana = Math.min(h.mana ?? h.maxMana, h.maxMana);
-  if (!h.dash) h.speed = st.speed + bonus(h, 'speed');
+  h.range = C.range + m('range');
+  h.acd = C.cd * (1 - m('acdPct') / 100);
+  h.crit = m('crit'); h.leech = m('leech'); h.armor = m('armor'); h.regen = MANA_REGEN + m('regen');
+  h.baseSpeed = (STATS.hero.speed + bonus(h, 'speed') + m('speed')) * (1 + m('speedPct') / 100);
+  if (!h.dash) h.speed = h.baseSpeed;
   if (h.hp > 0) h.hp = Math.round(h.maxHp * f);
+  h.model = heroModel(h);
+}
+// 3D-Figur des Helden (wird mit dem Editor E2 erweitert).
+function heroModel(h) { return Object.assign({}, MODEL.hero, { weapon: CLASSES[h.cls].weapon }); }
+// Schaden würfeln: Vielfaches, Talent-Bonus der Fähigkeit (qPct …), kritischer Treffer = doppelt.
+function roll(h, mult, key) {
+  const crit = Math.random() * 100 < h.crit;
+  return [Math.max(1, Math.round(h.dmg * mult * (1 + (key ? mod(h, key.toLowerCase() + 'Pct') : 0) / 100) * (crit ? 2 : 1))), crit];
+}
+// Angriff eines Helden: Nahkampf trifft sofort, Fernkampf schießt ein Geschoss.
+function heroAttack(h, t, mult = 1, key = null, c = null) {
+  const [d, crit] = roll(h, mult, key);
+  if (h.range > 30) shots.push({ x: h.x, y: h.y, h: 10, t, dmg: d, src: h, crit, c: c || CLASSES[h.cls].shot });
+  else hit(t, d, h, crit);
 }
 for (const h of heroes) { h.lvl = 1; h.xp = 0; heroStats(h); }
 function onKill(e) {
@@ -40,66 +81,94 @@ function levelUp(h) {
   floats.push({ x: h.x, y: h.y, h: 38, t: 1.6, txt: 'Level ' + h.lvl + '!', c: 14 });
 }
 
-// ---------- Fähigkeiten Q W E R (F1) ----------
-// dmg = Vielfaches des Schadens, cd = Abklingzeit (s), mana = Kosten, lvl = ab Level
-const SKILLS = {
-  Q: { name: 'Hieb', short: 'Hieb',         dmg: 2.5, cd: 5,  mana: 15, lvl: 1 },   // starker Schlag aufs Ziel
-  W: { name: 'Schlachtruf', short: 'Ruf',  heal: 25, healLvl: 5, r: 64, cd: 12, mana: 25, lvl: 1 },   // heilt Helden in der Nähe
-  E: { name: 'Ansturm', short: 'Sturm',      dmg: 1.5, r: 96, cd: 8, mana: 20, lvl: 1 },   // Sprung zum Gegner
-  R: { name: 'Wirbelwind', short: 'Wirbel',   dmg: 0.6, r: 24, time: 2, tick: 0.25, cd: 30, mana: 40, lvl: 6 },   // Schaden rundum
-};
+// ---------- Fähigkeiten Q W E R (F1, je Klasse seit E1) ----------
 const KEYS = ['Q', 'W', 'E', 'R'];
 const rings = [];                     // Effekt-Ringe auf dem Boden {x, y, r, t}
 for (const h of heroes) h.cds = { Q: 0, W: 0, E: 0, R: 0 };
 const nearestFoe = (h, r) => { let b = null, bd = r; for (const e of enemies) { const d = dist(e, h); if (e.hp > 0 && d <= bd) { b = e; bd = d; } } return b; };
+const foeIn = (h, r) => h.target && h.target.enemy && h.target.hp > 0 && dist(h, h.target) <= r ? h.target : nearestFoe(h, r);
 function say(h, txt) { floats.push({ x: h.x, y: h.y, h: 30, t: 0.9, txt, c: 10 }); }
+// Blickrichtung des Helden (3D: Drehung der Figur, 2D: links/rechts).
+const facing = h => h.rd ?? (h.face > 0 ? 0 : Math.PI);
 function cast(k, h = sel) {
-  const S = SKILLS[k];
+  const S = skillsOf(h)[k];
   if (h.hp <= 0) return;
   if (h.lvl < S.lvl) return say(h, 'ab Level ' + S.lvl);
   if (h.cds[k] > 0) return;
   if (h.mana < S.mana) return say(h, 'Kein Mana');
-  if (k === 'Q') {
-    const t = h.target && h.target.hp > 0 && dist(h, h.target) <= h.st.range + 6 ? h.target : nearestFoe(h, h.st.range + 6);
+  if (S.type === 'strike') {                          // starker Schlag / Schuss aufs Ziel
+    const t = foeIn(h, h.range + 6);
     if (!t) return say(h, 'Kein Ziel');
-    hit(t, Math.round(h.dmg * S.dmg), h); h.swing = 0.25; h.target = t;
+    heroAttack(h, t, S.dmg, k, S.shot); h.swing = 0.25; h.target = t;
   }
-  if (k === 'W') {
+  if (S.type === 'heal') {                            // heilt Helden in der Nähe
+    const n = Math.round((S.heal + S.healLvl * h.lvl) * (1 + mod(h, 'healPct') / 100));
     for (const o of heroes) if (o.hp > 0 && dist(o, h) <= S.r) {
-      const n = S.heal + S.healLvl * h.lvl; o.hp = Math.min(o.maxHp, o.hp + n);
+      o.hp = Math.min(o.maxHp, o.hp + n);
       floats.push({ x: o.x, y: o.y, h: 26, t: 0.9, txt: '+' + n, c: 11 });
     }
     rings.push({ x: h.x, y: h.y, r: S.r, t: 0.5, c: 11 });
   }
-  if (k === 'E') {
-    const t = h.target && h.target.hp > 0 && dist(h, h.target) <= S.r ? h.target : nearestFoe(h, S.r);
+  if (S.type === 'dash') {                            // Sprung zum Gegner
+    const t = foeIn(h, S.r);
     if (!t) return say(h, 'Kein Ziel');
-    h.target = t; h.dash = t; h.speed = STATS.hero.speed * 4 + bonus(h, 'speed'); h.cool = 0;
+    h.target = t; h.dash = t; h.speed = h.baseSpeed * 4; h.cool = 0;
   }
-  if (k === 'R') { h.spin = S.time; h.spinTick = 0; }
-  h.mana -= S.mana; h.cds[k] = S.cd;
+  if (S.type === 'spin') { h.spin = S.time; h.spinTick = 0; }
+  if (S.type === 'nova') {                            // Schaden rundum und einfrieren
+    for (const e of enemies) if (e.hp > 0 && dist(e, h) <= S.r) {
+      const [d, crit] = roll(h, S.dmg, k); hit(e, d, h, crit);
+      e.frozen = S.freeze * (1 + mod(h, 'freezePct') / 100);
+    }
+    rings.push({ x: h.x, y: h.y, r: S.r, t: 0.5, c: 13 }, { x: h.x, y: h.y, r: S.r * 0.6, t: 0.4, c: 15 });
+  }
+  if (S.type === 'blink') {                           // Sprung: nach vorn bzw. weg vom nächsten Gegner
+    const f = nearestFoe(h, 120);
+    let a = S.away ? (f ? Math.atan2(h.y - f.y, h.x - f.x) : facing(h) + Math.PI) : facing(h);
+    let bx = h.x, by = h.y;
+    for (let d = 4; d <= S.dist; d += 4) { const x = h.x + Math.cos(a) * d, y = h.y + Math.sin(a) * d; if (!free(x, y)) break; bx = x; by = y; }
+    rings.push({ x: h.x, y: h.y, r: 10, t: 0.4, c: 13 }, { x: bx, y: by, r: 10, t: 0.4, c: 13 });
+    h.x = bx; h.y = by; h.tx = h.ty = null; h.pathKey = null; if (S.away) h.target = null;
+  }
+  if (S.type === 'rain') {                            // Flächenschaden auf Ziel / vor dem Held
+    const t = foeIn(h, 120), a = facing(h);
+    const x = t ? t.x : h.x + Math.cos(a) * 40, y = t ? t.y : h.y + Math.sin(a) * 40;
+    h.rain = { x, y, S, k, t: S.time + (S.delay || 0), tick: S.delay || 0 };
+    rings.push({ x, y, r: S.r, t: (S.delay || 0) + 0.3, c: 6 });
+  }
+  h.mana -= S.mana; h.cds[k] = S.cd * (1 - mod(h, 'cdPct') / 100);
   sfx('swing');
 }
 function updateSkills(h, dt) {
   for (const k of KEYS) h.cds[k] = Math.max(0, h.cds[k] - dt);
-  if (h.hp <= 0) { h.dash = null; h.spin = 0; return; }
-  h.mana = Math.min(h.maxMana, h.mana + MANA_REGEN * dt);
+  if (h.hp <= 0) { h.dash = null; h.spin = 0; h.rain = null; return; }
+  h.mana = Math.min(h.maxMana, h.mana + h.regen * dt);
   if (h.dash) {                                    // Ansturm: schnell hin, Treffer bei Ankunft
     const t = h.dash;
-    if (t.hp <= 0 || !h.target) { h.dash = null; h.speed = STATS.hero.speed + bonus(h, 'speed'); }
-    else if (dist(h, t) <= h.st.range) {
-      hit(t, Math.round(h.dmg * SKILLS.E.dmg), h); h.swing = 0.25;
-      h.dash = null; h.speed = STATS.hero.speed + bonus(h, 'speed');
+    if (t.hp <= 0 || !h.target) { h.dash = null; h.speed = h.baseSpeed; }
+    else if (dist(h, t) <= h.range) {
+      const [d, crit] = roll(h, skillsOf(h).E.dmg, 'E'); hit(t, d, h, crit); h.swing = 0.25;
+      h.dash = null; h.speed = h.baseSpeed;
     }
   }
-  if (h.spin > 0) {                                // Wirbelwind: alle 0,25 s Schaden rundum
-    const S = SKILLS.R;
+  if (h.spin > 0) {                                // Wirbelwind: regelmäßig Schaden rundum
+    const S = skillsOf(h).R;
     h.spin -= dt; h.spinTick -= dt;
     if (h.spinTick <= 0) {
       h.spinTick = S.tick;
-      for (const e of enemies) if (e.hp > 0 && dist(e, h) <= S.r) hit(e, Math.max(1, Math.round(h.dmg * S.dmg)), h);
+      for (const e of enemies) if (e.hp > 0 && dist(e, h) <= S.r) { const [d, crit] = roll(h, S.dmg, 'R'); hit(e, d, h, crit); }
       rings.push({ x: h.x, y: h.y, r: S.r, t: 0.25, c: 15 });
     }
+  }
+  if (h.rain) {                                    // Pfeilhagel / Meteor: nach kurzer Verzögerung Treffer im Ring
+    const R = h.rain;
+    R.t -= dt; R.tick -= dt;
+    if (R.tick <= 0 && R.t > 0) {
+      R.tick = R.S.tick;
+      for (const e of enemies) if (e.hp > 0 && Math.hypot(e.x - R.x, e.y - R.y) <= R.S.r) { const [d, crit] = roll(h, R.S.dmg, R.k); hit(e, d, h, crit); }
+      rings.push({ x: R.x, y: R.y, r: R.S.r, t: 0.2, c: h.cls === 'mage' ? 9 : 15 });
+    }
+    if (R.t <= 0) h.rain = null;
   }
 }
 // Knöpfe: Bogen um die Ecke unten rechts.
@@ -109,12 +178,12 @@ const btnAt = (sx, sy) => KEYS.findIndex((k, i) => { const [x, y] = btnPos(i); r
 function drawSkills() {
   const h = sel;
   KEYS.forEach((k, i) => {
-    const [x, y] = btnPos(i), S = SKILLS[k], cd = h.cds[k], locked = h.lvl < S.lvl, poor = h.mana < S.mana;
+    const [x, y] = btnPos(i), S = skillsOf(h)[k], cd = h.cds[k], locked = h.lvl < S.lvl, poor = h.mana < S.mana;
     g.fillStyle = PAL[0]; g.beginPath(); g.arc(x, y, BTN_R + 2, 0, 7); g.fill();
     g.fillStyle = locked ? PAL[3] : PAL[2]; g.beginPath(); g.arc(x, y, BTN_R, 0, 7); g.fill();
     if (cd > 0) {                                  // Abklingzeit: dunkles Tortenstück
       g.fillStyle = 'rgba(20,12,28,.7)'; g.beginPath(); g.moveTo(x, y);
-      g.arc(x, y, BTN_R, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * cd / S.cd); g.fill();
+      g.arc(x, y, BTN_R, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, cd / S.cd)); g.fill();
     }
     g.strokeStyle = PAL[locked || poor || cd > 0 ? 3 : 14]; g.lineWidth = 2; g.beginPath(); g.arc(x, y, BTN_R, 0, 7); g.stroke();
     g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -257,7 +326,7 @@ function shopTap(sx, sy) {
 const SAVE_KEY = 'fantasy-save-1';
 let saveT = 0;
 function saveGame() {
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify({ v: 1, gold, heroes: heroes.map(h => ({ lvl: h.lvl, xp: h.xp, inv: h.inv })) })); } catch (e) {}
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify({ v: 1, gold, heroes: heroes.map(h => ({ lvl: h.lvl, xp: h.xp, inv: h.inv, cls: h.cls })) })); } catch (e) {}
 }
 function loadGame() {
   let d = null;
@@ -267,6 +336,7 @@ function loadGame() {
   d.heroes.forEach((o, i) => {
     const h = heroes[i]; if (!h) return;
     h.lvl = Math.min(LVL_MAX, Math.max(1, o.lvl | 0)); h.xp = o.xp | 0;
+    if (CLASSES[o.cls]) h.cls = o.cls;
     h.inv = (o.inv || []).filter(id => ITEMS[id]).slice(0, INV);
     heroStats(h); h.hp = h.maxHp; h.mana = h.maxMana;
   });
