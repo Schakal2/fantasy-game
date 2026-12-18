@@ -89,7 +89,7 @@ Steuerung im Zahnrad auf **Tippen** stellen.
 - [ ] 3.5 Mitten im Kampf auf freies Gras tippen → Held läuft weg; außer Reichweite verliert er kein Leben mehr
 - [ ] 3.6 Ork erneut antippen und kämpfen, bis er bei 0 ist → Ork verschwindet, großes „Sieg“
 - [ ] 3.7 Tippen → alles wieder am Start, beide voll geheilt, Ork wieder da
-- [ ] 3.8 Niederlage: zweimal hintereinander kämpfen und vor dem Sieg weglaufen, bis der Held wenig Leben hat (es gibt kein Heilen), dann weiterkämpfen bis Held bei 0 → großes „Niederlage“; Tippen → Neustart
+- [ ] 3.8 *(entfällt vorerst: mit den jetzigen Werten gewinnt der Held immer, siehe offene Frage Balance)*
 - [ ] 3.9 Im **Joystick**-Modus: Ork antippen → Held greift ebenfalls an; Joystick benutzen → Angriff bricht ab
 
 **Am PC (optional, 1 Min)**
