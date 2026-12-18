@@ -315,3 +315,17 @@ Stories: ZF1 · Erwartete Version: **v0.60** oder höher
 - [ ] 18.4 R ziehen (Pfeilhagel/Meteor): roter Kreis; je weiter gezogen, desto weiter weg
 - [ ] 18.5 Kurz tippen → wie bisher automatisch aufs nächste Ziel. W (Heilen/Frost) wirkt immer rundum
 - [ ] 18.6 PC: Maus auf eine Stelle, Taste Q/E/R → zielt dorthin
+
+## TP19 – Schlacht: eine Stadt angreifen (ca. 10 Min)
+Stories: LM1–LM5 · Erwartete Version: **v0.61** oder höher
+Tipp: Grünzahn liegt im Nordwesten des Waldes (Minikarte: dunkle Punkte = feindliche Gebäude).
+- [ ] 19.1 (LM1) Herausgezoomt: Es gibt 4 Städte mit Namen (Grünzahn, Moorfang, Felsenschlund, Gor = Ork-Festung). Jede hat Halle, Kaserne, 3 Wachtürme und 2 Ork-Häuptlinge
+- [ ] 19.2 (LM1) Herausgezoomt die Halle antippen → Fenster mit Stufe, Türmen und Knopf „⚔ Angreifen“
+- [ ] 19.3 (LM2) „Angreifen“ → Kriegslager (Zelt mit Palisade) steht ca. 30 Felder vor der Stadt; oben läuft „Welle in … s“
+- [ ] 19.4 (LM4) Hereinzoomen, Knopf „⌂ Rückruf“ (links neben Q) → 4 s stillstehen, dann sind beide Helden am Kriegslager. Bewegen oder Treffer bricht ab. PC: Taste B
+- [ ] 19.5 (LM2) Alle 30 s laufen auf 3 Wegen Vasallen von dir und von der Stadt los und kämpfen in der Mitte. Gold („+14“) gibt es nur, wenn dein Held den letzten Schlag macht
+- [ ] 19.6 (LM2) Türme schießen zuerst auf Vasallen; greifst du einen Häuptling an, schießt der Turm auf dich
+- [ ] 19.7 (LM3) Die Häuptlinge kämpfen mit, werfen eine Axt (man kann ausweichen), heilen sich, fliehen bei wenig Leben und kommen nach dem Tod wieder
+- [ ] 19.8 (LM4) Am Kriegslager heilen die Helden schnell; Kriegslager antippen → Händler
+- [ ] 19.9 (LM5) Halle zerstören → „Sieg über …“ mit Dauer, Kills, Gold; ein Gegenstand liegt in der Truhe. Die Stadt bleibt 20 Min zerstört (auch nach Neuladen)
+- [ ] 19.10 (LM5) Fällt das Kriegslager → „Niederlage“; Level und Gold bleiben

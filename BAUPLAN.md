@@ -746,7 +746,7 @@ Als Spieler will ich feindliche Städte in der Welt, damit ich ein Ziel für Sch
 - [ ] Jede Stadt: Haupthaus, Mauer-Türme auf 3 Zugängen, Kaserne
 - [ ] Stadt antippen zeigt Stufe und Knopf „Angreifen“
 
-Status: offen
+Status: in Arbeit (gebaut, wartet auf Test)
 
 ### LM2 Kriegslager und Vasallen-Wellen
 Als Spieler will ich, dass bei einem Angriff von beiden Seiten Vasallen kommen, damit die Schlacht einen Rhythmus hat wie in LoL.
@@ -755,7 +755,7 @@ Als Spieler will ich, dass bei einem Angriff von beiden Seiten Vasallen kommen, 
 - [ ] Türme schießen zuerst auf Vasallen, auf Helden nur, wenn diese einen Helden angreifen
 - [ ] Gold nur für den letzten Schlag; Erfahrung für alles in der Nähe
 
-Status: offen
+Status: in Arbeit (gebaut, wartet auf Test)
 
 ### LM3 Gegner-Helden
 Als Spieler will ich gegnerische Helden, die ihre Stadt verteidigen, damit ich gegen ebenbürtige Gegner kämpfe.
@@ -763,14 +763,14 @@ Als Spieler will ich gegnerische Helden, die ihre Stadt verteidigen, damit ich g
 - [ ] Bot-Verhalten: Weg halten, Vasallen schlagen, angreifen wenn stark, fliehen bei wenig Leben, Rückruf
 - [ ] Gefallene Helden kommen nach einer Wartezeit zurück, solange die Stadt steht
 
-Status: offen
+Status: in Arbeit (gebaut, wartet auf Test)
 
 ### LM4 Rückruf
 Als Spieler will ich mich zurückrufen, damit ich heilen und einkaufen kann.
 - [ ] Knopf „Rückruf“: 4 s stillhalten, dann am Kriegslager (sonst im Lager); ein Treffer bricht ab
 - [ ] Am Kriegslager: schnelles Heilen und ein Händler
 
-Status: offen
+Status: in Arbeit (gebaut, wartet auf Test)
 
 ### LM5 Sieg und Folgen
 Als Spieler will ich, dass ein Sieg die Welt verändert, damit sich die Schlacht lohnt.
@@ -778,7 +778,16 @@ Als Spieler will ich, dass ein Sieg die Welt verändert, damit sich die Schlacht
 - [ ] Verlieren = Kriegslager zerstört; Erfahrung und Gold bleiben trotzdem
 - [ ] Eroberte Stadt bleibt zerstört und baut sich nach langer Zeit neu auf (für die nächste Schlacht)
 
-Status: offen
+Status: in Arbeit (gebaut, wartet auf Test)
+
+*Entscheidungen beim Bauen (Epics 23–24, von mir, begründet):*
+- *Ausrüstungsreihe steht direkt über „Held / Talente / Log“ statt in einem eigenen Fenster – auf dem Handy mit einem Tipp erreichbar.*
+- *Alter Spielstand: je Platz wird das erste Teil angelegt, der Rest liegt im Rucksack; was nicht passt, kommt in die Truhe.*
+- *Truhen stehen im Lager und an jedem fertigen Haupthaus (kein eigenes Gebäude nötig); alle teilen denselben Inhalt.*
+- *Zielen: kurz tippen bleibt automatisch (schnell auf dem Handy); Heilen, Frostnova und Wirbelwind wirken immer rundum.*
+- *Kriegslager erscheint sofort beim „Angreifen“ (ein Arbeiter wäre auf der großen Karte minutenlang unterwegs). Es hat 4000 Leben und schießt selbst.*
+- *Erste Welle nach 20 s, damit man per Rückruf hinkommt. Rückruf bringt beide Helden mit.*
+- *Eigene Vasallen kämpfen nur gegen die Stadt (nicht gegen Wildtiere). Balance nur grob (Julian: „kommt später“).*
 
 *Entscheidungen beim Bauen (Epics 17–20, von mir, begründet):*
 - *Armee-Rasse = Rasse von Held 1 (eine Basis, eine Rasse – einfacher). Gegner bleibt die Orkhorde.*

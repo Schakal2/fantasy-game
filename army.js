@@ -120,7 +120,8 @@ HOOKS.update.push(dt => {
 HOOKS.mesh.push(m => {
   for (const b of foeStructs) {
     const x0 = b.tx * T, z0 = b.ty * T, x1 = x0 + 32, z1 = z0 + 32, cx = x0 + 16, cz = z0 + 16, c = k => (b.flash > 0 ? 15 : k);
-    if (b.type === 'ohall') {
+    if (b.type === 'otower') continue;                 // Wachturm: battle.js
+    if (b.type === 'ohall' || b.type === 'chall') {
       m.box(x0 + 2, 0, z0 + 2, x1 - 2, 14, z1 - 2, c(1));
       m.cone(cx, cz, 22, 14, 32, 4, Math.PI / 4, c(0));
       m.box(cx - 4, 0, z1 - 2.5, cx + 4, 9, z1 - 1.5, c(0));
