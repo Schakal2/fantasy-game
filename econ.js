@@ -151,15 +151,27 @@ let pick = null;                             // {units: [...]} oder {b: Gebäude
 let placing = null;                          // {type, tx, ty} Bauplatz-Vorschau
 let buildMenu = false;
 const buildingAt = (wx, wy) => structures.find(b => wx > b.tx * T - 2 && wx < (b.tx + b.w) * T + 2 && wy > b.ty * T - 20 && wy < (b.ty + b.h) * T + 3);
-const allyAt = (wx, wy) => allies.find(u => Math.abs(wx - u.x) < 9 && wy > u.y - 18 && wy < u.y + 4);
+// Treffer für den Finger: mindestens 16 Bildschirmpunkte, auch herausgezoomt (HA1); die nächste Einheit gewinnt.
+const allyAt = (wx, wy) => { const r = Math.max(9, 16 / cam.zoom);
+  return allies.filter(u => Math.abs(wx - u.x) < r && wy > u.y - Math.max(18, r * 1.5) && wy < u.y + r * 0.6).sort((a, b) => Math.hypot(a.x - wx, a.y - 8 - wy) - Math.hypot(b.x - wx, b.y - 8 - wy))[0]; };
 const _select = select;
 select = h => { pick = null; placing = null; buildMenu = false; _select(h); };   // Held gewählt: Auswahl aufheben
 function setPlacing(wx, wy) { const B = BTYPES[placing.type]; placing.tx = Math.floor(wx / T - B.w / 2 + 0.5); placing.ty = Math.floor(wy / T - B.h / 2 + 0.5); }
+// HA1: Antippen sammelt (eigene Einheit = dazu/weg), Doppeltipp = alle sichtbaren gleichen Typs.
+let lastTap = null;                          // {u, t}
+function tapUnit(u) {
+  const now = performance.now(), dbl = lastTap && lastTap.u === u && now - lastTap.t < 400;
+  lastTap = { u, t: now }; buildMenu = false;
+  if (dbl) { pick = { units: allies.filter(v => v.kind === u.kind && v.hp > 0 && inView(v.x, v.y)) }; return; }
+  if (!pick || !pick.units) { pick = { units: [u] }; return; }
+  if (pick.units.includes(u)) { pick.units = pick.units.filter(v => v !== u); if (!pick.units.length) pick = null; }
+  else pick.units.push(u);
+}
 HOOKS.cmd.push((wx, wy) => {
   if (placing) { setPlacing(wx, wy); return true; }
   const u = allyAt(wx, wy), b = buildingAt(wx, wy);
-  if (pick && pick.units && (b || !u)) { orderUnits(pick.units, wx, wy); return true; }
-  if (u) { pick = { units: [u] }; buildMenu = false; return true; }
+  if (u) { tapUnit(u); return true; }
+  if (pick && pick.units) { orderUnits(pick.units, wx, wy); return true; }
   if (b) { pick = { b }; buildMenu = false; return true; }
   if (pick) { pick = null; return true; }    // Gebäude gewählt + Tipp daneben: nur abwählen
   return false;
@@ -293,8 +305,8 @@ function panelSpec() {                        // {title, text, btns: [{label, su
       btns: [...BUILDABLE.map(k => ({ label: BTYPES[k].name, sub: costText(BTYPES[k].cost), ok: canPay(BTYPES[k].cost),
         fn: () => { placing = { type: k }; setPlacing(...toWorld(W / 2, H / 2)); buildMenu = false; } })), { label: 'Zurück', ok: true, fn: () => { buildMenu = false; } }] };
     const names = [...new Set(pick.units.map(u => UNITS[u.kind].name))].join(', ');
-    return { title: names + (n > 1 ? ' ×' + n : ''), text: workers.length ? 'Wald: Holz · Goldmine: Gold · Baustelle: bauen' : 'Boden: laufen · Gegner: angreifen',
-      btns: [...(workers.length ? [{ label: 'Bauen', ok: true, fn: () => { buildMenu = true; } }] : []), { label: 'Abwählen', ok: true, fn: () => { pick = null; } }] };
+    return { title: names + (n > 1 ? ' ×' + n : ''), text: workers.length ? 'Wald: Holz · Goldmine: Gold · Baustelle: bauen' : 'Einheit antippen: dazu/weg · 2× tippen: alle gleichen · Boden/Gegner: los',
+      btns: [...(workers.length ? [{ label: 'Bauen', ok: true, fn: () => { buildMenu = true; } }] : []), { label: '✕ ' + n, sub: 'leeren', ok: true, fn: () => { pick = null; } }] };
   }
   const b = pick.b, B = BTYPES[b.type];
   const q = b.queue[0], qt = q ? ' · bildet aus: ' + UNITS[q.kind].name + ' ' + Math.ceil(q.t) + ' s' + (b.queue.length > 1 ? ' (+' + (b.queue.length - 1) + ')' : '') : '';

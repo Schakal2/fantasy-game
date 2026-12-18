@@ -674,7 +674,7 @@ Als Handy-Spieler will ich herausgezoomt mehrere Truppen leicht auswählen, dami
 - [ ] Boden/Gegner antippen = Befehl an alle Ausgewählten; Knopf „✕“ leert die Auswahl
 - [ ] Zahl der Ausgewählten steht am Knopf
 
-Status: offen
+Status: in Arbeit (gebaut, wartet auf Test)
 
 Bauplan-OK von Julian am 2026-12-18. Status je Story steht unten nach dem Bauen.
 

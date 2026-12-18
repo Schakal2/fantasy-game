@@ -1,7 +1,7 @@
 // Fantasy – Stufe 1. Reines JS + Canvas, kein Build.
 'use strict';
 
-const VERSION = 'v0.53';
+const VERSION = 'v0.54';
 
 // DawnBringer 16 (freie Palette). Index -> Farbe.
 const PAL = ['#140c1c', '#442434', '#30346d', '#4e4a4e', '#854c30', '#346524', '#d04648', '#757161',
@@ -400,6 +400,7 @@ function updateCam(dt) {
 
 function draw() {
   if (R3) return draw3d();
+  viewRect();
   g.setTransform(DPR, 0, 0, DPR, 0, 0);
   g.fillStyle = PAL[0];
   g.fillRect(0, 0, W, H);

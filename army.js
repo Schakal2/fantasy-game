@@ -79,7 +79,9 @@ HOOKS.update.push(dt => {
   for (const u of allies) if (isArmy(u) && u.hp > 0) allyFight(u, dt);
   for (const b of foeStructs) b.flash = Math.max(0, (b.flash || 0) - dt);
   for (let i = 0; i < allies.length; i++) for (let j = i + 1; j < allies.length; j++) {   // Einheiten stehen nicht ineinander
-    const a = allies[i], b = allies[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
+    const a = allies[i], b = allies[j];
+    if (Math.abs(b.x - a.x) < 0.01 && Math.abs(b.y - a.y) < 0.01) b.x += j % 2 ? 0.5 : -0.5;   // genau übereinander: leicht anstoßen
+    const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
     if (d > 0.01 && d < 7) { const k = (7 - d) / d * 0.25; if (free(a.x - dx * k, a.y - dy * k)) { a.x -= dx * k; a.y -= dy * k; } if (free(b.x + dx * k, b.y + dy * k)) { b.x += dx * k; b.y += dy * k; } }
   }
   for (let i = enemies.length - 1; i >= 0; i--) if (enemies[i].raid && enemies[i].hp <= 0) enemies.splice(i, 1);   // gefallene Angreifer weg
