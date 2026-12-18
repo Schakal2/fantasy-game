@@ -271,9 +271,14 @@ function loadGame() {
     heroStats(h); h.hp = h.maxHp; h.mana = h.maxMana;
   });
 }
-function resetSave() { localStorage.removeItem(SAVE_KEY); window.removeEventListener('pagehide', saveGame); location.reload(); }
+// Löscht alle Spielstände (Held und Kapitel); die Steuerungs-Wahl bleibt.
+function resetSave() {
+  saveGame = saveQuest = () => {};             // nichts mehr schreiben, bevor die Seite neu lädt
+  for (const k of Object.keys(localStorage)) if (k.startsWith('fantasy-')) localStorage.removeItem(k);
+  location.reload();
+}
 loadGame();
-window.addEventListener('pagehide', saveGame);
+window.addEventListener('pagehide', () => saveGame());
 
 // ---------- Haken für game.js ----------
 function updateRpg(dt) {

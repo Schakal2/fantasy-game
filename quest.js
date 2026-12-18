@@ -185,6 +185,7 @@ function questDown(sx, sy) {
 function updateQuest(dt) {
   if (sel.wantNpc && sel.tx === null) { const n = sel.wantNpc; sel.wantNpc = null; if (dist(sel, n) <= NPC_R + 8) talk(n); }
   banner = Math.max(0, banner - dt);
+  if ((qSaveT -= dt) <= 0) { qSaveT = 2; saveQuest(); }
   updateBoss(dt);
 }
 function questMesh(m) { for (const n of NPCS) unitMesh(m, n, [9, 1]); }
@@ -247,3 +248,17 @@ function minimapTap(sx, sy) {
   sel.target = null; sel.tx = wx; sel.ty = wy; sel.pathKey = null; sel.wantNpc = null;
   marker = { x: wx, y: wy, t: 0.6 };
 }
+
+// ---------- Quest-Fortschritt speichern (Q3) ----------
+const QSAVE = 'fantasy-quest-1';
+let qSaveT = 0;
+function saveQuest() { try { localStorage.setItem(QSAVE, JSON.stringify({ v: 1, i: Q.i, st: Q.st, prog: Q.prog, bossDead })); } catch (e) {} }
+(function loadQuest() {
+  let d = null;
+  try { d = JSON.parse(localStorage.getItem(QSAVE)); } catch (e) {}
+  if (!d || d.v !== 1) return;
+  Q.i = Math.max(0, Math.min(QUESTS.length, d.i | 0)); Q.prog = d.prog | 0; bossDead = !!d.bossDead;
+  Q.st = ['avail', 'active', 'ready'].includes(d.st) ? d.st : 'avail';
+  if (cur() && cur().kind === 'chief' && Q.st === 'active') spawnBoss();   // Boss-Quest läuft noch: Grukk wieder hinstellen
+})();
+window.addEventListener('pagehide', () => saveQuest());

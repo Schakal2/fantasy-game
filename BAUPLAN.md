@@ -376,7 +376,7 @@ Status: in Arbeit (gebaut, wartet auf Test)
 Als Spieler will ich, dass mein Quest-Fortschritt bleibt, damit ich das Kapitel über mehrere Tage spielen kann.
 - [ ] Nach Neuladen: gleiche Quest, gleicher Fortschritt; „Spielstand löschen“ setzt auch das Kapitel zurück
 
-Status: offen
+Status: in Arbeit (gebaut, wartet auf Test)
 
 ---
 
