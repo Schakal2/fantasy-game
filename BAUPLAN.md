@@ -328,7 +328,7 @@ Als Spieler will ich Gold und Gegenstände sammeln, damit mein Held besser wird.
 - [ ] Inventar mit 6 Plätzen pro Held; Tränke per Antippen benutzen, Ausrüstung wirkt sofort
 - [ ] Händler im Lager: antippen → Laden, Gegenstände kaufen
 
-Status: offen
+Status: in Arbeit (gebaut, wartet auf Test)
 
 ### P1 Speichern
 Als Spieler will ich, dass mein Fortschritt bleibt, damit ich später weiterspielen kann.

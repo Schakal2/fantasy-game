@@ -8,7 +8,7 @@ const LVL_MAX = 10;                                               // Levelgrenze
 const PER_LVL = { hp: 20, dmg: 2, mana: 10 };                     // Zuwachs pro Level
 const MANA = 60, MANA_REGEN = 4;                                  // Grund-Mana, Aufladen pro Sekunde
 const XP_R = 160;                                                 // Helden in diesem Umkreis bekommen Erfahrung
-const bonus = (h, k) => 0;                                        // Ausrüstung (kommt mit I1)
+const bonus = (h, k) => (h.inv || []).reduce((n, id) => n + (ITEMS[id][k] || 0), 0);   // Ausrüstung im Inventar
 // Werte eines Helden aus Level (+ Ausrüstung) neu berechnen. Leben bleibt anteilig.
 function heroStats(h) {
   const l = h.lvl - 1, st = STATS.hero, f = h.maxHp ? h.hp / h.maxHp : 1;
@@ -16,11 +16,15 @@ function heroStats(h) {
   h.dmg = st.dmg + PER_LVL.dmg * l + bonus(h, 'dmg');
   h.maxMana = MANA + PER_LVL.mana * l + bonus(h, 'mana');
   h.mana = Math.min(h.mana ?? h.maxMana, h.maxMana);
+  if (!h.dash) h.speed = st.speed + bonus(h, 'speed');
   if (h.hp > 0) h.hp = Math.round(h.maxHp * f);
 }
 for (const h of heroes) { h.lvl = 1; h.xp = 0; heroStats(h); }
 function onKill(e) {
   for (const h of heroes) if (h.hp > 0 && dist(h, e) < XP_R) gainXp(h, e.st.xp);
+  gold += e.st.gold;
+  floats.push({ x: e.x, y: e.y, h: 14, t: 1, txt: '+' + e.st.gold + ' Gold', c: 14 });
+  if (Math.random() < DROP) loot.push({ x: e.x, y: e.y, id: DROPS[(Math.random() * DROPS.length) | 0], t: LOOT_TIME });
 }
 function gainXp(h, n) {
   if (h.lvl >= LVL_MAX) return;
@@ -123,20 +127,145 @@ function drawSkills() {
 window.addEventListener('keydown', e => { const k = e.key.toUpperCase(); if (KEYS.includes(k) && !e.repeat) cast(k); });
 // Fingerdruck auf einen Knopf: sofort auslösen (zählt nicht als Tippen/Zoom, Joystick läuft weiter).
 function rpgDown(sx, sy) {
+  if (shopOpen) { shopTap(sx, sy); return true; }   // offener Laden schluckt alle Tipps
+  const s = slotAt(sx, sy);
+  if (s >= 0) { useItem(sel, s); return true; }
   const i = btnAt(sx, sy);
   if (i < 0) return false;
   cast(KEYS[i]);
   return true;
 }
 
+// ---------- Gold, Beute, Inventar, Händler (I1) ----------
+// Ausrüstung wirkt, solange sie im Inventar liegt. Tränke: antippen = trinken.
+const ITEMS = {
+  potion: { name: 'Heiltrank',   info: '+60 Leben',  price: 25,  use: { hp: 60 },   c: 6 },
+  ether:  { name: 'Manatrank',   info: '+50 Mana',   price: 20,  use: { mana: 50 }, c: 8 },
+  sword:  { name: 'Langschwert', info: '+6 Schaden', price: 120, dmg: 6,   c: 10 },
+  armor:  { name: 'Kettenhemd',  info: '+40 Leben',  price: 120, hp: 40,   c: 7 },
+  boots:  { name: 'Stiefel',     info: '+12 Tempo',  price: 80,  speed: 12, c: 4 },
+  ring:   { name: 'Manaring',    info: '+30 Mana',   price: 90,  mana: 30, c: 14 },
+};
+const DROP = 0.25;                                   // Chance auf eine Truhe pro besiegtem Gegner
+const DROPS = ['potion', 'potion', 'ether', 'sword', 'armor', 'boots', 'ring'];
+const LOOT_TIME = 120;                               // Sekunden, bis eine Truhe verschwindet
+const INV = 6;                                       // Plätze pro Held
+let gold = 0;
+const loot = [];                                     // Truhen am Boden {x, y, id, t}
+for (const h of heroes) h.inv = [];
+function give(h, id) {
+  if (h.inv.length >= INV) { say(h, 'Inventar voll'); return false; }
+  h.inv.push(id); heroStats(h);
+  floats.push({ x: h.x, y: h.y, h: 30, t: 1.2, txt: ITEMS[id].name, c: 14 });
+  return true;
+}
+function useItem(h, i) {
+  const it = ITEMS[h.inv[i]];
+  if (!it) return;
+  if (!it.use) return say(h, it.name + ' ' + it.info);       // Ausrüstung: nur Hinweis
+  if (h.hp <= 0) return;
+  if (it.use.hp) h.hp = Math.min(h.maxHp, h.hp + it.use.hp);
+  if (it.use.mana) h.mana = Math.min(h.maxMana, h.mana + it.use.mana);
+  floats.push({ x: h.x, y: h.y, h: 26, t: 0.9, txt: it.info, c: it.use.hp ? 11 : 8 });
+  h.inv.splice(i, 1); heroStats(h); sfx('win');
+}
+function updateLoot(dt) {
+  for (let i = loot.length - 1; i >= 0; i--) {
+    const l = loot[i];
+    if ((l.t -= dt) <= 0) { loot.splice(i, 1); continue; }
+    const h = heroes.find(h => h.hp > 0 && dist(h, l) < 10);
+    if (h && give(h, l.id)) loot.splice(i, 1);
+  }
+}
+// Händler am Lagerfeuer.
+const merchant = { kind: 'merchant', x: CAMP[0] - 24, y: CAMP[1] - 2, hp: 1, maxHp: 1, face: 1, swing: 0, anim: 0, rd: Math.PI / 2, st: { range: 0 } };
+const SHOP = Object.keys(ITEMS);
+let shopOpen = false;
+const SHOP_R = 40;                                   // so nah muss der Held am Händler stehen
+// Tipp in die Welt: Händler? -> hinlaufen bzw. Laden öffnen. true = Tipp verbraucht.
+function rpgCommand(wx, wy) {
+  if (!(Math.abs(wx - merchant.x) < 10 && wy > merchant.y - 22 && wy < merchant.y + 5)) return false;
+  if (dist(sel, merchant) <= SHOP_R) shopOpen = true;
+  else { sel.target = null; sel.tx = merchant.x; sel.ty = merchant.y + 8; sel.wantShop = true; }
+  return true;
+}
+// Inventar-Leiste unten links (3 x 2).
+const SLOT = 34;
+const slotPos = i => [8 + (i % 3) * (SLOT + 4), H - 8 - (2 - (i / 3 | 0)) * (SLOT + 4)];
+const slotAt = (sx, sy) => { for (let i = 0; i < INV; i++) { const [x, y] = slotPos(i); if (sx >= x && sx < x + SLOT && sy >= y && sy < y + SLOT) return i; } return -1; };
+function drawIcon(id, x, y, s) {                    // kleine Symbole per Code
+  const it = ITEMS[id], c = x + s / 2, m = y + s / 2;
+  g.fillStyle = PAL[it.c]; g.strokeStyle = PAL[it.c]; g.lineWidth = 3;
+  if (it.use) { g.fillRect(c - 2, y + 5, 4, 6); g.beginPath(); g.arc(c, m + 4, s / 4, 0, 7); g.fill(); }        // Flasche
+  else if (id === 'sword') { g.beginPath(); g.moveTo(x + 7, y + s - 7); g.lineTo(x + s - 7, y + 7); g.stroke(); g.fillStyle = PAL[9]; g.fillRect(x + 8, y + s - 14, 7, 3); }
+  else if (id === 'armor') { g.fillRect(c - 7, y + 8, 14, s - 14); g.fillRect(c - 11, y + 8, 22, 6); }
+  else if (id === 'boots') { g.fillRect(c - 5, y + 7, 7, s - 14); g.fillRect(c - 5, y + s - 12, 14, 5); }
+  else { g.beginPath(); g.arc(c, m, s / 4, 0, 7); g.stroke(); }                                                // Ring
+}
+function drawItems() {
+  const h = sel;
+  // Gold oben in der Mitte
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = 'bold 15px monospace';
+  g.fillStyle = PAL[0]; g.fillRect(W / 2 - 46, 8, 92, 24);
+  g.fillStyle = PAL[14]; g.beginPath(); g.arc(W / 2 - 30, 20, 6, 0, 7); g.fill();
+  g.fillText(gold, W / 2 + 6, 21);
+  for (let i = 0; i < INV; i++) {
+    const [x, y] = slotPos(i);
+    g.fillStyle = PAL[0]; g.fillRect(x - 1, y - 1, SLOT + 2, SLOT + 2);
+    g.fillStyle = PAL[2]; g.fillRect(x, y, SLOT, SLOT);
+    if (h.inv[i]) drawIcon(h.inv[i], x, y, SLOT);
+  }
+  if (R3) {                                         // Name über dem Händler
+    const [sx, sy] = toScreen(merchant.x, merchant.y, 30);
+    g.font = '11px monospace'; g.fillStyle = PAL[0]; g.fillText('Händler', sx + 1, sy + 1); g.fillStyle = PAL[14]; g.fillText('Händler', sx, sy);
+  }
+}
+const SHOP_W = 270, ROW = 38;
+const shopBox = () => { const h = 44 + SHOP.length * ROW + 48; return [(W - SHOP_W) / 2, (H - h) / 2, SHOP_W, h]; };
+function drawShop() {
+  const [x, y, w, hh] = shopBox();
+  g.fillStyle = PAL[0]; g.fillRect(x - 2, y - 2, w + 4, hh + 4);
+  g.fillStyle = PAL[2]; g.fillRect(x, y, w, hh);
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = PAL[15]; g.font = 'bold 16px monospace'; g.fillText('Händler', x + w / 2, y + 22);
+  SHOP.forEach((id, i) => {
+    const it = ITEMS[id], ry = y + 44 + i * ROW, ok = gold >= it.price && sel.inv.length < INV;
+    g.fillStyle = PAL[3]; g.fillRect(x + 8, ry, w - 16, ROW - 4);
+    drawIcon(id, x + 10, ry + 1, ROW - 6);
+    g.textAlign = 'left'; g.fillStyle = PAL[15]; g.font = '13px monospace'; g.fillText(it.name, x + 48, ry + 11);
+    g.fillStyle = PAL[10]; g.font = '11px monospace'; g.fillText(it.info, x + 48, ry + 25);
+    g.textAlign = 'right'; g.fillStyle = PAL[ok ? 14 : 6]; g.font = 'bold 13px monospace'; g.fillText(it.price, x + w - 14, ry + 17);
+  });
+  g.textAlign = 'center'; g.fillStyle = PAL[3]; g.fillRect(x + w / 2 - 60, y + hh - 40, 120, 30);
+  g.fillStyle = PAL[15]; g.font = '14px monospace'; g.fillText('Schließen', x + w / 2, y + hh - 25);
+}
+function shopTap(sx, sy) {
+  const [x, y, w, hh] = shopBox();
+  if (sx < x || sx > x + w || sy < y || sy > y + hh || sy > y + hh - 44) { shopOpen = false; return; }   // außerhalb / Schließen
+  const i = Math.floor((sy - y - 44) / ROW);
+  if (i < 0 || i >= SHOP.length) return;
+  const it = ITEMS[SHOP[i]];
+  if (gold < it.price) return say(sel, 'Zu wenig Gold');
+  if (give(sel, SHOP[i])) { gold -= it.price; sfx('win'); }
+}
+
 // ---------- Haken für game.js ----------
 function updateRpg(dt) {
   for (const h of heroes) { h.lvlFx = Math.max(0, (h.lvlFx || 0) - dt); updateSkills(h, dt); }
   for (let i = rings.length - 1; i >= 0; i--) if ((rings[i].t -= dt) <= 0) rings.splice(i, 1);
+  updateLoot(dt);
+  if (sel.wantShop && sel.tx === null) { sel.wantShop = false; if (dist(sel, merchant) <= SHOP_R + 8) shopOpen = true; }
+  if (shopOpen && dist(sel, merchant) > SHOP_R + 20) shopOpen = false;
 }
 // 3D-Effekte: Lichtsäule beim Level-Aufstieg.
 function rpgMesh(m) {
   const t = performance.now() / 1000;
+  unitMesh(m, merchant, [9, 1]);
+  for (const l of loot) {                          // Truhe: Kasten, Deckel, goldenes Schloss
+    m.box(l.x - 4, 0, l.y - 3, l.x + 4, 4, l.y + 3, 4);
+    m.box(l.x - 4.3, 4, l.y - 3.3, l.x + 4.3, 6, l.y + 3.3, 9);
+    m.box(l.x - 1, 2.5, l.y + 3, l.x + 1, 5, l.y + 3.6, 14);
+  }
   for (const h of heroes) if (h.lvlFx > 0 && h.hp > 0) {
     const k = Math.min(1, h.lvlFx);
     m.cone(h.x, h.y, 9 * k, 0, 70 * k, 6, t * 4, 14);
@@ -158,6 +287,7 @@ function drawRpg() {
     g.fillStyle = PAL[8]; g.fillRect(x, y, Math.round(w * h.mana / h.maxMana), Math.max(2, bh >> 1));
   }
   drawSkills();
+  drawItems();
   heroes.forEach((h, i) => {
     const [x, y] = slot(i), sz = BAR.size;
     g.fillStyle = PAL[0]; g.fillRect(x + sz - 16, y, 16, 14);

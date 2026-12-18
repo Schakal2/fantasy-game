@@ -173,6 +173,7 @@ const MODEL = {
   goblin: { s: 1.0, skin: 11, hat: 5, body: 1, legs: 4, arms: 11, blade: 4, grip: 4, weapon: 'bow', hp: 21 },
   troll:  { s: 2.0, skin: 13, hat: null, body: 8, legs: 2, arms: 13, blade: 4, grip: 4, weapon: 'club', tusks: 1, hp: 36 },
   wolf:   { s: 1.1, fur: 7, dark: 3, hp: 16 },
+  merchant: { s: 1.2, skin: 12, hat: 9, body: 2, legs: 2, arms: 2, blade: 4, grip: 4, weapon: 'none', hp: 26 },
 };
 function unitMesh(m, u, tc) {
   // Blickrichtung weich nachführen: Laufrichtung, sonst Richtung zum Ziel / Angreifer.

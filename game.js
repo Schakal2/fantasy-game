@@ -1,7 +1,7 @@
 // Fantasy – Stufe 1. Reines JS + Canvas, kein Build.
 'use strict';
 
-const VERSION = 'v0.31';
+const VERSION = 'v0.32';
 
 // DawnBringer 16 (freie Palette). Index -> Farbe.
 const PAL = ['#140c1c', '#442434', '#30346d', '#4e4a4e', '#854c30', '#346524', '#d04648', '#757161',
@@ -337,6 +337,7 @@ function drawUI() {
   drawFloats();
   drawJoy();
   drawVersion();
+  if (shopOpen) drawShop();                   // Laden-Fenster (rpg.js) liegt über allem
 }
 // 3D: Welt per WebGL, darüber diese Leinwand durchsichtig für Figuren (vorerst 2D-Bilder), Balken, Knöpfe.
 function draw3d() {
@@ -615,6 +616,7 @@ const toScreen = (wx, wy, h = 0) => R3 ? R3.project(wx, wy, h) : [W / 2 + (wx - 
 function command(sx, sy) {
   if (sel.hp <= 0) return;                    // gefallener Held wartet aufs Wiederbeleben
   const [wx, wy] = toWorld(sx, sy);
+  if (rpgCommand(wx, wy)) return;             // Händler (rpg.js)
   const foe = enemyAt(wx, wy);
   if (foe) { sel.target = foe; marker = { x: foe.x, y: foe.y, t: 0.6, foe: true }; return; }   // Gegner: angreifen
   sel.target = null;
@@ -696,6 +698,7 @@ cv.addEventListener('wheel', e => { e.preventDefault(); zoomAt(cam.zoom * Math.p
 // PC-Linksklick auf einen Helden wählt ihn aus.
 function leftClick(sx, sy) {
   const [wx, wy] = toWorld(sx, sy);
+  if (rpgCommand(wx, wy)) return;
   const h = heroes.find(h => Math.abs(wx - h.x) < 8 && wy > h.y - 16 && wy < h.y + 1);
   if (h) select(h);
 }
