@@ -576,6 +576,86 @@ Status: in Arbeit (gebaut, wartet auf Test)
 
 ---
 
+## Epic 17 – Stufe 7: Große Karte (10× Fläche)
+*Entscheidung (Julian): erst 10× Fläche zum Testen, Fernziel ≥ 100×. Von mir: 304×152 Felder (≈ 10,0×). Wald und Sumpf bleiben, neu sind Gebirge und Ödland.*
+
+### KA1 Zehnmal größere Welt
+Als Spieler will ich eine riesige Welt, damit sich Erkunden lohnt.
+- [ ] Welt 304×152 Felder; Wald (Kap. 1) und Sumpf (Kap. 2) wie bisher, dazu Gebirge (Norden) und Ödland (Osten)
+- [ ] Flüsse und Pässe verbinden die Gebiete; jedes Gebiet hat ein Lager zum Wiederbeleben
+- [ ] Neue Gebiete mit vorhandenen Gegnern, stärker gemacht (Level 10–15); Ork-Festung zieht ins Ödland
+- [ ] Zonen-Banner und Minikarte zeigen alle Gebiete
+
+### KA2 Große Welt bleibt flüssig
+Als Spieler will ich, dass die große Karte auf dem Handy flüssig läuft, damit es Spaß macht.
+- [ ] Karte wird in Stücken gezeichnet, nur der sichtbare Teil
+- [ ] Wegsuche und Gegner-KI nur in der Nähe von Spielern und Einheiten
+- [ ] Gemessen im Test-Browser: ≥ 55 FPS herausgezoomt; Ladezeit < 2 s
+
+## Epic 18 – Stufe 8: Komplexere Wirtschaft
+*Entscheidung (Julian): Stein + Eisen, Schmiede & Upgrades, Haupthaus-Stufen, endliche Vorräte.*
+
+### WK1 Stein und Eisen
+Als Spieler will ich mehr Rohstoffe, damit Bauen Planung braucht.
+- [ ] Steinbrüche und Eisenadern (vor allem im Gebirge); Arbeiter bauen sie ab
+- [ ] Anzeige oben: Gold, Holz, Nahrung, Stein, Eisen
+- [ ] Bessere Gebäude und Truppen kosten Stein oder Eisen
+
+### WK2 Endliche Vorräte
+Als Spieler will ich, dass Vorräte leer gehen, damit ich mich ausbreiten muss.
+- [ ] Goldminen, Steinbrüche und Eisenadern haben eine Menge (sichtbar beim Antippen) und verschwinden leer
+- [ ] Gefällte Bäume verschwinden
+- [ ] Neue Vorkommen über die große Karte verteilt; zweites Haupthaus baubar
+
+### WK3 Haupthaus-Stufen
+Als Spieler will ich mein Haupthaus ausbauen, damit neue Gebäude und Truppen freikommen.
+- [ ] Haupthaus → Festung → Burg (kostet Stein, Eisen, Zeit; mehr Leben)
+- [ ] Jede Stufe schaltet Gebäude und Einheiten frei; gesperrte Knöpfe zeigen, was fehlt
+
+### WK4 Schmiede und Upgrades
+Als Spieler will ich meine Armee verbessern, damit sich Forschung lohnt.
+- [ ] Schmiede: Waffen und Rüstung je 3 Stufen, gelten für alle Truppen
+- [ ] Werte-Fenster zeigt die verbesserten Werte
+
+## Epic 19 – Stufe 9: Rassen-Armeen
+*Entscheidung (Julian): jede Rasse hat eigene Truppen mit Spezialfähigkeit. Von mir: die Rasse des Helden bestimmt die Armee; Gegner bleibt die wilde Orkhorde. Einheiten-Ideen sind Vorschläge.*
+
+### RA1 Menschen
+Als Mensch will ich Soldat, Bogenschütze, Ritter (schnell, Ansturm) und Priesterin (heilt), damit meine Armee ausgewogen ist.
+- [ ] Spezial „Banner“: Truppen in der Nähe machen mehr Schaden
+
+### RA2 Zwerge
+Als Zwerg will ich Axtkämpfer, Armbrustschütze, Kanone (Flächenschaden, stark gegen Gebäude) und Runenschmied (repariert), damit ich zäh und stark gegen Gebäude bin.
+- [ ] Spezial „Schildwall“: stehen still, nehmen viel weniger Schaden
+
+### RA3 Elfen
+Als Elf will ich Klingentänzerin, Langbogen (große Reichweite), Druidin (heilt, Wurzeln) und Baumhirte (Riese), damit ich schnell und weitreichend bin.
+- [ ] Spezial „Waldtarnung“: im Wald unsichtbar für Gegner, bis man angreift
+
+### RA4 Orks
+Als Ork will ich Grunzer, Speerwerfer, Wolfsreiter (sehr schnell) und Schamane (Blutrausch), damit ich hart und schnell zuschlage.
+- [ ] Spezial „Blutrausch“: Truppen greifen kurz viel schneller an
+
+### RA5 Rasse bestimmt Armee
+Als Spieler will ich, dass Kaserne und Gebäude zu meiner Rasse passen, damit jede Rasse sich anders spielt.
+- [ ] Kaserne bildet die Truppen der Heldenrasse aus; Aussehen der Gebäude je Rasse
+- [ ] Spezialfähigkeit als Knopf in der Strategie-Leiste (mit Abklingzeit)
+- [ ] Balance-Simulation: jede Rassen-Armee gewinnt 40–60 % gegen jede andere
+
+## Epic 20 – Handy-Auswahl
+*Entscheidung (Julian): „Antippen sammelt“.*
+
+### HA1 Truppen per Antippen sammeln
+Als Handy-Spieler will ich herausgezoomt mehrere Truppen leicht auswählen, damit ich sie zusammen schicken kann.
+- [ ] Eigene Einheit antippen fügt sie zur Auswahl hinzu (nochmal antippen entfernt sie)
+- [ ] Doppeltipp auf eine Einheit wählt alle sichtbaren desselben Typs
+- [ ] Boden/Gegner antippen = Befehl an alle Ausgewählten; Knopf „✕“ leert die Auswahl
+- [ ] Zahl der Ausgewählten steht am Knopf
+
+Status (Epic 17–20): offen – wartet auf Bauplan-OK
+
+---
+
 ## Testpakete (je ≤ 10 Min, Details in TESTS.md)
 - **TP1:** G0.1, K1, H1, S1, K2, K3
 - **TP2:** H2, H3, Z1, Z2, Z3
