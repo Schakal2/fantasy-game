@@ -55,7 +55,7 @@ function turnIn() {
   gold += q.gold;
   if (q.reward) give(sel, q.reward);
   Q.i++; Q.prog = 0; Q.st = 'avail';
-  if (q.last) banner = 4;
+  if (q.last) showBanner(q.last === true ? 'Kapitel 1 abgeschlossen' : q.last);
   sfx('win');
 }
 // Fortschritt durch besiegte Gegner (wird von onKill in rpg.js aufgerufen).
@@ -167,7 +167,19 @@ function drawTrack() {
 const inTrack = (sx, sy) => { const [x, y, w, h] = trackBox(); return sx >= x && sx < x + w && sy >= y && sy < y + h; };
 
 // ---------- Haken (von rpg.js / game.js aufgerufen) ----------
-let banner = 0;                               // „Kapitel abgeschlossen“-Einblendung (s)
+let banner = 0, bannerTxt = '', bannerSub = '';   // große Einblendung (Kapitel geschafft, Gebietsname), Dauer in s
+function showBanner(t, sub = '', d = 4) { banner = d; bannerTxt = t; bannerSub = sub; }
+// Gebiete (WE2): Westen Wald, Osten Sumpf. Name erscheint beim Betreten.
+const ZONES = [{ name: 'Wald von Elderhain', lv: 'Level 1–5' }, { name: 'Sumpf von Morrak', lv: 'Level 5–10' }];
+const zoneOf = u => (u.x < FW * T ? 0 : 1);
+function updateZones() {
+  for (const h of heroes) {
+    if (h.hp <= 0) continue;
+    const z = zoneOf(h);
+    if (h.zone !== undefined && z !== h.zone && h === sel) showBanner(ZONES[z].name, ZONES[z].lv, 3);
+    h.zone = z;
+  }
+}
 const npcAt = (n, wx, wy) => Math.abs(wx - n.x) < 10 && wy > n.y - 22 && wy < n.y + 5;
 function questCommand(wx, wy) {
   const n = NPCS.find(n => npcAt(n, wx, wy));
@@ -185,6 +197,7 @@ function questDown(sx, sy) {
 function updateQuest(dt) {
   if (sel.wantNpc && sel.tx === null) { const n = sel.wantNpc; sel.wantNpc = null; if (dist(sel, n) <= NPC_R + 8) talk(n); }
   banner = Math.max(0, banner - dt);
+  updateZones();
   if ((qSaveT -= dt) <= 0) { qSaveT = 2; saveQuest(); }
   updateBoss(dt);
 }
@@ -202,9 +215,11 @@ function drawQuest() {
   drawMinimap();
   if (banner > 0) {
     g.globalAlpha = Math.min(1, banner); g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.font = 'bold ' + Math.round(Math.min(W, H) / 13) + 'px monospace';
-    g.fillStyle = PAL[0]; g.fillText('Kapitel 1 abgeschlossen', W / 2 + 2, H / 3 + 2);
-    g.fillStyle = PAL[14]; g.fillText('Kapitel 1 abgeschlossen', W / 2, H / 3);
+    const fs = Math.round(Math.min(W / (bannerTxt.length * 0.62), Math.min(W, H) / 13));
+    g.font = 'bold ' + fs + 'px monospace';
+    g.fillStyle = PAL[0]; g.fillText(bannerTxt, W / 2 + 2, H / 3 + 2);
+    g.fillStyle = PAL[14]; g.fillText(bannerTxt, W / 2, H / 3);
+    if (bannerSub) { g.font = Math.round(fs * 0.6) + 'px monospace'; g.fillStyle = PAL[0]; g.fillText(bannerSub, W / 2 + 1, H / 3 + fs + 1); g.fillStyle = PAL[15]; g.fillText(bannerSub, W / 2, H / 3 + fs); }
     g.globalAlpha = 1;
   }
 }

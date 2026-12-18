@@ -438,7 +438,7 @@ Als Spieler will ich merken, wenn ich ein neues Gebiet betrete, damit die Welt O
 - [ ] Ein Fluss trennt Wald und Sumpf; man kommt nur über eine Furt hinüber
 - [ ] Beim Betreten erscheint der Gebietsname mit Levelbereich („Wald von Elderhain · Level 1–5“, „Sumpf von Morrak · Level 5–10“)
 
-Status: offen
+Status: in Arbeit (gebaut, wartet auf Test)
 
 ### WE3 Sumpf
 Als Spieler will ich im Sumpf neue, stärkere Gegner treffen, damit Level 5–10 eine Herausforderung bleibt.
