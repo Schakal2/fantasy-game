@@ -163,3 +163,22 @@ Steuerung **Tippen**. Am besten zuerst im Zahnrad „Spielstand löschen“ (2×
 - [ ] 6.13 Tasten Q W E R lösen die Fähigkeiten aus; Linksklick auf den Händler öffnet den Laden (wenn nah)
 
 **Bekannte Grenzen (kein Fehler):** In der 2D-Notlösung (ohne WebGL) fehlen Lagerfeuer, Händler, Truhen und Pfeile als Bild. Gegner-Bilder in 2D sind umgefärbte Orks. Beute ist zufällig (25 % pro Gegner). Werte stehen in `STATS`, `SKILLS`, `ITEMS`, `LVL_XP` – Balancing kommt in Stufe 2c.
+
+## TP7 – Kapitel 1 (ca. 10 Min, gern auf mehrere Pausen verteilt)
+Stories: Q1, Q2, B1, M1, Q3
+URL: https://schakal2.github.io/fantasy-game/
+Erwartete Version unten in der Mitte: **v0.37**
+
+**Auf dem Handy**
+- [ ] 7.1 (Q1) Rechts vom Lagerfeuer steht der „Hauptmann“ mit gelbem **!** → antippen → Held läuft hin, Fenster „Wolfsplage“ → „Annehmen“
+- [ ] 7.2 (Q2) Oben in der Mitte steht „Wolfsplage 0/4“; antippen → Auftragstext erscheint wieder
+- [ ] 7.3 (Q1) 4 Wölfe besiegen → Zähler steigt, dann „? … → Hauptmann“; beim Hauptmann „Abgeben“ → Erfahrung und Gold
+- [ ] 7.4 (Q1) „Goblin-Bögen“: Goblins lassen manchmal einen Bogen fallen (Text „Goblin-Bögen 1/3“); abgeben → Heiltrank im Inventar
+- [ ] 7.5 (Q1) „Botschaft an den Späher“: gelber blinkender Punkt auf der Minikarte zeigt „Späher Rokk“ → hinlaufen → abgeben
+- [ ] 7.6 (M1) Minikarte oben rechts: Lager (orange), Gegner (rot), Helden (Teamfarbe), weißer Rahmen = was man gerade sieht; Tipp auf die Minikarte → Held läuft dorthin
+- [ ] 7.7 (B1) Späher gibt „Der Orkhäuptling“; roter Punkt auf der Minikarte → Grukk (sehr groß, roter Helm); am besten mit Level 5+ und beiden Helden
+- [ ] 7.8 (B1) Grukk stampft alle paar Sekunden: roter Ring erscheint → rauslaufen → kein Stampf-Schaden
+- [ ] 7.9 (B1) Grukk besiegt → zurück zum Hauptmann → „Kapitel 1 abgeschlossen“ + Langschwert
+- [ ] 7.10 (Q3) Mitten in einer Quest neu laden → gleiche Quest und gleicher Zähler; „Spielstand löschen“ setzt Kapitel, Level und Gold zurück
+
+**Bekannte Grenzen (kein Fehler):** Grukk hat nach dem Neuladen wieder volles Leben (wie ein Boss-Reset in WoW). Mit Level 1 allein ist Grukk kaum zu schaffen – gewollt.
