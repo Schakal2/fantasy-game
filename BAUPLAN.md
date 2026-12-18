@@ -412,7 +412,7 @@ Status: in Arbeit (gebaut, wartet auf Test)
 Als Spieler will ich meine Ausrüstung am Held sehen, damit Fortschritt sichtbar ist.
 - [ ] Kettenhemd → Schulterplatten, Stiefel → Stiefel, Langschwert → leuchtende Waffe
 
-Status: offen
+Status: in Arbeit (gebaut, wartet auf Test)
 
 ### E5 Erspieltes Aussehen
 Als Spieler will ich besondere Optik freispielen statt kaufen, damit sie etwas bedeutet.

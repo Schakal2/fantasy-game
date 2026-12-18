@@ -224,15 +224,18 @@ function unitMesh(m, u, tc) {
     m.tbox(-1.4, 11, -2.6, 2.4, 17, -2.1, col('Y'), place); m.tbox(-1.4, 11, 2.1, 2.4, 17, 2.6, col('Y'), place);
   }
   if (M.head === 'grukk') { m.tbox(-2.4, 14, -2.4, 2.4, 17, 2.4, col(6), place); m.tbox(-0.6, 15.5, -4, 0.6, 19, -2.4, col(15), place); m.tbox(-0.6, 15.5, 2.4, 0.6, 19, 4, col(15), place); }
-  if (M.tusks) { m.tbox(2, 11, -1.4, 2.8, 12.6, -0.8, col(15), place); m.tbox(2, 11, 0.8, 2.8, 12.6, 1.4, col(15), place); }   // Hauer
   if (M.beard) m.tbox(1.8, 10, -1.7, 2.6, 13, 1.7, col(M.hairC), place);                       // Bart
   if (M.ears) { m.tbox(-0.6, 13, -3, 0.6, 15.8, -2, col(M.skin), place); m.tbox(-0.6, 13, 2, 0.6, 15.8, 3, col(M.skin), place); }   // Elfenohren
   if (M.tusks) { m.tbox(1.6, 11, -1.4, 2.6, 12, -0.8, col(15), place); m.tbox(1.6, 11, 0.8, 2.6, 12, 1.4, col(15), place); }   // Hauer
+  // Sichtbare Ausrüstung (E4): Schulterplatten, Stiefel
+  if (M.shoulders) { m.tbox(-1.8, 10, -4.8, 1.8, 12, -2.4, col(7), place); m.tbox(-1.8, 10, 2.4, 1.8, 12, 4.8, col(7), place); }
+  if (M.boots) { m.tbox(-1.3, 0, 0.2, 1.7, 2, 2.6, col(4), rot(0, 5, step)); m.tbox(-1.3, 0, -2.6, 1.7, 2, -0.2, col(4), rot(0, 5, -step)); }
   const arm = u.swing > 0 ? 1.4 : 0.3 + step * 0.5;                         // Schwertarm schwingt beim Schlag nach vorn
   m.tbox(-1, 6, -4.4, 1, 11, -3, col(M.arms), rot(0, 10.5, -step * 0.8));    // linker Arm
   m.tbox(-1, 6, 3, 1, 11, 4.4, col(M.arms), rot(0, 10.5, arm));              // rechter Arm
   m.tbox(-0.5, 6, 3.3, 0.5, 8, 4.1, col(M.grip), rot(0, 10.5, arm));         // Griff
   const w = rot(0, 10.5, arm);
+  if (M.glow) M.blade = M.orb = Math.sin(performance.now() / 150) > 0 ? 13 : 15;   // Langschwert: Waffe leuchtet
   if (M.weapon === 'axe') m.tbox(-0.3, 1, 3.3, 0.5, 8, 4.1, col(M.grip), w), m.tbox(-2.5, 0, 3.2, 1.5, 3, 4.2, col(M.blade), w);
   if (M.weapon === 'sword') m.tbox(-0.4, -2, 3.4, 0.4, 6, 4, col(M.blade), w);
   if (M.weapon === 'club') m.tbox(-1, -1, 3, 1.4, 8, 4.6, col(M.blade), w);
