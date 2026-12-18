@@ -12,7 +12,8 @@ const scout = (() => {
   const [x, y] = findTile(GRASS, Math.round((CAMP[0] + Math.cos(a) * 15 * T) / T), Math.round((CAMP[1] + Math.sin(a) * 15 * T) / T));
   return npc('scout', x, y, 'Späher Rokk');
 })();
-const NPCS = [captain, scout];
+const ilsa = npc('ilsa', CAMP2[0] + 22, CAMP2[1] - 6, 'Jägerin Ilsa');   // Sumpflager (Kapitel 2)
+const NPCS = [captain, scout, ilsa];
 const NPC_R = 40;                       // so nah muss man stehen, um zu reden
 
 // ---------- Quest-Kette Kapitel 1 ----------
@@ -29,19 +30,33 @@ const QUESTS = [
     done: 'Eine Botschaft vom Hauptmann? Gut. Ich habe schlimme Neuigkeiten …', xp: 120, gold: 10 },
   { title: 'Der Orkhäuptling', giver: scout, back: captain, type: 'kill', kind: 'chief', need: 1, label: 'Grukk',
     text: 'Der Orkhäuptling Grukk sammelt die Stämme, ganz weit draußen (roter Punkt auf der Minikarte). Besiegt ihn! Vorsicht: Bevor er stampft, erscheint ein roter Ring – raus da! Kehrt danach zum Hauptmann zurück.',
-    done: 'Grukk ist gefallen! Das Lager ist sicher. Ihr seid wahre Helden.', xp: 300, gold: 100, reward: 'sword', last: true, onAccept: () => spawnBoss() },
+    done: 'Grukk ist gefallen! Das Lager ist sicher. Ihr seid wahre Helden.', xp: 300, gold: 100, reward: 'sword', last: 'Kapitel 1 abgeschlossen', onAccept: () => spawnBoss() },
+  // ---------- Kapitel 2 – Nebel über Morrak (WE4) ----------
+  { title: 'Über die Furt', giver: captain, back: ilsa, type: 'bring', need: 1, label: 'Zum Sumpflager',
+    text: 'Kapitel 2 – Nebel über Morrak.\n\nGrukks Krieger sind nach Osten geflohen, in den Sumpf. Seitdem steigt dort grüner Nebel auf. Geht über die Furt zum Sumpflager und meldet euch bei Jägerin Ilsa.',
+    done: 'Der Hauptmann schickt euch? Gut, ich kann jede Hilfe brauchen. Hier im Sumpf ist etwas Böses erwacht.', xp: 200, gold: 20 },
+  { title: 'Spinnenbrut', giver: ilsa, back: ilsa, type: 'kill', kind: 'spider', need: 5, label: 'Moorspinnen',
+    text: 'Die Moorspinnen sind giftig – wer gebissen wird, verliert eine Weile Leben. Am Lagerfeuer heilt das Gift. Erlegt 5 Spinnen.',
+    done: 'Weniger Spinnen, weniger Gift. Nehmt diesen Trank.', xp: 350, gold: 40, reward: 'potion' },
+  { title: 'Knochenstaub', giver: ilsa, back: ilsa, type: 'collect', kind: 'ghoul', need: 3, label: 'Knochenstaub', chance: 0.6,
+    text: 'Die Toten stehen auf und wandern als Moorleichen umher. Bringt mir 3 Beutel ihres Knochenstaubs – ich will wissen, wer sie ruft.',
+    done: 'Hexenkraut im Staub … Es ist Vesra, die Moorhexe. Sie weckt die Toten und lockt Grukks Orks zu sich.', xp: 450, gold: 50, reward: 'ether' },
+  { title: 'Die Moorhexe', giver: ilsa, back: ilsa, type: 'kill', kind: 'witch', need: 1, label: 'Vesra',
+    text: 'Vesra haust tief im Sumpf (roter Punkt auf der Minikarte). Sie wirft grüne Giftkreise auf den Boden – bleibt nicht darin stehen! Besiegt sie und kehrt zu mir zurück.',
+    done: 'Der Nebel lichtet sich. Ihr habt den Sumpf befreit – Elderhain wird von euch erzählen.', xp: 900, gold: 200, reward: 'ring', last: 'Kapitel 2 abgeschlossen', onAccept: () => spawnWitch() },
 ];
+const CH1_LEN = 4;                            // Quests von Kapitel 1 (E5: Weiß und Grukks Helm danach)
 const Q = { i: 0, st: 'avail', prog: 0 };    // aktuelle Quest, Zustand: avail / active / ready / done
 const cur = () => QUESTS[Q.i];
 let dialog = null;                            // offenes Fenster {title, text, btn, act}
 
 function talk(n) {
   const q = cur();
-  if (!q) return openDialog(n.name, 'Danke, Held. Kapitel 1 ist geschafft – mehr Abenteuer folgen.', 'OK');
+  if (!q) return openDialog(n.name, 'Danke, Held. Kapitel 2 ist geschafft – mehr Abenteuer folgen.', 'OK');
   if (Q.st === 'avail' && q.giver === n) return openDialog(q.title, q.text, 'Annehmen', accept);
   if (Q.st === 'ready' && q.back === n) return openDialog(q.title, q.done + '\n\nBelohnung: ' + rewardText(q), 'Abgeben', turnIn);
   if (Q.st === 'active' && q.giver === n) return openDialog(q.title, q.text, 'OK');
-  openDialog(n.name, n === scout ? 'Pst! Die Orks dürfen mich nicht hören.' : 'Haltet die Augen offen.', 'OK');
+  openDialog(n.name, n === scout ? 'Pst! Die Orks dürfen mich nicht hören.' : n === ilsa ? 'Passt auf, wo ihr hintretet.' : 'Haltet die Augen offen.', 'OK');
 }
 const rewardText = q => [q.xp + ' EP', q.gold ? q.gold + ' Gold' : '', q.reward ? ITEMS[q.reward].name : ''].filter(Boolean).join(', ');
 function accept() {
@@ -55,7 +70,7 @@ function turnIn() {
   gold += q.gold;
   if (q.reward) give(sel, q.reward);
   Q.i++; Q.prog = 0; Q.st = 'avail';
-  if (q.last) showBanner(q.last === true ? 'Kapitel 1 abgeschlossen' : q.last);
+  if (q.last) showBanner(q.last);
   sfx('win');
 }
 // Fortschritt durch besiegte Gegner (wird von onKill in rpg.js aufgerufen).
@@ -63,6 +78,7 @@ function questKill(e) {
   const q = cur();
   if (!q || Q.st !== 'active' || e.kind !== q.kind) return;
   if (e.kind === 'chief') { e.respawn = Infinity; bossDead = true; }   // Boss kommt nicht wieder
+  if (e.kind === 'witch') { e.respawn = Infinity; witchDead = true; }
   if (q.type === 'collect' && Math.random() > q.chance) return;
   Q.prog++;
   floats.push({ x: e.x, y: e.y, h: 40, t: 1.4, txt: q.label + ' ' + Q.prog + '/' + q.need, c: 14 });
@@ -112,6 +128,52 @@ function updateBoss(dt) {
   }
 }
 
+// ---------- Boss Kapitel 2: Moorhexe Vesra (WE4) ----------
+STATS.witch = { hp: 1800, speed: 34, dmg: 26, range: 60, cd: 1.5, xp: 0, gold: 0 };   // Fernkampf; Belohnung über die Quest
+SPR_COL.witch = [11, 1];
+const POOL = { every: 7, warn: 1.2, r: 26, time: 5, dps: 14 };   // Giftkreis: alle 7 s, 1,2 s Vorwarnung, 5 s lang 14 Schaden/s
+const WITCH_POS = (() => {                     // vom Sumpflager am weitesten entfernte erreichbare Sumpfkachel
+  const seen = new Uint8Array(MW * MH), s = tileKey(CAMP2[0], CAMP2[1]), todo = [s]; seen[s] = 1;
+  let best = s, bd = 0;
+  while (todo.length) {
+    const c = todo.shift(), cx = c % MW, cy = c / MW | 0, d = Math.hypot(cx * T + 8 - CAMP2[0], cy * T + 8 - CAMP2[1]);
+    if (map[c] === SWAMP && cx >= FW && d > bd && walkT(cx + 1, cy) && walkT(cx - 1, cy) && walkT(cx, cy + 1)) { bd = d; best = c; }
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const n = (cy + dy) * MW + cx + dx; if (walkT(cx + dx, cy + dy) && !seen[n]) { seen[n] = 1; todo.push(n); } }
+  }
+  return [(best % MW) * T + 8, (best / MW | 0) * T + 8];
+})();
+let witch = null, witchDead = false;
+const pools = [];                              // liegende Giftkreise {x, y, t, warn}
+function spawnWitch() {
+  if (witch || witchDead) return;
+  witch = makeEnemy('witch', ...WITCH_POS); witch.name = 'Vesra';
+  enemies.push(witch);
+}
+function updateWitch(dt) {
+  for (let i = pools.length - 1; i >= 0; i--) {
+    const p = pools[i];
+    if (p.warn > 0) { p.warn -= dt; continue; }
+    p.t -= dt; p.tick = (p.tick || 0) + dt;
+    if (p.tick >= 0.5) { p.tick -= 0.5; for (const h of heroes) if (h.hp > 0 && Math.hypot(h.x - p.x, h.y - p.y) <= POOL.r) hit(h, POOL.dps / 2, null); }
+    if (p.t <= 0) pools.splice(i, 1);
+  }
+  const b = witch;
+  if (!b || b.hp <= 0) return;
+  if (!b.target) { b.poolT = POOL.every; return; }
+  if ((b.poolT = (b.poolT ?? POOL.every) - dt) <= 0) {   // Giftkreis unter einen Helden in der Nähe
+    const hs = heroes.filter(h => h.hp > 0 && dist(h, b) < 160), h = hs[(Math.random() * hs.length) | 0];
+    if (h) { pools.push({ x: h.x, y: h.y, t: POOL.time, warn: POOL.warn }); rings.push({ x: h.x, y: h.y, r: POOL.r, t: POOL.warn, c: 11 }); }
+    b.poolT = POOL.every; b.swing = 0.3;
+  }
+}
+// Giftkreise im 3D-Boden: grüne Fläche (blinkt in der Vorwarnzeit nur als Ring).
+function poolMesh(m) {
+  for (const p of pools) if (p.warn <= 0) {
+    const n = 10, c = (performance.now() / 200 | 0) % 2 ? 11 : 5;
+    for (let i = 0; i < n; i++) { const a = i / n * 6.283, b = (i + 1) / n * 6.283; m.tri([p.x, 0.2, p.y], [p.x + Math.cos(a) * POOL.r, 0.2, p.y + Math.sin(a) * POOL.r], [p.x + Math.cos(b) * POOL.r, 0.2, p.y + Math.sin(b) * POOL.r], c, true); }
+  }
+}
+
 // ---------- Fenster ----------
 function openDialog(title, text, btn, act) { dialog = { title, text, btn, act }; }
 const DLG_W = 280;
@@ -152,7 +214,7 @@ function dialogTap(sx, sy) {
 const trackBox = () => [W / 2 - 100, 36, 200, 22];
 function trackText() {
   const q = cur();
-  if (!q) return 'Kapitel 1 geschafft';
+  if (!q) return 'Kapitel 2 geschafft';
   if (Q.st === 'avail') return '! ' + q.giver.name;
   if (Q.st === 'ready') return '? ' + q.title + ' → ' + q.back.name;
   return q.title + ' ' + Q.prog + '/' + q.need;
@@ -200,8 +262,9 @@ function updateQuest(dt) {
   updateZones();
   if ((qSaveT -= dt) <= 0) { qSaveT = 2; saveQuest(); }
   updateBoss(dt);
+  updateWitch(dt);
 }
-function questMesh(m) { for (const n of NPCS) unitMesh(m, n, [9, 1]); }
+function questMesh(m) { for (const n of NPCS) unitMesh(m, n, [9, 1]); poolMesh(m); }
 function drawQuest() {
   g.setTransform(DPR, 0, 0, DPR, 0, 0);
   if (R3) for (const n of NPCS) {             // Name und ! / ? über den Figuren
@@ -240,7 +303,7 @@ function questTarget() {
   if (!q) return null;
   if (Q.st === 'avail') return q.giver;
   if (Q.st === 'ready') return q.back;
-  return q.kind === 'chief' ? boss : null;
+  return q.kind === 'chief' ? boss : q.kind === 'witch' ? witch : null;
 }
 function drawMinimap() {
   const [x, y] = mmPos(), k = MM / (MW * T), blink = (performance.now() / 300 | 0) % 2;
@@ -252,9 +315,9 @@ function drawMinimap() {
   [[0, 0], [W, 0], [W, H], [0, H]].forEach(([sx, sy], i) => { const [wx, wy] = toWorld(sx, sy); const px = Math.max(x, Math.min(x + MM, x + wx * k)), py = Math.max(y, Math.min(y + MMH, y + wy * k)); i ? g.lineTo(px, py) : g.moveTo(px, py); });
   g.closePath(); g.stroke(); g.globalAlpha = 1;
   for (const c of CAMPS) dot(c[0], c[1], 9, 5);
-  for (const e of enemies) if (e.hp > 0) dot(e.x, e.y, 6, e === boss ? 6 : 2);
+  for (const e of enemies) if (e.hp > 0) dot(e.x, e.y, 6, e === boss || e === witch ? 6 : 2);
   const t = questTarget();
-  if (t && blink) dot(t.x, t.y, t === boss ? 6 : 14, 7);
+  if (t && blink) dot(t.x, t.y, t === boss || t === witch ? 6 : 14, 7);
   for (const h of heroes) if (h.hp > 0) { dot(h.x, h.y, 0, 6); dot(h.x, h.y, h.tc[0], 4); }
 }
 // Tipp auf die Minikarte: gewählter Held läuft dorthin.
@@ -268,13 +331,14 @@ function minimapTap(sx, sy) {
 // ---------- Quest-Fortschritt speichern (Q3) ----------
 const QSAVE = 'fantasy-quest-1';
 let qSaveT = 0;
-function saveQuest() { try { localStorage.setItem(QSAVE, JSON.stringify({ v: 1, i: Q.i, st: Q.st, prog: Q.prog, bossDead })); } catch (e) {} }
+function saveQuest() { try { localStorage.setItem(QSAVE, JSON.stringify({ v: 1, i: Q.i, st: Q.st, prog: Q.prog, bossDead, witchDead })); } catch (e) {} }
 (function loadQuest() {
   let d = null;
   try { d = JSON.parse(localStorage.getItem(QSAVE)); } catch (e) {}
   if (!d || d.v !== 1) return;
-  Q.i = Math.max(0, Math.min(QUESTS.length, d.i | 0)); Q.prog = d.prog | 0; bossDead = !!d.bossDead;
+  Q.i = Math.max(0, Math.min(QUESTS.length, d.i | 0)); Q.prog = d.prog | 0; bossDead = !!d.bossDead; witchDead = !!d.witchDead;
   Q.st = ['avail', 'active', 'ready'].includes(d.st) ? d.st : 'avail';
   if (cur() && cur().kind === 'chief' && Q.st === 'active') spawnBoss();   // Boss-Quest läuft noch: Grukk wieder hinstellen
+  if (cur() && cur().kind === 'witch' && Q.st === 'active') spawnWitch();   // Kapitel 2: Vesra wieder hinstellen
 })();
 window.addEventListener('pagehide', () => saveQuest());

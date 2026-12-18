@@ -192,6 +192,8 @@ const MODEL = {
   chief:   { s: 2.2, skin: 11, hat: 6, body: 1, legs: 0, arms: 11, blade: 10, grip: 4, weapon: 'axe', tusks: 1, hp: 40 },
   captain: { s: 1.35, skin: 12, hat: 10, body: 9, legs: 3, arms: 9, blade: 15, grip: 4, weapon: 'sword', hp: 28 },
   scout:    { s: 1.15, skin: 12, hat: 5, body: 5, legs: 4, arms: 5, blade: 4, grip: 4, weapon: 'bow', hp: 24 },
+  witch:    { s: 1.7, skin: 11, hat: 1, body: 1, legs: 0, arms: 11, blade: 4, grip: 4, weapon: 'staff', orb: 11, hp: 32 },
+  ilsa:     { s: 1.2, skin: 12, hat: 8, body: 8, legs: 2, arms: 8, blade: 4, grip: 4, weapon: 'bow', hp: 25 },
   merchant: { s: 1.2, skin: 12, hat: 9, body: 2, legs: 2, arms: 2, blade: 4, grip: 4, weapon: 'none', hp: 26 },
 };
 function unitMesh(m, u, tc) {

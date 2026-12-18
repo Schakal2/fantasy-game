@@ -454,7 +454,7 @@ Als Spieler will ich eine zweite Quest-Kette mit Boss, damit die Geschichte weit
 - [ ] Boss Moorhexe Vesra mit eigener Attacke (Giftkreis); Belohnung und Banner „Kapitel 2 geschafft“
 - [ ] Levelgrenze 15
 
-Status: offen
+Status: in Arbeit (gebaut, wartet auf Test)
 
 ### WE5 Quest-Log und Geschichte
 Als Spieler will ich nachlesen, was passiert ist, damit ich der Geschichte folgen kann.

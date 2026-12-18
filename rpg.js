@@ -3,8 +3,8 @@
 'use strict';
 
 // ---------- Erfahrung und Level (L1) ----------
-const LVL_XP = [100, 150, 200, 260, 330, 410, 500, 600, 720];   // Erfahrung von Level n auf n+1
-const LVL_MAX = 10;                                               // Levelgrenze Kapitel 1
+const LVL_XP = [100, 150, 200, 260, 330, 410, 500, 600, 720, 860, 1020, 1200, 1400, 1620];   // Erfahrung von Level n auf n+1
+const LVL_MAX = 15;                                               // Levelgrenze Kapitel 2 (WE4)
 const PER_LVL = { hp: 20, dmg: 2, mana: 10 };                     // Zuwachs pro Level
 const MANA = 60, MANA_REGEN = 4;                                  // Grund-Mana, Aufladen pro Sekunde
 const XP_R = 160;                                                 // Helden in diesem Umkreis bekommen Erfahrung

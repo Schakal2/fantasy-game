@@ -17,7 +17,7 @@ const COLORS = [
   { name: 'Gold', c: [14, 9], lock: h => h.lvl < 5 ? 'Gold: ab Level 5' : '' },
   { name: 'Weiß', c: [15, 10], lock: () => chapter1() ? '' : 'Weiß: nach Kapitel 1' },
 ];
-const chapter1 = () => typeof Q !== 'undefined' && Q.i >= QUESTS.length;   // Kapitel 1 abgeschlossen
+const chapter1 = () => typeof Q !== 'undefined' && Q.i >= CH1_LEN;   // Kapitel 1 abgeschlossen
 const HEADS = [{ id: 'helm', name: 'Helm' }, { id: 'hair', name: 'Haare' }, { id: 'hood', name: 'Kapuze' },
   { id: 'grukk', name: 'Grukk', lock: () => chapter1() ? '' : 'Grukks Helm: nach Kapitel 1' }];
 const CLASS_INFO = { warrior: 'Nahkampf, viel Leben', hunter: 'Bogen, Fernkampf', mage: 'Zauber, Einfrieren' };
