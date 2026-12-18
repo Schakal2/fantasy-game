@@ -1,7 +1,7 @@
 // Fantasy – Stufe 1. Reines JS + Canvas, kein Build.
 'use strict';
 
-const VERSION = 'v0.11';
+const VERSION = 'v0.12';
 
 // DawnBringer 16 (freie Palette). Index -> Farbe.
 const PAL = ['#140c1c', '#442434', '#30346d', '#4e4a4e', '#854c30', '#346524', '#d04648', '#757161',
@@ -179,7 +179,7 @@ function drawUnit(u) {
   g.fillStyle = 'rgba(20,12,28,.45)';
   g.beginPath(); g.ellipse(u.x, u.y - 1, 6, 2, 0, 0, 7); g.fill();
   // 2-Bild-Animation nur beim Laufen; Blickrichtung per Spiegeln (face = 1 rechts, -1 links).
-  const img = u.img[u.tx !== null ? Math.floor(u.anim * 6) % 2 : 0];
+  const img = u.img[u.moving ? Math.floor(u.anim * 6) % 2 : 0];
   g.save(); g.translate(Math.round(u.x), 0); g.scale(u.face, 1);
   g.drawImage(img, -8, Math.round(u.y - 16));
   g.restore();
@@ -250,6 +250,7 @@ function draw() {
   drawSelection();
   for (const h of [...heroes].sort((a, b) => a.y - b.y)) drawUnit(h);
   drawBar();
+  drawJoy();
   drawVersion();
 }
 
@@ -269,6 +270,7 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 function update(dt) {
+  updateJoy();
   for (const h of heroes) moveUnit(h, dt);
   updateCam(dt);
   if (marker) marker.t -= dt;
@@ -276,7 +278,10 @@ function update(dt) {
 
 // ---------- Laufen ----------
 function moveUnit(u, dt) {
+  u.moving = false;
+  if (u.jx || u.jy) return moveJoy(u, dt);
   if (u.tx === null) return;
+  u.moving = true;
   const dx = u.tx - u.x, dy = u.ty - u.y, d = Math.hypot(dx, dy);
   const step = u.speed * dt;
   u.anim += dt;
@@ -285,6 +290,15 @@ function moveUnit(u, dt) {
   const nx = u.x + dx / d * step, ny = u.y + dy / d * step;
   // Wasser/Fels: stehen bleiben statt zittern (Ziel verwerfen). Füße links und rechts prüfen.
   if (!walkable(tileAt(nx - 4, ny)) || !walkable(tileAt(nx + 4, ny))) { u.tx = u.ty = null; return; }
+  u.x = nx; u.y = ny;
+}
+// Joystick: jx/jy = Richtung * Stärke (0..1). Hindernis: stehen bleiben.
+function moveJoy(u, dt) {
+  u.tx = u.ty = null;
+  const nx = u.x + u.jx * u.speed * dt, ny = u.y + u.jy * u.speed * dt;
+  if (Math.abs(u.jx) > 0.2 * Math.hypot(u.jx, u.jy)) u.face = u.jx < 0 ? -1 : 1;
+  if (!walkable(tileAt(nx - 4, ny)) || !walkable(tileAt(nx + 4, ny))) return;
+  u.anim += dt * Math.hypot(u.jx, u.jy); u.moving = true;
   u.x = nx; u.y = ny;
 }
 
@@ -297,6 +311,29 @@ function command(sx, sy) {
   sel.tx = wx; sel.ty = wy;
   marker = { x: wx, y: wy, t: 0.6 };
 }
+// Steuerung auf dem Handy: 'tap' = zum Punkt laufen, 'joy' = Daumen-Joystick (gespeichert).
+let ctrl = localStorage.getItem('ctrl') || 'tap';
+// Joystick: Kreis an der Berührungsstelle; Abstand Daumen–Mitte bestimmt das Tempo.
+const JOY_R = 50;         // CSS-Pixel bis volles Tempo
+let joy = null;           // {id, ox, oy, x, y}
+function updateJoy() {
+  for (const h of heroes) if (h !== sel) h.jx = h.jy = 0;
+  if (!joy) { sel.jx = sel.jy = 0; return; }
+  const dx = joy.x - joy.ox, dy = joy.y - joy.oy, d = Math.hypot(dx, dy);
+  const f = d < 4 ? 0 : Math.min(1, d / JOY_R);
+  sel.jx = d ? dx / d * f : 0; sel.jy = d ? dy / d * f : 0;
+}
+function drawJoy() {
+  if (!joy) return;
+  g.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const dx = joy.x - joy.ox, dy = joy.y - joy.oy, d = Math.hypot(dx, dy), k = d > JOY_R ? JOY_R / d : 1;
+  g.globalAlpha = 0.5;
+  g.strokeStyle = PAL[15]; g.lineWidth = 2;
+  g.beginPath(); g.arc(joy.ox, joy.oy, JOY_R, 0, 7); g.stroke();
+  g.fillStyle = PAL[15];
+  g.beginPath(); g.arc(joy.ox + dx * k, joy.oy + dy * k, 16, 0, 7); g.fill();
+  g.globalAlpha = 1;
+}
 // Finger/Maus verfolgen: Tippen, Wischen (Karte schieben) und Zwei-Finger-Zoom unterscheiden.
 const ptrs = new Map();   // pointerId -> {x, y, sx, sy, time, moved}
 let pinch = null;         // {d, zoom} beim Start des Zwei-Finger-Zooms
@@ -308,6 +345,9 @@ cv.addEventListener('pointerdown', e => {
     const [a, b] = [...ptrs.values()];
     pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, zoom: cam.zoom };
     for (const p of ptrs.values()) p.moved = true;    // kein Tippen mehr aus diesen Fingern
+    joy = null;                                       // zweiter Finger: Zoom statt Joystick
+  } else if (ptrs.size === 1 && e.pointerType !== 'mouse' && ctrl === 'joy' && following() && !inUI(e.clientX, e.clientY)) {
+    joy = { id: e.pointerId, ox: e.clientX, oy: e.clientY, x: e.clientX, y: e.clientY };
   }
 });
 cv.addEventListener('pointermove', e => {
@@ -315,7 +355,8 @@ cv.addEventListener('pointermove', e => {
   const dx = e.clientX - p.x, dy = e.clientY - p.y;
   p.x = e.clientX; p.y = e.clientY;
   if (Math.hypot(p.x - p.sx, p.y - p.sy) > 12) p.moved = true;
-  if (pinch && ptrs.size === 2) {
+  if (joy && joy.id === e.pointerId) { joy.x = p.x; joy.y = p.y; }
+  else if (pinch && ptrs.size === 2) {
     const [a, b] = [...ptrs.values()];
     zoomAt(pinch.zoom * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d, (a.x + b.x) / 2, (a.y + b.y) / 2);
   } else if (ptrs.size === 1 && p.moved && !following()) {
@@ -326,10 +367,11 @@ function endPtr(e) {
   const p = ptrs.get(e.pointerId); if (!p) return;
   ptrs.delete(e.pointerId);
   if (ptrs.size < 2) pinch = null;
+  if (joy && joy.id === e.pointerId) { joy = null; return; }
   if (e.type !== 'pointerup' || p.moved || performance.now() - p.time > 500) return;
   if (barHit(e.clientX, e.clientY)) return;                         // Heldenleiste
   if (e.pointerType === 'mouse') leftClick(e.clientX, e.clientY);   // Linksklick: auswählen
-  else command(e.clientX, e.clientY);                              // Tippen: laufen
+  else if (ctrl === 'tap' || !following()) command(e.clientX, e.clientY);   // Tippen: laufen
 }
 cv.addEventListener('pointerup', endPtr);
 cv.addEventListener('pointercancel', endPtr);
@@ -354,6 +396,7 @@ const BAR = { x: 8, y: 8, size: 44, gap: 8 };
 const slot = i => [BAR.x, BAR.y + i * (BAR.size + BAR.gap)];
 const barIndex = (sx, sy) => heroes.findIndex((h, i) => { const [x, y] = slot(i); return sx >= x && sx < x + BAR.size && sy >= y && sy < y + BAR.size; });
 const inBar = (sx, sy) => barIndex(sx, sy) >= 0;
+const inUI = (sx, sy) => inBar(sx, sy);
 function barHit(sx, sy) {
   const i = barIndex(sx, sy);
   if (i < 0) return false;

@@ -144,13 +144,15 @@ Als Spieler will ich den Daumen gedrückt halten und ziehen, damit mein Held in 
 - [ ] Nur in der Nah-Ansicht; herausgezoomt verschiebt Wischen weiter die Karte
 - [ ] Wasser/Fels blockieren wie beim Tippen
 
-Status: offen
+Status: in Arbeit (gebaut, wartet auf Test)
 
 ### S3 Einstellungen: Steuerung wählen
 Als Spieler will ich in den Einstellungen wählen, wie ich steuere, damit es zu meiner Spielweise passt.
 - [ ] Zahnrad-Knopf in der Ecke öffnet Einstellungen
 - [ ] Auswahl „Tippen“ (zum Punkt laufen) oder „Joystick“ (S2)
 - [ ] Wahl gilt sofort; Zahnrad erneut → schließen
+- [ ] Beim ersten Start ist „Tippen“ gewählt
+- [ ] Wahl bleibt nach Neuladen erhalten
 
 Status: offen
 
