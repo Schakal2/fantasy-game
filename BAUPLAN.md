@@ -799,6 +799,63 @@ Als Spieler mit Elfen will ich Haupthaus und Kaserne als echte Häuser sehen, da
 
 Status: in Arbeit (gebaut, wartet auf Test)
 
+## Epic 26 – Look wie Warcraft 3
+Julian am 2026-12-18: „Den look geiler machen wäre cool“. Gewählt: Schatten + Licht, lebendige Welt, Pixel-Texturen, Kampf-Effekte, Animation; Vorbild Warcraft 3. Animationen per Code statt fremder Dateien (billiger in Bytes, passt zu den per Code gebauten Figuren).
+Vorgeschlagene Reihenfolge: LK1 → LK2 → LK3 → LK4 → LK5 → LK6 (größter Effekt zuerst).
+
+### LK1 Schatten
+Als Spieler will ich Schatten unter Figuren, Bäumen und Häusern, damit alles auf dem Boden steht statt zu schweben.
+- [ ] Weicher dunkler Schatten unter jeder Figur, jedem Baum, Gebäude und Turm, leicht zur Sonne versetzt
+- [ ] Schatten wandert mit der Figur, kein Flackern
+- [ ] Handy: weiter 60 FPS (gemessen)
+
+Status: offen
+
+### LK2 Licht wie Warcraft 3
+Als Spieler will ich warmes Sonnenlicht mit weichen Übergängen, damit die Welt plastisch und satt aussieht.
+- [ ] Licht im Shader: Sonnenseite warm, Schattenseite kühl-bläulich, weiche statt drei harter Stufen
+- [ ] Sattere Farben, leichter Dunst in der Ferne (herausgezoomt)
+- [ ] Pixel-Look bleibt (niedrige Auflösung, scharf hochskaliert)
+
+Status: offen
+
+### LK3 Lebendige Welt
+Als Spieler will ich, dass sich die Welt bewegt, damit sie lebendig wirkt.
+- [ ] Wasser mit Wellen, Glitzern und hellem Schaum am Ufer
+- [ ] Bäume und Gras wiegen sich leicht im Wind
+- [ ] Rauch und Funken am Lagerfeuer; fliegende Blätter im Wald, Glühwürmchen in der Nähe von Wasser
+
+Status: offen
+
+### LK4 Figuren-Animation per Code
+Als Spieler will ich, dass Figuren richtig laufen, zuschlagen und fallen, damit Kämpfe lebendig aussehen.
+- [ ] Laufen: Beine und Arme schwingen gegengleich, Körper wippt
+- [ ] Angriff: Ausholen und Zuschlagen (Nahkampf), Bogen spannen (Fernkampf), Arme heben beim Zaubern
+- [ ] Stehen: leichtes Atmen; Sterben: Figur kippt um und versinkt
+- [ ] Gilt für Helden, Truppen, Gegner und Tiere
+
+Status: offen
+
+### LK5 Kampf-Effekte
+Als Spieler will ich sehen und spüren, wenn etwas trifft, damit Kämpfe Wucht haben.
+- [ ] Funken bei Treffern, kurzes Aufblitzen des Getroffenen
+- [ ] Staub beim Laufen und beim Sturm-Angriff
+- [ ] Fähigkeiten leuchten (Lichtschein, Ringe); starke Treffer: kurzes Bildschirmwackeln
+- [ ] Schadenszahlen hüpfen hoch und werden kleiner
+
+Status: offen
+
+### LK6 Pixel-Texturen
+Als Spieler will ich gemusterte Oberflächen, damit Boden, Fels und Häuser nicht einfarbig wirken.
+- [ ] Gras, Erde, Fels, Sand, Holz, Dachziegel und Mauerwerk mit Pixel-Muster (Stil Doom/Wolfenstein)
+- [ ] Muster werden per Code erzeugt (keine Bilddateien)
+- [ ] Herausgezoomt kein Flimmern; Handy weiter 60 FPS
+
+Status: offen
+
+*Geschätzt (vor dem Bauen):* zusammen +15–30 KB roh (60 %), bleibt weit unter 1 MB (95 %). Bildrate auf dem Handy: Risiko bei LK6 und LK3 (Wind), Ziel 60 FPS, wird gemessen (Sicherheit 60 %).
+*Offene Entscheidung:* weiches Licht (LK2) braucht mehr Farbtöne als die 16 der Palette, siehe Frage an Julian.
+
 *Entscheidungen beim Bauen (Epics 23–24, von mir, begründet):*
 - *Ausrüstungsreihe steht direkt über „Held / Talente / Log“ statt in einem eigenen Fenster – auf dem Handy mit einem Tipp erreichbar.*
 - *Alter Spielstand: je Platz wird das erste Teil angelegt, der Rest liegt im Rucksack; was nicht passt, kommt in die Truhe.*
