@@ -232,7 +232,8 @@ Status: offen
 ## Testpakete (je ≤ 10 Min, Details in TESTS.md)
 - **TP1:** G0.1, K1, H1, S1, K2, K3
 - **TP2:** H2, H3, Z1, Z2, Z3
-- **TP3:** S2, S3, C1–C4
+- **TP3a:** S2, S3
+- **TP3:** C1–C4
 - **TP4:** V1, V2, A1, A2
 
 ---

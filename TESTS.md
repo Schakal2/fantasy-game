@@ -54,3 +54,23 @@ Erwartete Version unten rechts: **v0.11** (sonst neu laden, bis zu 10 Min nach d
 - [ ] 2.15 Linksklick auf einen Helden → er wird gewählt (gelber Ring); Rechtsklick → er läuft
 
 **Bekannte Grenzen (kein Fehler):** ganz herausgezoomt im Hochformat dunkle Streifen oben/unten (die ganze Karte passt nur so drauf); noch kein Gegner.
+
+## TP3a – Daumen-Joystick und Einstellungen (ca. 3 Min)
+Stories: S2, S3
+URL: https://schakal2.github.io/fantasy-game/
+Erwartete Version unten rechts: **v0.13**
+
+**Auf dem Handy**
+- [ ] 3a.1 Oben rechts ist ein Zahnrad
+- [ ] 3a.2 Zahnrad antippen → Menü „Steuerung“, **Tippen** ist markiert
+- [ ] 3a.3 „Joystick“ antippen → wird markiert; Zahnrad antippen → Menü zu
+- [ ] 3a.4 Daumen auf die Karte legen und halten → heller Kreis erscheint unter dem Daumen
+- [ ] 3a.5 Daumen ein kleines Stück ziehen → Held läuft langsam in diese Richtung
+- [ ] 3a.6 Daumen weit ziehen → Held läuft schnell; Richtung wechseln → Held folgt sofort
+- [ ] 3a.7 Loslassen → Held bleibt sofort stehen, Kreis weg
+- [ ] 3a.8 Per Joystick gegen Wasser laufen → Held bleibt am Ufer stehen
+- [ ] 3a.9 Herauszoomen und wischen → Karte verschiebt sich (kein Joystick)
+- [ ] 3a.10 Seite neu laden → Zahnrad: Joystick ist noch gewählt
+- [ ] 3a.11 Wieder „Tippen“ wählen → Tippen auf die Karte lässt den Held wie vorher laufen
+
+**Bekannte Grenze:** Im Joystick-Modus bewirkt kurzes Tippen in der Nah-Ansicht nichts; in der Übersicht läuft der Held weiterhin per Tippen zum Punkt.
