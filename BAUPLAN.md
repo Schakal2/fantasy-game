@@ -201,14 +201,14 @@ Als Spieler will ich einen einheitlichen Pixel-Look, damit das Spiel wie aus ein
 - [ ] Alle Farben aus einer 16-Farben-Palette (DawnBringer 16, frei nutzbar)
 - [ ] Im Repo liegt keine Bilddatei
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: getestet (TP4, OK 2026-12-18)
 
 ### V2 Treffer-Effekt
 Als Spieler will ich bei jedem Treffer ein Aufblitzen und eine Schadenszahl sehen, damit sich Schläge spürbar anfühlen.
 - [ ] Getroffene Figur blitzt kurz weiß
 - [ ] Schadenszahl steigt auf und verblasst
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: getestet (TP4, OK 2026-12-18)
 
 ---
 
@@ -220,14 +220,59 @@ Als Spieler will ich Chip-Sounds bei Schlag, Treffer und Sieg hören, damit der 
 - [ ] Nach dem ersten Tipp hörbar (Handys erlauben Ton erst nach Berührung)
 - [ ] Sounds per ZzFX (MIT-Lizenz, 1,2 KB gemessen), keine Audiodateien
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: getestet (TP4, OK 2026-12-18)
 
 ### A2 Musik-Loop + Stumm-Knopf
 Als Spieler will ich eine kurze Chiptune-Melodie im Tracker-Stil hören und abschalten können, damit Stimmung entsteht, ohne zu nerven.
 - [ ] 8-Takt-Loop läuft nach erstem Tipp
 - [ ] Knopf in der Ecke schaltet Ton an/aus
 
+Status: getestet (TP4, OK 2026-12-18)
+
+---
+
+## Epic 7 – Stufe 1b: 3D-Ansicht (WebGL)
+*Entschieden 2026-12-18 („Ja. Let's go 3D“). Spiellogik bleibt unverändert, nur das Zeichnen wird ersetzt. Knöpfe, Leiste, Balken und Zahlen bleiben als 2D-Ebene darüber. Ohne WebGL läuft automatisch die alte 2D-Ansicht weiter.*
+
+### 3D1 Boden in 3D mit schräger Kamera
+Als Spieler will ich die Karte schräg von oben in 3D sehen, damit es wie LoL/Warcraft 3 wirkt.
+- [ ] Karte als 3D-Fläche, Farben aus der Palette, Wasser tiefer als Land
+- [ ] Kamera schräg von hinten oben, folgt dem Held wie bisher
+- [ ] Tippen trifft den Bodenpunkt unter dem Finger (Strahl auf den Boden)
+- [ ] Figuren, Balken und Zahlen sitzen an der richtigen Stelle (vorerst als 2D-Bilder)
+- [ ] Ohne WebGL: alte 2D-Ansicht
+
 Status: in Arbeit (gebaut, wartet auf Test)
+
+### 3D2 Bäume, Felsen, Ufer
+Als Spieler will ich Bäume und Felsen als echte Körper sehen, damit die Welt Tiefe hat.
+- [ ] Wald: Low-Poly-Bäume (Stamm + Krone), Fels: Blöcke, Ufer: Kante zum Wasser
+- [ ] Licht von links oben: jede Fläche in hell / mittel / dunkel, nur Palettenfarben
+
+Status: offen
+
+### 3D3 Helden und Ork als 3D-Figuren
+Als Spieler will ich meine Helden und den Ork als 3D-Figuren sehen, damit sie zur Welt passen.
+- [ ] Figuren aus Klötzen (Beine, Körper, Kopf, Waffe), Teamfarbe rot/blau, Ork grün
+- [ ] Drehen sich in Laufrichtung, Beine bewegen sich beim Laufen, Ausfallschritt beim Schlag
+- [ ] Treffer: Figur blitzt weiß; Schatten unter den Füßen
+
+Status: offen
+
+### 3D4 Zoom und Übersicht in 3D
+Als Spieler will ich in 3D wie bisher hinein- und herauszoomen und die Karte schieben, damit die Strategie-Ansicht bleibt.
+- [ ] Zwei-Finger-Zoom und Mausrad: Kamera fährt heran / weg, Punkt unter den Fingern bleibt
+- [ ] Ganz heraus: ganze Karte sichtbar; Wischen schiebt die Karte unter dem Finger mit
+- [ ] Auswahl-Ring und Tipp-Markierung liegen flach auf dem Boden
+
+Status: offen
+
+### 3D5 Pixel-Look
+Als Spieler will ich die 3D-Welt grob gepixelt sehen, damit der Demoscene-Stil bleibt.
+- [ ] 3D-Bild wird niedrig aufgelöst gerendert und scharf hochskaliert (Knöpfe und Schrift bleiben scharf)
+- [ ] Läuft flüssig (Ziel: ≥ 50 Bilder/s im Test)
+
+Status: offen
 
 ---
 
@@ -237,6 +282,7 @@ Status: in Arbeit (gebaut, wartet auf Test)
 - **TP3a:** S2, S3
 - **TP3:** C1–C4
 - **TP4:** V1, V2, A1, A2
+- **TP5:** 3D1–3D5
 
 ---
 

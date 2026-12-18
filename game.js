@@ -1,7 +1,7 @@
 // Fantasy – Stufe 1. Reines JS + Canvas, kein Build.
 'use strict';
 
-const VERSION = 'v0.22';
+const VERSION = 'v0.23';
 
 // DawnBringer 16 (freie Palette). Index -> Farbe.
 const PAL = ['#140c1c', '#442434', '#30346d', '#4e4a4e', '#854c30', '#346524', '#d04648', '#757161',
@@ -10,6 +10,7 @@ const PAL = ['#140c1c', '#442434', '#30346d', '#4e4a4e', '#854c30', '#346524', '
 const cv = document.getElementById('c');
 const g = cv.getContext('2d');
 let W = 0, H = 0, DPR = 1;
+let R3 = null;            // 3D-Renderer (gl.js), null = 2D-Ansicht
 
 // Canvas in echten Gerätepixeln, damit Pixel-Art scharf bleibt.
 function resize() {
@@ -17,6 +18,7 @@ function resize() {
   W = window.innerWidth; H = window.innerHeight;
   cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
   g.imageSmoothingEnabled = false;
+  if (R3) R3.resize();
 }
 window.addEventListener('resize', resize);
 resize();
@@ -106,6 +108,9 @@ function buildMap() {
     q.drawImage(tiles[map[y * MW + x]][(hash2(x, y, SEED + 7) * VAR) | 0], x * T, y * T);
 }
 buildMap();
+// 3D-Ansicht (gl.js). Ohne WebGL bleibt es bei der 2D-Ansicht.
+R3 = window.initGL ? initGL(document.getElementById('g')) : null;
+if (R3) { R3.resize(); R3.setWorld(buildWorld()); }
 
 // ---------- Sprites als Code-Daten ----------
 // Ein Zeichen = ein Pixel. Hex-Ziffer = Palettenindex, '.' = durchsichtig,
@@ -253,7 +258,7 @@ window.addEventListener('resize', () => { cam.zoom *= zDef() / lastDef; lastDef 
 function zoomAt(z, sx, sy) {
   const [wx, wy] = toWorld(sx, sy);
   cam.zoom = Math.max(zMin(), Math.min(zMax(), z));
-  if (!following()) { cam.x = wx - (sx - W / 2) / cam.zoom; cam.y = wy - (sy - H / 2) / cam.zoom; }
+  if (!following()) { const [ax, ay] = toWorld(sx, sy); cam.x += wx - ax; cam.y += wy - ay; }   // Punkt unter den Fingern bleibt
   clampCam();
 }
 function clampCam() {
@@ -276,6 +281,7 @@ function updateCam(dt) {
 }
 
 function draw() {
+  if (R3) return draw3d();
   g.setTransform(DPR, 0, 0, DPR, 0, 0);
   g.fillStyle = PAL[0];
   g.fillRect(0, 0, W, H);
@@ -288,6 +294,9 @@ function draw() {
   drawMarker();
   drawSelection();
   for (const u of [...heroes, ...enemies.filter(e => e.hp > 0)].sort((a, b) => a.y - b.y)) drawUnit(u);   // besiegter Ork verschwindet
+  drawUI();
+}
+function drawUI() {
   drawBar();
   drawMute();
   drawGear();
@@ -295,6 +304,41 @@ function draw() {
   drawJoy();
   drawEnd();
   drawVersion();
+}
+// 3D: Welt per WebGL, darüber diese Leinwand durchsichtig für Figuren (vorerst 2D-Bilder), Balken, Knöpfe.
+function draw3d() {
+  R3.draw();
+  g.setTransform(DPR, 0, 0, DPR, 0, 0);
+  g.clearRect(0, 0, W, H);
+  g.imageSmoothingEnabled = false;
+  drawGroundRing(marker && marker.t > 0 ? marker : null);
+  drawGroundRing({ x: sel.x, y: sel.y, sel: true });
+  for (const u of [...heroes, ...enemies.filter(e => e.hp > 0)].sort((a, b) => a.y - b.y)) {
+    const [sx, sy, k] = toScreen(u.x, u.y), fr = u.moving ? Math.floor(u.anim * 6) % 2 : 0;
+    const img = u.flash > 0 ? (u.white || (u.white = u.img.map(whiteOf)))[fr] : u.img[fr];
+    g.save(); g.translate(sx + (u.swing > 0 ? 2 * u.face * k : 0), sy); g.scale(u.face * k, k);
+    g.drawImage(img, -8, -16); g.restore();
+    drawHpBar3d(u);
+  }
+  drawUI();
+}
+// Ring flach auf dem Boden (Auswahl gelb, Tipp-Markierung gelb/rot und wachsend).
+function drawGroundRing(m) {
+  if (!m) return;
+  let r = 7, a = 1, c = 14;
+  if (!m.sel) { const k = m.t / 0.6; r = 4 + 6 * (1 - k); a = k; c = m.foe ? 6 : 14; }
+  g.globalAlpha = a; g.strokeStyle = PAL[c]; g.lineWidth = 2; g.beginPath();
+  for (let i = 0; i <= 16; i++) { const w = i / 16 * Math.PI * 2, [sx, sy] = toScreen(m.x + Math.cos(w) * r, m.y + Math.sin(w) * r * 0.8); i ? g.lineTo(sx, sy) : g.moveTo(sx, sy); }
+  g.stroke(); g.globalAlpha = 1;
+}
+function drawHpBar3d(u) {
+  const [sx, sy, k] = toScreen(u.x, u.y, 22), w = Math.round(14 * k), h = Math.max(2, Math.round(2 * k));
+  const x = Math.round(sx - w / 2), y = Math.round(sy), f = Math.max(0, u.hp / u.maxHp);
+  const [lo, hi, miss] = u.enemy ? [6, 9, 1] : [11, 14, 6];
+  g.fillStyle = PAL[0]; g.fillRect(x - 1, y - 1, w + 2, h + 2);
+  g.fillStyle = PAL[miss]; g.fillRect(x, y, w, h);
+  g.fillStyle = PAL[lo]; g.fillRect(x, y, Math.round(w * f), h);
+  g.fillStyle = PAL[hi]; g.fillRect(x, y, Math.round(w * f), Math.max(1, h >> 1));
 }
 
 function drawVersion() {
@@ -417,18 +461,18 @@ function hit(t, dmg) {
   t.hp = Math.max(0, t.hp - dmg);
   t.flash = 0.1;
   sfx(t.enemy ? 'swing' : 'hurt');
-  floats.push({ x: t.x, y: t.y - 20, t: 0.8, txt: '-' + dmg, c: t.enemy ? 15 : 6 });   // Gegner: weiß, eigener Held: rot
+  floats.push({ x: t.x, y: t.y, h: 20, t: 0.8, txt: '-' + dmg, c: t.enemy ? 15 : 6 });   // Gegner: weiß, eigener Held: rot
 }
 function updateFx(dt) {
   for (const u of [...heroes, ...enemies]) u.flash = (u.flash || 0) - dt;
-  for (const f of floats) { f.t -= dt; f.y -= 14 * dt; }
+  for (const f of floats) { f.t -= dt; f.h += 14 * dt; }
   while (floats.length && floats[0].t <= 0) floats.shift();
 }
 function drawFloats() {
   g.setTransform(DPR, 0, 0, DPR, 0, 0);
   g.font = 'bold 14px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
   for (const f of floats) {
-    const sx = W / 2 + (f.x - cam.x) * cam.zoom, sy = H / 2 + (f.y - cam.y) * cam.zoom;
+    const [sx, sy] = toScreen(f.x, f.y, f.h);
     g.globalAlpha = Math.min(1, f.t / 0.4);   // verblasst in der zweiten Hälfte
     g.fillStyle = PAL[0]; g.fillText(f.txt, sx + 1, sy + 1);
     g.fillStyle = PAL[f.c]; g.fillText(f.txt, sx, sy);
@@ -465,7 +509,9 @@ function moveJoy(u, dt) {
 // ---------- Eingabe (Pointer Events: Touch und Maus in einem Pfad) ----------
 // Handy: Tippen = laufen. PC: Rechtsklick = laufen (Linksklick bleibt fürs Auswählen frei).
 let marker = null;   // Tipp-Markierung {x, y, t}
-const toWorld = (sx, sy) => [cam.x + (sx - W / 2) / cam.zoom, cam.y + (sy - H / 2) / cam.zoom];
+const toWorld = (sx, sy) => R3 ? R3.toWorld(sx, sy) : [cam.x + (sx - W / 2) / cam.zoom, cam.y + (sy - H / 2) / cam.zoom];
+// Weltpunkt (Höhe h) -> Bildschirm [sx, sy, Pixel pro Welt-Pixel].
+const toScreen = (wx, wy, h = 0) => R3 ? R3.project(wx, wy, h) : [W / 2 + (wx - cam.x) * cam.zoom, H / 2 + (wy - h - cam.y) * cam.zoom, cam.zoom];
 function command(sx, sy) {
   const [wx, wy] = toWorld(sx, sy);
   const foe = enemyAt(wx, wy);
@@ -526,7 +572,8 @@ cv.addEventListener('pointermove', e => {
     const [a, b] = [...ptrs.values()];
     zoomAt(pinch.zoom * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d, (a.x + b.x) / 2, (a.y + b.y) / 2);
   } else if (ptrs.size === 1 && p.moved && !following()) {
-    cam.x -= dx / cam.zoom; cam.y -= dy / cam.zoom; clampCam();     // Karte schieben
+    const [ax, ay] = toWorld(p.x - dx, p.y - dy), [bx, by] = toWorld(p.x, p.y);
+    cam.x += ax - bx; cam.y += ay - by; clampCam();                  // Karte schieben: Boden klebt am Finger
   }
 });
 function endPtr(e) {

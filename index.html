@@ -8,12 +8,15 @@
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#140c1c;
   touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-canvas{display:block;width:100vw;height:100vh;height:100dvh;image-rendering:pixelated}
+canvas{display:block;position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;image-rendering:pixelated}
+#g{pointer-events:none}
 </style>
 </head>
 <body>
+<canvas id="g"></canvas>
 <canvas id="c"></canvas>
 <script src="zzfx.js"></script>
-<script src="game.js?v=0.22"></script>
+<script src="gl.js?v=0.23"></script>
+<script src="game.js?v=0.23"></script>
 </body>
 </html>
