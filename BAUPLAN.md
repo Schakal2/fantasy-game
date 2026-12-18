@@ -780,6 +780,18 @@ Als Spieler will ich, dass ein Sieg die Welt verändert, damit sich die Schlacht
 
 Status: in Arbeit (gebaut, wartet auf Test)
 
+## Epic 25 – Fehler aus Julians Test (v0.61)
+
+### FX1 Tippen und Bildgröße
+Als Spieler will ich, dass der Held auf dem Handy dorthin läuft, wo ich tippe, und das Bild nicht verzerrt ist, damit sich die Steuerung verlässlich anfühlt.
+- [ ] Held-Ansicht: Tippen aufs Haupthaus, ein Gebäude oder ein Vorkommen lässt den Helden laufen (Gebäude wählt man herausgezoomt)
+- [ ] Ist ein Gebäude-Fenster offen, schließt der nächste Tipp es **und** der Held läuft
+- [ ] Truhe öffnet nur, wenn der Held davor steht; weiter weg läuft er normal (kein automatisches Hinlaufen mehr)
+- [ ] Bildgröße folgt der echten Fenstergröße (auch wenn die Adressleiste ein- und ausfährt): Bild nicht gestaucht, Tipp trifft
+- [ ] Ausrüstungs-Beschriftungen passen in die Plätze; „Rückruf“ überdeckt die Versionsnummer nicht
+
+Status: in Arbeit (gebaut, wartet auf Test)
+
 *Entscheidungen beim Bauen (Epics 23–24, von mir, begründet):*
 - *Ausrüstungsreihe steht direkt über „Held / Talente / Log“ statt in einem eigenen Fenster – auf dem Handy mit einem Tipp erreichbar.*
 - *Alter Spielstand: je Platz wird das erste Teil angelegt, der Rest liegt im Rucksack; was nicht passt, kommt in die Truhe.*
@@ -823,6 +835,7 @@ Bauplan-OK von Julian am 2026-12-18. Status je Story steht unten nach dem Bauen.
 - **TP17:** TR1–TR3
 - **TP18:** ZF1
 - **TP19:** LM1–LM5
+- **TP20:** FX1
 
 ---
 

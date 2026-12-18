@@ -235,7 +235,7 @@ function endBattle(win) {
 
 // ---------- LM4 Rückruf ----------
 let recall = null;                                                    // {t, hp}
-const recallPos = () => [W - 206, H - 34];
+const recallPos = () => [W - 206, H - 64];
 const RECALL_R = 22;
 function startRecall() {
   if (recall || sel.hp <= 0) return;

@@ -67,21 +67,14 @@ HOOKS.mesh.push(m => {
     m.box(c.x - 1, 3, c.y + 3.5, c.x + 1, 6.5, c.y + 3.9, 14);       // Schloss
   }
 });
-HOOKS.cmd.unshift((wx, wy) => {
+HOOKS.cmd.unshift((wx, wy) => {                    // Truhe öffnet nur, wenn der Held davor steht; sonst normal laufen
   const c = chestAt(wx, wy);
-  if (!c || !heroView()) return false;
-  if (dist(sel, c) <= CHEST_R) { gearWin = true; return true; }
-  sel.target = null; sel.tx = c.x; sel.ty = c.y + 8; sel.wantChest = c;   // hinlaufen, dann öffnen
-  marker = { x: c.x, y: c.y, t: 0.6 };
-  return true;
+  if (!c || !heroView() || dist(sel, c) > CHEST_R) return false;
+  gearWin = true; return true;
 });
 HOOKS.left.unshift((wx, wy) => { const c = chestAt(wx, wy); if (!c) return false; if (dist(sel, c) <= CHEST_R) gearWin = true; return true; });
 HOOKS.update.push(() => {
   const h = sel;
-  if (h.wantChest) {
-    if (h.tx === null && dist(h, h.wantChest) <= CHEST_R) { gearWin = true; h.wantChest = null; }
-    else if (h.tx === null || h.target) h.wantChest = null;          // anderer Befehl
-  }
   if (gearWin && (!nearChest(h) || h.hp <= 0)) gearWin = false;       // weggelaufen: Fenster zu
 });
 

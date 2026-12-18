@@ -340,7 +340,7 @@ function drawItems() {
     g.fillStyle = PAL[14]; g.fillRect(x - 1, y - 1, SLOT + 2, SLOT + 2);
     g.fillStyle = PAL[2]; g.fillRect(x, y, SLOT, SLOT);
     if (h.eq[k]) drawIcon(h.eq[k], x, y, SLOT);
-    else { g.fillStyle = PAL[10]; g.font = '9px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(EQ_NAME[k], x + SLOT / 2, y + SLOT / 2); }
+    else { g.fillStyle = PAL[10]; g.font = '7px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(EQ_NAME[k], x + SLOT / 2, y + SLOT / 2); }
   });
   if (R3) {                                         // Name über dem Händler
     const [sx, sy] = toScreen(merchant.x, merchant.y, 30 * USC);

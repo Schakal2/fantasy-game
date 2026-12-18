@@ -329,3 +329,12 @@ Tipp: Grünzahn liegt im Nordwesten des Waldes (Minikarte: dunkle Punkte = feind
 - [ ] 19.8 (LM4) Am Kriegslager heilen die Helden schnell; Kriegslager antippen → Händler
 - [ ] 19.9 (LM5) Halle zerstören → „Sieg über …“ mit Dauer, Kills, Gold; ein Gegenstand liegt in der Truhe. Die Stadt bleibt 20 Min zerstört (auch nach Neuladen)
 - [ ] 19.10 (LM5) Fällt das Kriegslager → „Niederlage“; Level und Gold bleiben
+
+## TP20 – Tippen und Bildgröße (ca. 3 Min, Handy)
+Stories: FX1 · Erwartete Version: **v0.62** oder höher
+- [ ] 20.1 Herangezoomt aufs Haupthaus, auf Händler-Nähe und neben die Truhen tippen → Held läuft jedes Mal hin (kein Fenster springt auf)
+- [ ] 20.2 Direkt vor der Truhe stehen und sie antippen → Truhen-Fenster öffnet
+- [ ] 20.3 Herausgezoomt ein Gebäude antippen (Fenster), hereinzoomen, daneben tippen → Fenster zu und Held läuft
+- [ ] 20.4 Seite nach unten/oben wischen, sodass die Adressleiste ein-/ausfährt → Bild bleibt unverzerrt, Tipp trifft weiter
+- [ ] 20.5 Unten: „Rückruf“ steht über der Versionsnummer, Ausrüstungs-Namen passen in die Kästchen
+

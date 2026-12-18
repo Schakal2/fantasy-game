@@ -1,7 +1,7 @@
 // Fantasy – Stufe 1. Reines JS + Canvas, kein Build.
 'use strict';
 
-const VERSION = 'v0.61';
+const VERSION = 'v0.62';
 
 // DawnBringer 16 (freie Palette). Index -> Farbe.
 const PAL = ['#140c1c', '#442434', '#30346d', '#4e4a4e', '#854c30', '#346524', '#d04648', '#757161',
@@ -16,11 +16,14 @@ let R3 = null;            // 3D-Renderer (gl.js), null = 2D-Ansicht
 function resize() {
   DPR = window.devicePixelRatio || 1;
   W = window.innerWidth; H = window.innerHeight;
+  // CSS-Größe = gemessene Größe, sonst streckt 100vh/100dvh das Bild und Tipps landen daneben (Handy-Adressleiste)
+  for (const c of document.querySelectorAll('canvas')) { c.style.width = W + 'px'; c.style.height = H + 'px'; }
   cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
   g.imageSmoothingEnabled = false;
   if (R3) R3.resize();
 }
 window.addEventListener('resize', resize);
+if (window.visualViewport) visualViewport.addEventListener('resize', () => { if (window.innerWidth !== W || window.innerHeight !== H) resize(); });
 resize();
 
 // Browser-Gesten (Scrollen, Zoom, Kontextmenü) abschalten.

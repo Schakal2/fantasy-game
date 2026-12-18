@@ -243,6 +243,7 @@ HOOKS.cmd.push((wx, wy) => {
   const u = allyAt(wx, wy), b = buildingAt(wx, wy);
   if (u) { tapUnit(u); return true; }
   if (pick && pick.units) { orderUnits(pick.units, wx, wy); return true; }
+  if (heroView()) { if (pick) { pick = null; buildMenu = false; } return false; }   // Held-Ansicht: Tippen = laufen (Gebäude wählt man herausgezoomt)
   const nd = nodeAt(wx, wy);
   if (nd) { pick = { node: nd }; return true; }   // Vorkommen antippen: zeigt, wie viel übrig ist (WK2)
   if (b) { pick = { b }; buildMenu = false; return true; }
