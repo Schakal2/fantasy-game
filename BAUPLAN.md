@@ -83,14 +83,14 @@ Status: getestet (TP1, OK von Julian am 2026-12-18)
 Als Spieler will ich über meinem Helden einen Lebensbalken sehen, damit ich meine Gesundheit kenne.
 - [ ] Balken über dem Held, voll beim Start
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: getestet (TP2, OK von Julian am 2026-12-18)
 
 ### H3 Laufanimation
 Als Spieler will ich, dass der Held beim Laufen animiert ist und in Laufrichtung schaut, damit er lebendig wirkt.
 - [ ] 2-Bild-Animation beim Laufen, steht still im Stand
 - [ ] Schaut nach links/rechts je nach Richtung
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: getestet (TP2, OK von Julian am 2026-12-18)
 
 ---
 
@@ -118,14 +118,14 @@ Als Spieler will ich rein- und rauszoomen, damit ich zwischen Übersicht (Strate
 - [ ] Ganz herausgezoomt passt die ganze Karte auf den Bildschirm
 - [ ] Herausgezoomt: Karte mit einem Finger (PC: Maus ziehen) verschieben; hineingezoomt folgt die Kamera dem gewählten Held
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: getestet (TP2, OK von Julian am 2026-12-18)
 
 ### Z2 Heldenleiste
 Als Spieler will ich meine Helden als Porträts am Rand sehen und antippen, damit ich direkt zu einem Helden springe.
 - [ ] Leiste mit Porträts am Bildschirmrand
 - [ ] Tipp auf Porträt → Kamera fliegt zum Held, zoomt hinein, Held ist ausgewählt (markiert)
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: getestet (TP2, OK von Julian am 2026-12-18)
 
 ### Z3 Zwei Helden
 Als Spieler will ich zwei Helden an verschiedenen Orten haben, damit ich dort weiterspiele, wo der Held gerade ist.
@@ -133,7 +133,7 @@ Als Spieler will ich zwei Helden an verschiedenen Orten haben, damit ich dort we
 - [ ] Nur der ausgewählte Held reagiert auf Tipps, der andere bleibt stehen
 - [ ] Wechsel per Leiste; jeder Held behält seine Position
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: getestet (TP2, OK von Julian am 2026-12-18)
 
 ---
 
