@@ -182,7 +182,7 @@ function unitMesh(m, u, tc) {
   if (Math.hypot(mx, my) > 0.05) want = Math.atan2(my, mx);
   else if (foe && Math.hypot(foe.x - u.x, foe.y - u.y) <= u.st.range + 1) want = Math.atan2(foe.y - u.y, foe.x - u.x);
   let d = want - (u.rd ?? want); d = Math.atan2(Math.sin(d), Math.cos(d));
-  u.rd = (u.rd ?? want) + d * 0.25;
+  u.rd = u.spin > 0 ? (u.rd ?? 0) + 0.6 : (u.rd ?? want) + d * 0.25;   // Wirbelwind: dreht sich schnell
   const M = MODEL[u.kind || 'hero'], S = M.s, ca = Math.cos(u.rd), sa = Math.sin(u.rd);
   const lunge = u.swing > 0 ? 2.5 : 0;
   const col = c => u.flash > 0 ? 15 : c === 'X' ? tc[0] : c === 'Y' ? tc[1] : c;   // Treffer: alles weiß

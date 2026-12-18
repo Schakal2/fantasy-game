@@ -1,7 +1,7 @@
 // Fantasy – Stufe 1. Reines JS + Canvas, kein Build.
 'use strict';
 
-const VERSION = 'v0.30';
+const VERSION = 'v0.31';
 
 // DawnBringer 16 (freie Palette). Index -> Farbe.
 const PAL = ['#140c1c', '#442434', '#30346d', '#4e4a4e', '#854c30', '#346524', '#d04648', '#757161',
@@ -377,8 +377,8 @@ function drawVersion() {
   g.setTransform(DPR, 0, 0, DPR, 0, 0);
   g.font = '12px monospace';
   g.fillStyle = PAL[10];
-  g.textAlign = 'right'; g.textBaseline = 'bottom';
-  g.fillText(VERSION, W - 6, H - 4);
+  g.textAlign = 'center'; g.textBaseline = 'bottom';
+  g.fillText(VERSION, W / 2, H - 4);
 }
 
 let last = performance.now();
@@ -652,6 +652,7 @@ let pinch = null;         // {d, zoom} beim Start des Zwei-Finger-Zooms
 cv.addEventListener('pointerdown', e => {
   cv.setPointerCapture(e.pointerId);
   unlockAudio();
+  if (rpgDown(e.clientX, e.clientY)) return;     // Fähigkeits-Knöpfe, Inventar, Laden (rpg.js)
   if (e.pointerType === 'mouse' && e.button === 2) { if (!inUI(e.clientX, e.clientY)) command(e.clientX, e.clientY); return; }
   ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, time: performance.now(), moved: false });
   if (ptrs.size === 2) {

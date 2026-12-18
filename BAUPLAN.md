@@ -320,7 +320,7 @@ Als Spieler will ich vier Fähigkeiten einsetzen, damit Kämpfe taktisch werden.
 - [ ] Handy: vier Knöpfe unten rechts; PC: Tasten Q W E R
 - [ ] Abklingzeit sichtbar (Knopf dunkel mit Sekunden)
 
-Status: offen
+Status: in Arbeit (gebaut, wartet auf Test)
 
 ### I1 Gold, Beute und Inventar
 Als Spieler will ich Gold und Gegenstände sammeln, damit mein Held besser wird.
