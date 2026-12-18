@@ -1,7 +1,7 @@
 // Fantasy – Stufe 1. Reines JS + Canvas, kein Build.
 'use strict';
 
-const VERSION = 'v0.17';
+const VERSION = 'v0.18';
 
 // DawnBringer 16 (freie Palette). Index -> Farbe.
 const PAL = ['#140c1c', '#442434', '#30346d', '#4e4a4e', '#854c30', '#346524', '#d04648', '#757161',
@@ -462,7 +462,7 @@ function endPtr(e) {
   const p = ptrs.get(e.pointerId); if (!p) return;
   ptrs.delete(e.pointerId);
   if (ptrs.size < 2) pinch = null;
-  if (joy && joy.id === e.pointerId) { joy = null; return; }
+  if (joy && joy.id === e.pointerId) { joy = null; if (p.moved) return; }   // ohne Ziehen war es ein Tipp (z. B. auf den Ork)
   if (e.type !== 'pointerup' || p.moved || performance.now() - p.time > 500) return;
   if (over) { if (!inGear(e.clientX, e.clientY) && !menuOpen) restart(); else uiHit(e.clientX, e.clientY); return; }
   if (uiHit(e.clientX, e.clientY)) return;                          // Zahnrad / Menü

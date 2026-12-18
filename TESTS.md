@@ -78,7 +78,7 @@ Erwartete Version unten rechts: **v0.13**
 ## TP3 – Kampf gegen den Ork (ca. 5 Min)
 Stories: C1, C2, C3, C4
 URL: https://schakal2.github.io/fantasy-game/
-Erwartete Version unten rechts: **v0.17**
+Erwartete Version unten rechts: **v0.18**
 Steuerung im Zahnrad auf **Tippen** stellen.
 
 **Auf dem Handy**
