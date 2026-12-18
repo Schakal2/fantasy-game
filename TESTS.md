@@ -74,3 +74,25 @@ Erwartete Version unten rechts: **v0.13**
 - [ ] 3a.11 Wieder „Tippen“ wählen → Tippen auf die Karte lässt den Held wie vorher laufen
 
 **Bekannte Grenze:** Im Joystick-Modus bewirkt kurzes Tippen in der Nah-Ansicht nichts; in der Übersicht läuft der Held weiterhin per Tippen zum Punkt.
+
+## TP3 – Kampf gegen den Ork (ca. 5 Min)
+Stories: C1, C2, C3, C4
+URL: https://schakal2.github.io/fantasy-game/
+Erwartete Version unten rechts: **v0.17**
+Steuerung im Zahnrad auf **Tippen** stellen.
+
+**Auf dem Handy**
+- [ ] 3.1 Mit dem roten Held ein paar Schritte nach rechts unten laufen → ein grüner Ork mit **rotem** Lebensbalken steht da
+- [ ] 3.2 Ork antippen → kurzer roter Kreis, Held läuft zum Ork und bleibt vor ihm stehen
+- [ ] 3.3 Held schlägt etwa 1× pro Sekunde zu (kleiner Ruck nach vorn), Ork-Balken wird kürzer
+- [ ] 3.4 Ork schlägt zurück → grüner Balken des Helden (und im Porträt) wird kürzer
+- [ ] 3.5 Mitten im Kampf auf freies Gras tippen → Held läuft weg; außer Reichweite verliert er kein Leben mehr
+- [ ] 3.6 Ork erneut antippen und kämpfen, bis er bei 0 ist → Ork verschwindet, großes „Sieg“
+- [ ] 3.7 Tippen → alles wieder am Start, beide voll geheilt, Ork wieder da
+- [ ] 3.8 Niederlage: zweimal hintereinander kämpfen und vor dem Sieg weglaufen, bis der Held wenig Leben hat (es gibt kein Heilen), dann weiterkämpfen bis Held bei 0 → großes „Niederlage“; Tippen → Neustart
+- [ ] 3.9 Im **Joystick**-Modus: Ork antippen → Held greift ebenfalls an; Joystick benutzen → Angriff bricht ab
+
+**Am PC (optional, 1 Min)**
+- [ ] 3.10 Rechtsklick auf den Ork → Held greift an
+
+**Bekannte Grenzen (kein Fehler):** keine Wegsuche – steht Fels/Wasser zwischen Held und Ork, bleibt der Held davor stehen. Treffer-Effekte und Sound kommen in TP4. Werte (Leben 100/80, Schaden 10/8) stehen in `STATS` im Code, Balance ist noch nicht abgestimmt.
