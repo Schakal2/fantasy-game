@@ -171,6 +171,7 @@ Status: in Arbeit (gebaut, wartet auf Test)
 Als Spieler will ich auf den Gegner tippen und mein Held läuft hin und schlägt zu, damit ich kämpfen kann.
 - [ ] Tipp (PC: Rechtsklick) auf Ork → Held läuft in Reichweite und greift automatisch an
 - [ ] Ca. 1 Schlag pro Sekunde, Ork-Balken sinkt sichtbar
+- [ ] Auto-Angriff (wie in Survivors-Spielen): Held steht still und Ork ist in Reichweite → Held schlägt von selbst zu (ergänzt 2026-12-18)
 
 Status: in Arbeit (gebaut, wartet auf Test)
 
@@ -187,6 +188,7 @@ Als Spieler will ich sehen, wer gewonnen hat, und neu starten können, damit ein
 - [ ] Ork bei 0 → verschwindet, Text „Sieg“
 - [ ] Held bei 0 → Text „Niederlage“
 - [ ] Tippen nach Ende → Neustart
+- [ ] Balance: Ein Held allein verliert gegen den Ork, beide zusammen gewinnen knapp (Ork 150 Leben, 12 Schaden/s; ergänzt 2026-12-18)
 
 Status: in Arbeit (gebaut, wartet auf Test)
 
@@ -241,6 +243,7 @@ Status: offen
 ## Spätere Stufen (nur Stichworte)
 - **Stufe 1b – 3D-Ansicht (entschieden 2026-12-18: echtes 3D per WebGL, wie LoL/Warcraft 3):** schräge Kamera, Low-Poly-Modelle per Code, niedrig aufgelöst gerendert und hochskaliert (Pixel-Look, Palette bleibt), Zoom = Kamera fährt heran. Spiellogik aus Stufe 1 bleibt, nur das Zeichnen wird ersetzt. Größe geschätzt +30–80 KB (70 %).
 - **Stufe 2 – Held wie LoL:** Erfahrung & Level, Items/Inventar, 2–3 Fähigkeiten, mehrere Gegnertypen, Wegsuche (A*), Speichern (`localStorage`).
+- **Stufe 2a – Level und Kapitel wie WoW (entschieden 2026-12-18):** dauerhafte Level mit Speicherstand (XP aus Kills und Quests), Gebiete nach Levelbereich (z. B. Wald 1–5, Sumpf 5–10), Kapitel = Quest-Ketten mit Geschichte und Boss am Ende, Gegner stehen fest in der Welt und tauchen nach einiger Zeit wieder auf. Mechaniken aus dem Survivors-Genre (z. B. *Kingdom Survivors*) dürfen einfließen, das Spiel selbst wird nicht nachgebaut.
 - **Stufe 2b – Individualisierung wie WoW:** Charakter-Editor (Rasse, Farben, Teile), Skillbäume, sichtbare erspielte Ausrüstung.
 - **Stufe 2c – Faires Balancing:** alle Werte in einer offenen Tabelle, Siegquote pro Held messen.
 - **Stufe 3 – Wirtschaft wie AoE:** Ressourcen (Holz, Gold, Nahrung), Arbeiter, Gebäude, Basisbau.

@@ -78,7 +78,7 @@ Erwartete Version unten rechts: **v0.13**
 ## TP3 – Kampf gegen den Ork (ca. 5 Min)
 Stories: C1, C2, C3, C4
 URL: https://schakal2.github.io/fantasy-game/
-Erwartete Version unten rechts: **v0.18**
+Erwartete Version unten rechts: **v0.19**
 Steuerung im Zahnrad auf **Tippen** stellen.
 
 **Auf dem Handy**
@@ -89,10 +89,12 @@ Steuerung im Zahnrad auf **Tippen** stellen.
 - [ ] 3.5 Mitten im Kampf auf freies Gras tippen → Held läuft weg; außer Reichweite verliert er kein Leben mehr
 - [ ] 3.6 Ork erneut antippen und kämpfen, bis er bei 0 ist → Ork verschwindet, großes „Sieg“
 - [ ] 3.7 Tippen → alles wieder am Start, beide voll geheilt, Ork wieder da
-- [ ] 3.8 *(entfällt vorerst: mit den jetzigen Werten gewinnt der Held immer, siehe offene Frage Balance)*
+- [ ] 3.8 Nur mit **Rot** den Ork angreifen und durchkämpfen → Rot verliert → großes „Niederlage“; Tippen → Neustart
+- [ ] 3.11 Auto-Angriff: Rot neben den Ork laufen lassen (nicht antippen) → sobald er steht, schlägt er von selbst zu
+- [ ] 3.12 Zu zweit: Rot den Ork angreifen lassen, Blau per Porträt wählen und ebenfalls angreifen → knapper „Sieg“
 - [ ] 3.9 Im **Joystick**-Modus: Ork antippen → Held greift ebenfalls an; Joystick benutzen → Angriff bricht ab
 
 **Am PC (optional, 1 Min)**
 - [ ] 3.10 Rechtsklick auf den Ork → Held greift an
 
-**Bekannte Grenzen (kein Fehler):** keine Wegsuche – steht Fels/Wasser zwischen Held und Ork, bleibt der Held davor stehen. Treffer-Effekte und Sound kommen in TP4. Werte (Leben 100/80, Schaden 10/8) stehen in `STATS` im Code, Balance ist noch nicht abgestimmt.
+**Bekannte Grenzen (kein Fehler):** keine Wegsuche – steht Fels/Wasser zwischen Held und Ork, bleibt der Held davor stehen. Treffer-Effekte und Sound kommen in TP4. Werte (Held 100 Leben/10 Schaden, Ork 150 Leben/12 Schaden pro Sekunde) stehen in `STATS` im Code: allein verliert man, zu zweit gewinnt man knapp.

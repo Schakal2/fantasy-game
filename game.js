@@ -1,7 +1,7 @@
 // Fantasy – Stufe 1. Reines JS + Canvas, kein Build.
 'use strict';
 
-const VERSION = 'v0.18';
+const VERSION = 'v0.19';
 
 // DawnBringer 16 (freie Palette). Index -> Farbe.
 const PAL = ['#140c1c', '#442434', '#30346d', '#4e4a4e', '#854c30', '#346524', '#d04648', '#757161',
@@ -149,7 +149,7 @@ function makeSprite(rows, X, Y) {
 const STATS = {
   // hp = Leben, speed = Welt-Pixel/s, dmg = Schaden pro Schlag, range = Reichweite (Welt-Pixel), cd = Sekunden zwischen Schlägen
   hero: { hp: 100, speed: 48, dmg: 10, range: 16, cd: 1.0 },
-  orc:  { hp: 80,  speed: 0,  dmg: 8,  range: 16, cd: 1.2 },
+  orc:  { hp: 150, speed: 0,  dmg: 12, range: 16, cd: 1.0 },   // allein verliert ein Held, zu zweit gewinnt man knapp
 };
 
 // ---------- Held ----------
@@ -345,6 +345,9 @@ function update(dt) {
 // Ziel zu weit weg: hinlaufen. In Reichweite: stehen bleiben und im Takt zuschlagen.
 function fight(u, dt) {
   u.cool -= dt; u.swing -= dt;
+  // Auto-Angriff: Held steht still (kein Laufziel, kein Joystick) und ein Gegner ist in Reichweite.
+  if (!u.target && u.tx === null && !u.jx && !u.jy)
+    u.target = enemies.find(e => e.hp > 0 && Math.hypot(e.x - u.x, e.y - u.y) <= u.st.range) || null;
   const t = u.target;
   if (!t) return;
   if (t.hp <= 0 || u.jx || u.jy) { u.target = null; return; }   // tot oder Spieler steuert per Joystick
