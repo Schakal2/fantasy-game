@@ -188,7 +188,7 @@ Als Spieler will ich sehen, wer gewonnen hat, und neu starten können, damit ein
 - [ ] Held bei 0 → Text „Niederlage“
 - [ ] Tippen nach Ende → Neustart
 
-Status: offen
+Status: in Arbeit (gebaut, wartet auf Test)
 
 ---
 

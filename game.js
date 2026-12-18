@@ -1,7 +1,7 @@
 // Fantasy – Stufe 1. Reines JS + Canvas, kein Build.
 'use strict';
 
-const VERSION = 'v0.16';
+const VERSION = 'v0.17';
 
 // DawnBringer 16 (freie Palette). Index -> Farbe.
 const PAL = ['#140c1c', '#442434', '#30346d', '#4e4a4e', '#854c30', '#346524', '#d04648', '#757161',
@@ -169,7 +169,7 @@ function findTile(type, tx, ty) {
 function makeHero(type, tx, ty, X, Y) {
   const [x, y] = findTile(type, tx, ty);
   const st = STATS.hero;
-  return { x, y, tx: null, ty: null, speed: st.speed, hp: st.hp, maxHp: st.hp, st, target: null, cool: 0, swing: 0,
+  return { x, y, home: [x, y], tx: null, ty: null, speed: st.speed, hp: st.hp, maxHp: st.hp, st, target: null, cool: 0, swing: 0,
            face: 1, anim: 0, img: [makeSprite(SPR_HERO, X, Y), makeSprite(SPR_HERO_STEP, X, Y)] };   // x/y = Fußpunkt, tx/ty = Laufziel
 }
 const hero = makeHero(GRASS, MW >> 1, MH >> 1, 6, 1);   // Rot, Kartenmitte
@@ -197,7 +197,7 @@ const SPR_ORC = [
 ];
 function makeOrc(tx, ty) {
   const [x, y] = findTile(GRASS, tx, ty), st = STATS.orc, img = makeSprite(SPR_ORC, 11, 1);
-  return { x, y, tx: null, ty: null, speed: st.speed, hp: st.hp, maxHp: st.hp, st, target: null, cool: 0, swing: 0, face: -1, anim: 0, img: [img, img], enemy: true };
+  return { x, y, home: [x, y], tx: null, ty: null, speed: st.speed, hp: st.hp, maxHp: st.hp, st, target: null, cool: 0, swing: 0, face: -1, anim: 0, img: [img, img], enemy: true };
 }
 // Fester Platz: ein paar Kacheln rechts unterhalb vom roten Held, nach kurzem Laufen sichtbar.
 const orc = makeOrc((MW >> 1) + 6, (MH >> 1) + 4);
@@ -278,10 +278,11 @@ function draw() {
   g.drawImage(mapImg, 0, 0);
   drawMarker();
   drawSelection();
-  for (const u of [...heroes, ...enemies].sort((a, b) => a.y - b.y)) drawUnit(u);
+  for (const u of [...heroes, ...enemies.filter(e => e.hp > 0)].sort((a, b) => a.y - b.y)) drawUnit(u);   // besiegter Ork verschwindet
   drawBar();
   drawGear();
   drawJoy();
+  drawEnd();
   drawVersion();
 }
 
@@ -300,7 +301,38 @@ function frame(now) {
   draw();
   requestAnimationFrame(frame);
 }
+// ---------- Rundenende ----------
+let over = null;          // null = Runde läuft, 'win' = Sieg, 'lose' = Niederlage
+function checkEnd() {
+  if (over) return;
+  if (enemies.every(e => e.hp <= 0)) over = 'win';
+  else if (heroes.some(h => h.hp <= 0)) over = 'lose';
+  if (over) { joy = null; for (const h of heroes) { h.tx = h.ty = h.target = null; h.jx = h.jy = 0; } }
+}
+// Neustart: alle Figuren zurück an ihren Startplatz, volles Leben.
+function restart() {
+  for (const u of [...heroes, ...enemies]) {
+    [u.x, u.y] = u.home; u.hp = u.maxHp; u.tx = u.ty = u.target = null; u.cool = u.swing = 0; u.jx = u.jy = 0;
+  }
+  over = null; marker = null; cam.fly = 1.2;
+}
+function drawEnd() {
+  if (!over) return;
+  g.setTransform(DPR, 0, 0, DPR, 0, 0);
+  g.fillStyle = 'rgba(20,12,28,.55)'; g.fillRect(0, 0, W, H);
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  const big = Math.round(Math.min(W, H) / 7);
+  g.font = 'bold ' + big + 'px monospace';
+  const txt = over === 'win' ? 'Sieg' : 'Niederlage';
+  g.fillStyle = PAL[0]; g.fillText(txt, W / 2 + 3, H / 2 + 3);
+  g.fillStyle = PAL[over === 'win' ? 14 : 6]; g.fillText(txt, W / 2, H / 2);
+  g.font = '16px monospace'; g.fillStyle = PAL[15];
+  g.fillText('Tippen für Neustart', W / 2, H / 2 + big);
+}
+
 function update(dt) {
+  checkEnd();
+  if (over) { updateCam(dt); return; }   // Spiel steht, bis neu gestartet wird
   updateJoy();
   for (const h of heroes) fight(h, dt);
   for (const e of enemies) guard(e, dt);
@@ -402,14 +434,14 @@ const ptrs = new Map();   // pointerId -> {x, y, sx, sy, time, moved}
 let pinch = null;         // {d, zoom} beim Start des Zwei-Finger-Zooms
 cv.addEventListener('pointerdown', e => {
   cv.setPointerCapture(e.pointerId);
-  if (e.pointerType === 'mouse' && e.button === 2) { if (!inUI(e.clientX, e.clientY)) command(e.clientX, e.clientY); return; }
+  if (e.pointerType === 'mouse' && e.button === 2) { if (over) return; if (!inUI(e.clientX, e.clientY)) command(e.clientX, e.clientY); return; }
   ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, time: performance.now(), moved: false });
   if (ptrs.size === 2) {
     const [a, b] = [...ptrs.values()];
     pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, zoom: cam.zoom };
     for (const p of ptrs.values()) p.moved = true;    // kein Tippen mehr aus diesen Fingern
     joy = null;                                       // zweiter Finger: Zoom statt Joystick
-  } else if (ptrs.size === 1 && e.pointerType !== 'mouse' && ctrl === 'joy' && following() && !inUI(e.clientX, e.clientY)) {
+  } else if (!over && ptrs.size === 1 && e.pointerType !== 'mouse' && ctrl === 'joy' && following() && !inUI(e.clientX, e.clientY)) {
     joy = { id: e.pointerId, ox: e.clientX, oy: e.clientY, x: e.clientX, y: e.clientY };
   }
 });
@@ -432,6 +464,7 @@ function endPtr(e) {
   if (ptrs.size < 2) pinch = null;
   if (joy && joy.id === e.pointerId) { joy = null; return; }
   if (e.type !== 'pointerup' || p.moved || performance.now() - p.time > 500) return;
+  if (over) { if (!inGear(e.clientX, e.clientY) && !menuOpen) restart(); else uiHit(e.clientX, e.clientY); return; }
   if (uiHit(e.clientX, e.clientY)) return;                          // Zahnrad / Menü
   if (barHit(e.clientX, e.clientY)) return;                         // Heldenleiste
   if (e.pointerType === 'mouse') leftClick(e.clientX, e.clientY);   // Linksklick: auswählen
