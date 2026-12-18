@@ -83,7 +83,7 @@ Status: getestet (TP1, OK von Julian am 2026-12-18)
 Als Spieler will ich über meinem Helden einen Lebensbalken sehen, damit ich meine Gesundheit kenne.
 - [ ] Balken über dem Held, voll beim Start
 
-Status: offen
+Status: in Arbeit (gebaut, wartet auf Test)
 
 ### H3 Laufanimation
 Als Spieler will ich, dass der Held beim Laufen animiert ist und in Laufrichtung schaut, damit er lebendig wirkt.

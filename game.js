@@ -1,7 +1,7 @@
 // Fantasy – Stufe 1. Reines JS + Canvas, kein Build.
 'use strict';
 
-const VERSION = 'v0.6';
+const VERSION = 'v0.7';
 
 // DawnBringer 16 (freie Palette). Index -> Farbe.
 const PAL = ['#140c1c', '#442434', '#30346d', '#4e4a4e', '#854c30', '#346524', '#d04648', '#757161',
@@ -139,6 +139,11 @@ function makeSprite(rows, X, Y) {
   return c;
 }
 
+// ---------- Werte-Tabelle (alle Spielwerte an einer Stelle, später offen fürs Balancing) ----------
+const STATS = {
+  hero: { hp: 100, speed: 48 },
+};
+
 // ---------- Held ----------
 const walkable = t => t === GRASS || t === FOREST;
 const tileAt = (wx, wy) => {
@@ -155,7 +160,8 @@ function findGrass(tx, ty) {
 }
 function makeHero(tx, ty, X, Y) {
   const [x, y] = findGrass(tx, ty);
-  return { x, y, tx: null, ty: null, speed: 48, img: makeSprite(SPR_HERO, X, Y) };   // x/y = Fußpunkt, tx/ty = Laufziel
+  const st = STATS.hero;
+  return { x, y, tx: null, ty: null, speed: st.speed, hp: st.hp, maxHp: st.hp, img: makeSprite(SPR_HERO, X, Y) };   // x/y = Fußpunkt, tx/ty = Laufziel
 }
 const hero = makeHero(MW >> 1, MH >> 1, 6, 1);         // Rot
 
@@ -164,6 +170,17 @@ function drawUnit(u) {
   g.fillStyle = 'rgba(20,12,28,.45)';
   g.beginPath(); g.ellipse(u.x, u.y - 1, 6, 2, 0, 0, 7); g.fill();
   g.drawImage(u.img, Math.round(u.x - 8), Math.round(u.y - 16));
+  drawHpBar(u);
+}
+// Lebensbalken über der Figur: dunkler Rahmen, rot = fehlend, grün = vorhanden.
+function drawHpBar(u) {
+  const w = 14, x = Math.round(u.x - w / 2), y = Math.round(u.y - 20);
+  const f = Math.max(0, u.hp / u.maxHp);
+  g.fillStyle = PAL[0]; g.fillRect(x - 1, y - 1, w + 2, 4);
+  g.fillStyle = PAL[6]; g.fillRect(x, y, w, 2);
+  // Grün mit hellem Streifen oben, damit der Balken sich vom Gras abhebt.
+  g.fillStyle = PAL[11]; g.fillRect(x, y, Math.round(w * f), 2);
+  g.fillStyle = PAL[14]; g.fillRect(x, y, Math.round(w * f), 1);
 }
 
 // ---------- Kamera ----------
