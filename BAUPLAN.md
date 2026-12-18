@@ -208,7 +208,7 @@ Als Spieler will ich bei jedem Treffer ein Aufblitzen und eine Schadenszahl sehe
 - [ ] Getroffene Figur blitzt kurz weiß
 - [ ] Schadenszahl steigt auf und verblasst
 
-Status: offen
+Status: in Arbeit (gebaut, wartet auf Test)
 
 ---
 

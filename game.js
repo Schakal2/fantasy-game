@@ -1,7 +1,7 @@
 // Fantasy – Stufe 1. Reines JS + Canvas, kein Build.
 'use strict';
 
-const VERSION = 'v0.19';
+const VERSION = 'v0.20';
 
 // DawnBringer 16 (freie Palette). Index -> Farbe.
 const PAL = ['#140c1c', '#442434', '#30346d', '#4e4a4e', '#854c30', '#346524', '#d04648', '#757161',
@@ -144,6 +144,14 @@ function makeSprite(rows, X, Y) {
   }));
   return c;
 }
+// Weiße Silhouette eines Sprites (für den Treffer-Blitz).
+function whiteOf(img) {
+  const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+  const q = c.getContext('2d');
+  q.drawImage(img, 0, 0); q.globalCompositeOperation = 'source-in';
+  q.fillStyle = PAL[15]; q.fillRect(0, 0, c.width, c.height);
+  return c;
+}
 
 // ---------- Werte-Tabelle (alle Spielwerte an einer Stelle, später offen fürs Balancing) ----------
 const STATS = {
@@ -208,7 +216,8 @@ function drawUnit(u) {
   g.fillStyle = 'rgba(20,12,28,.45)';
   g.beginPath(); g.ellipse(u.x, u.y - 1, 6, 2, 0, 0, 7); g.fill();
   // 2-Bild-Animation nur beim Laufen; Blickrichtung per Spiegeln (face = 1 rechts, -1 links).
-  const img = u.img[u.moving ? Math.floor(u.anim * 6) % 2 : 0];
+  const fr = u.moving ? Math.floor(u.anim * 6) % 2 : 0;
+  const img = u.flash > 0 ? (u.white || (u.white = u.img.map(whiteOf)))[fr] : u.img[fr];   // Treffer: kurz weiß
   g.save(); g.translate(Math.round(u.x + (u.swing > 0 ? 2 * u.face : 0)), 0); g.scale(u.face, 1);   // kurzer Ausfallschritt beim Schlag
   g.drawImage(img, -8, Math.round(u.y - 16));
   g.restore();
@@ -281,6 +290,7 @@ function draw() {
   for (const u of [...heroes, ...enemies.filter(e => e.hp > 0)].sort((a, b) => a.y - b.y)) drawUnit(u);   // besiegter Ork verschwindet
   drawBar();
   drawGear();
+  drawFloats();
   drawJoy();
   drawEnd();
   drawVersion();
@@ -312,7 +322,7 @@ function checkEnd() {
 // Neustart: alle Figuren zurück an ihren Startplatz, volles Leben.
 function restart() {
   for (const u of [...heroes, ...enemies]) {
-    [u.x, u.y] = u.home; u.hp = u.maxHp; u.tx = u.ty = u.target = null; u.cool = u.swing = 0; u.jx = u.jy = 0;
+    [u.x, u.y] = u.home; u.hp = u.maxHp; u.flash = 0; u.tx = u.ty = u.target = null; u.cool = u.swing = 0; u.jx = u.jy = 0;
   }
   over = null; marker = null; cam.fly = 1.2;
 }
@@ -331,6 +341,7 @@ function drawEnd() {
 }
 
 function update(dt) {
+  updateFx(dt);
   checkEnd();
   if (over) { updateCam(dt); return; }   // Spiel steht, bis neu gestartet wird
   updateJoy();
@@ -355,7 +366,7 @@ function fight(u, dt) {
   if (d > u.st.range) { u.tx = t.x; u.ty = t.y; return; }
   u.tx = u.ty = null;
   u.face = t.x < u.x ? -1 : 1;
-  if (u.cool <= 0) { t.hp = Math.max(0, t.hp - u.st.dmg); u.cool = u.st.cd; u.swing = 0.12; }
+  if (u.cool <= 0) { hit(t, u.st.dmg); u.cool = u.st.cd; u.swing = 0.12; }
 }
 
 // Ork bleibt stehen und schlägt den nächsten Held, der in Reichweite kommt. Weglaufen beendet den Schaden.
@@ -366,7 +377,31 @@ function guard(e, dt) {
   for (const h of heroes) { const d = Math.hypot(h.x - e.x, h.y - e.y); if (h.hp > 0 && d <= bd) { best = h; bd = d; } }
   if (!best) return;
   e.face = best.x < e.x ? -1 : 1;
-  if (e.cool <= 0) { best.hp = Math.max(0, best.hp - e.st.dmg); e.cool = e.st.cd; e.swing = 0.12; }
+  if (e.cool <= 0) { hit(best, e.st.dmg); e.cool = e.st.cd; e.swing = 0.12; }
+}
+
+// ---------- Treffer-Effekte ----------
+const floats = [];        // aufsteigende Schadenszahlen {x, y, t, txt, c}
+function hit(t, dmg) {
+  t.hp = Math.max(0, t.hp - dmg);
+  t.flash = 0.1;
+  floats.push({ x: t.x, y: t.y - 20, t: 0.8, txt: '-' + dmg, c: t.enemy ? 15 : 6 });   // Gegner: weiß, eigener Held: rot
+}
+function updateFx(dt) {
+  for (const u of [...heroes, ...enemies]) u.flash = (u.flash || 0) - dt;
+  for (const f of floats) { f.t -= dt; f.y -= 14 * dt; }
+  while (floats.length && floats[0].t <= 0) floats.shift();
+}
+function drawFloats() {
+  g.setTransform(DPR, 0, 0, DPR, 0, 0);
+  g.font = 'bold 14px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  for (const f of floats) {
+    const sx = W / 2 + (f.x - cam.x) * cam.zoom, sy = H / 2 + (f.y - cam.y) * cam.zoom;
+    g.globalAlpha = Math.min(1, f.t / 0.4);   // verblasst in der zweiten Hälfte
+    g.fillStyle = PAL[0]; g.fillText(f.txt, sx + 1, sy + 1);
+    g.fillStyle = PAL[f.c]; g.fillText(f.txt, sx, sy);
+  }
+  g.globalAlpha = 1;
 }
 
 // ---------- Laufen ----------
