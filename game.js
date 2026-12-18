@@ -1,7 +1,7 @@
 // Fantasy – Stufe 1. Reines JS + Canvas, kein Build.
 'use strict';
 
-const VERSION = 'v0.24';
+const VERSION = 'v0.25';
 
 // DawnBringer 16 (freie Palette). Index -> Farbe.
 const PAL = ['#140c1c', '#442434', '#30346d', '#4e4a4e', '#854c30', '#346524', '#d04648', '#757161',
@@ -183,7 +183,7 @@ function makeHero(type, tx, ty, X, Y) {
   const [x, y] = findTile(type, tx, ty);
   const st = STATS.hero;
   return { x, y, home: [x, y], tx: null, ty: null, speed: st.speed, hp: st.hp, maxHp: st.hp, st, target: null, cool: 0, swing: 0,
-           face: 1, anim: 0, img: [makeSprite(SPR_HERO, X, Y), makeSprite(SPR_HERO_STEP, X, Y)] };   // x/y = Fußpunkt, tx/ty = Laufziel
+           face: 1, anim: 0, tc: [X, Y], img: [makeSprite(SPR_HERO, X, Y), makeSprite(SPR_HERO_STEP, X, Y)] };   // x/y = Fußpunkt, tx/ty = Laufziel
 }
 const hero = makeHero(GRASS, MW >> 1, MH >> 1, 6, 1);   // Rot, Kartenmitte
 const hero2 = makeHero(FOREST, 8, 10, 8, 2);            // Blau, im Wald oben links
@@ -307,19 +307,15 @@ function drawUI() {
 }
 // 3D: Welt per WebGL, darüber diese Leinwand durchsichtig für Figuren (vorerst 2D-Bilder), Balken, Knöpfe.
 function draw3d() {
-  R3.draw();
+  const m = new Mesh();
+  for (const u of [...heroes, ...enemies.filter(e => e.hp > 0)]) unitMesh(m, u, u.tc || [9, 1]);   // besiegter Ork verschwindet
+  R3.draw(m);
   g.setTransform(DPR, 0, 0, DPR, 0, 0);
   g.clearRect(0, 0, W, H);
   g.imageSmoothingEnabled = false;
   drawGroundRing(marker && marker.t > 0 ? marker : null);
   drawGroundRing({ x: sel.x, y: sel.y, sel: true });
-  for (const u of [...heroes, ...enemies.filter(e => e.hp > 0)].sort((a, b) => a.y - b.y)) {
-    const [sx, sy, k] = toScreen(u.x, u.y), fr = u.moving ? Math.floor(u.anim * 6) % 2 : 0;
-    const img = u.flash > 0 ? (u.white || (u.white = u.img.map(whiteOf)))[fr] : u.img[fr];
-    g.save(); g.translate(sx + (u.swing > 0 ? 2 * u.face * k : 0), sy); g.scale(u.face * k, k);
-    g.drawImage(img, -8, -16); g.restore();
-    drawHpBar3d(u);
-  }
+  for (const u of [...heroes, ...enemies.filter(e => e.hp > 0)]) drawHpBar3d(u);
   drawUI();
 }
 // Ring flach auf dem Boden (Auswahl gelb, Tipp-Markierung gelb/rot und wachsend).
@@ -332,7 +328,7 @@ function drawGroundRing(m) {
   g.stroke(); g.globalAlpha = 1;
 }
 function drawHpBar3d(u) {
-  const [sx, sy, k] = toScreen(u.x, u.y, 22), w = Math.round(14 * k), h = Math.max(2, Math.round(2 * k));
+  const [sx, sy, k] = toScreen(u.x, u.y, u.enemy ? 26 : 24), w = Math.round(14 * k), h = Math.max(2, Math.round(2 * k));
   const x = Math.round(sx - w / 2), y = Math.round(sy), f = Math.max(0, u.hp / u.maxHp);
   const [lo, hi, miss] = u.enemy ? [6, 9, 1] : [11, 14, 6];
   g.fillStyle = PAL[0]; g.fillRect(x - 1, y - 1, w + 2, h + 2);

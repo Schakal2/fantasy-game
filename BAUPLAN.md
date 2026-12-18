@@ -257,7 +257,7 @@ Als Spieler will ich meine Helden und den Ork als 3D-Figuren sehen, damit sie zu
 - [ ] Drehen sich in Laufrichtung, Beine bewegen sich beim Laufen, Ausfallschritt beim Schlag
 - [ ] Treffer: Figur blitzt weiß; Schatten unter den Füßen
 
-Status: offen
+Status: in Arbeit (gebaut, wartet auf Test)
 
 ### 3D4 Zoom und Übersicht in 3D
 Als Spieler will ich in 3D wie bisher hinein- und herauszoomen und die Karte schieben, damit die Strategie-Ansicht bleibt.

@@ -33,6 +33,14 @@ Mesh.prototype.box = function (x0, y0, z0, x1, y1, z1, col) {
   this.quad([x0, y1, z0], [x0, y0, z0], [x0, y0, z1], [x0, y1, z1], col);
   this.quad([x1, y1, z1], [x1, y0, z1], [x1, y0, z0], [x1, y1, z0], col);
 };
+// Quader mit eigener Umrechnung je Ecke (für drehbare Körperteile).
+Mesh.prototype.tbox = function (x0, y0, z0, x1, y1, z1, col, tf) {
+  const P = (x, y, z) => tf([x, y, z]);
+  const a = P(x0, y1, z0), b = P(x0, y1, z1), c = P(x1, y1, z1), d = P(x1, y1, z0);
+  const e = P(x0, y0, z0), f = P(x0, y0, z1), g = P(x1, y0, z1), h = P(x1, y0, z0);
+  this.quad(a, b, c, d, col); this.quad(b, f, g, c, col); this.quad(d, h, e, a, col);
+  this.quad(a, e, f, b, col); this.quad(c, g, h, d, col);
+};
 // Pyramide mit n Ecken (Radius r, Höhe y0..y1, gedreht um w).
 Mesh.prototype.cone = function (cx, cz, r, y0, y1, n, w, col) {
   const c = [];
@@ -153,4 +161,46 @@ function buildWorld() {
     }
   }
   return m;
+}
+
+// ---------- Figuren aus Klötzen ----------
+// Lokale Achsen: x = vorwärts, y = oben, z = seitwärts. Drehung um die Hochachse = Blickrichtung.
+const MODEL = {
+  hero: { s: 1.25, skin: 12, hat: 10, body: 'X', legs: 'Y', arms: 'X', blade: 15, grip: 9, hp: 21 },
+  orc:  { s: 1.45, skin: 11, hat: null, body: 4, legs: 1, arms: 11, blade: 10, grip: 4, hp: 24 },
+};
+function unitMesh(m, u, tc) {
+  // Blickrichtung weich nachführen: Laufrichtung, sonst Richtung zum Ziel / Angreifer.
+  const mx = u.x - (u.px ?? u.x), my = u.y - (u.py ?? u.y); u.px = u.x; u.py = u.y;
+  let want = u.rd ?? (u.face > 0 ? 0 : Math.PI);
+  const foe = u.target || (u.enemy && heroes.find(h => h.hp > 0 && Math.hypot(h.x - u.x, h.y - u.y) <= u.st.range));
+  if (Math.hypot(mx, my) > 0.05) want = Math.atan2(my, mx);
+  else if (foe && Math.hypot(foe.x - u.x, foe.y - u.y) <= u.st.range + 1) want = Math.atan2(foe.y - u.y, foe.x - u.x);
+  let d = want - (u.rd ?? want); d = Math.atan2(Math.sin(d), Math.cos(d));
+  u.rd = (u.rd ?? want) + d * 0.25;
+  const M = MODEL[u.enemy ? 'orc' : 'hero'], S = M.s, ca = Math.cos(u.rd), sa = Math.sin(u.rd);
+  const lunge = u.swing > 0 ? 2.5 : 0;
+  const col = c => u.flash > 0 ? 15 : c === 'X' ? tc[0] : c === 'Y' ? tc[1] : c;   // Treffer: alles weiß
+  const place = q => { const x = (q[0] + lunge) * S, z = q[2] * S; return [u.x + x * ca - z * sa, q[1] * S, u.y + x * sa + z * ca]; };
+  const rot = (px, py, t) => q => { const dx = q[0] - px, dy = q[1] - py, c = Math.cos(t), s = Math.sin(t); return place([px + dx * c - dy * s, py + dx * s + dy * c, q[2]]); };
+  // Schatten
+  const sh = [];
+  for (let i = 0; i < 8; i++) { const a = -i * Math.PI / 4; sh.push([u.x + Math.cos(a) * 3.2 * S, 0.1, u.y + Math.sin(a) * 2.4 * S]); }
+  for (let i = 1; i < 7; i++) m.tri(sh[0], sh[i], sh[i + 1], 0, true);
+  const step = u.moving ? Math.sin(u.anim * 12) * 0.6 : 0;
+  m.tbox(-1, 0, 0.4, 1, 5, 2.4, col(M.legs), rot(0, 5, step));             // Beine
+  m.tbox(-1, 0, -2.4, 1, 5, -0.4, col(M.legs), rot(0, 5, -step));
+  m.tbox(-1.6, 5, -3, 1.6, 11, 3, col(M.body), place);                       // Körper
+  m.tbox(-1.7, 5, -3.1, 1.7, 6, 3.1, col(4), place);                         // Gürtel
+  m.tbox(-2, 11, -2, 2, 15, 2, col(M.skin), place);                          // Kopf
+  m.tbox(2, 13, -1.2, 2.2, 14, -0.4, col(0), place);                         // Augen
+  m.tbox(2, 13, 0.4, 2.2, 14, 1.2, col(0), place);
+  if (M.hat !== null) m.tbox(-2.3, 14, -2.3, 2.3, 16.5, 2.3, col(M.hat), place);   // Helm
+  if (u.enemy) { m.tbox(1.6, 11, -1.4, 2.6, 12, -0.8, col(15), place); m.tbox(1.6, 11, 0.8, 2.6, 12, 1.4, col(15), place); }   // Hauer
+  const arm = u.swing > 0 ? 1.4 : 0.3 + step * 0.5;                         // Schwertarm schwingt beim Schlag nach vorn
+  m.tbox(-1, 6, -4.4, 1, 11, -3, col(M.arms), rot(0, 10.5, -step * 0.8));    // linker Arm
+  m.tbox(-1, 6, 3, 1, 11, 4.4, col(M.arms), rot(0, 10.5, arm));              // rechter Arm
+  m.tbox(-0.5, 6, 3.3, 0.5, 8, 4.1, col(M.grip), rot(0, 10.5, arm));         // Griff
+  if (u.enemy) m.tbox(-0.3, 1, 3.3, 0.5, 8, 4.1, col(M.grip), rot(0, 10.5, arm)), m.tbox(-2.5, 0, 3.2, 1.5, 3, 4.2, col(M.blade), rot(0, 10.5, arm));  // Axt
+  else m.tbox(-0.4, -2, 3.4, 0.4, 6, 4, col(M.blade), rot(0, 10.5, arm));    // Klinge
 }
