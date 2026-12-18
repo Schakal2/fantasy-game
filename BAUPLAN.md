@@ -727,9 +727,10 @@ Als Spieler will ich bis zu 3 Sets speichern, damit ich schnell zwischen Ausrüs
 
 Status: offen
 
-## Epic 24 – Schlacht: eine Stadt angreifen (LoL-Modus)
-*Wunsch (Julian, 2026-12-18): Es soll sich mehr wie LoL anfühlen. Gewählt: Lanes + Vasallen-Wellen, Fähigkeiten zielen, Gegner-Helden (Bots), „eine Partie wäre eine Stadt angreifen“, Rückruf.*
-*Korrektur (Julian, 2026-12-18): „Die Karte soll ein ständiger Remix von Summoner's Rift sein.“ „Die Partie müsste nicht wieder von 0 anfangen.“ Daraus: Jede Schlacht bekommt eine neu erzeugte Karte im 3-Wege-Aufbau (nicht die LoL-Karte nachgebaut, nur das Prinzip). Helden behalten Level, Talente, Ausrüstung und Gold – was man in der Schlacht verdient, bleibt. Die Gegner wachsen mit dem eigenen Level mit.*
+## Epic 24 – Schlacht: eine Stadt angreifen (LoL-Gefühl in der Welt)
+*Wunsch (Julian, 2026-12-18): mehr LoL-Gefühl – Vasallen-Wellen, Zielen, Gegner-Helden, Rückruf; eine Schlacht = eine andere Stadt angreifen. Korrekturen: keine eigene Karte und kein Portal („Portal wäre für Raids cool“); Level, Talente und Ausrüstung bleiben (nichts fängt bei 0 an).*
+*Daraus: Die Schlacht findet in der großen Welt statt. Greift man eine Stadt an, laufen von beiden Seiten Vasallen-Wellen. Der „Remix“ entsteht von selbst: Jede Stadt liegt anders, das Gelände dazwischen formt die Wege.*
+*Vorschlag von mir (bitte bestätigen): Die eigenen Wellen starten an einem Kriegslager, das man in der Nähe der Zielstadt aufstellt – sonst wären sie bei der großen Karte minutenlang unterwegs.*
 
 ### ZF1 Fähigkeiten zielen
 Als Spieler will ich Q/W/E mit dem Daumen zielen, damit Kämpfe Können brauchen.
@@ -739,43 +740,43 @@ Als Spieler will ich Q/W/E mit dem Daumen zielen, damit Kämpfe Können brauchen
 
 Status: offen
 
-### LM1 Schlacht-Karte als Remix
-Als Spieler will ich bei jeder Schlacht eine neue Karte mit 3 Wegen, damit es wie LoL abläuft, aber nie gleich aussieht.
-- [ ] Jede Schlacht erzeugt eine neue Karte: 3 Wege (links, Mitte, rechts), Fluss in der Mitte, Wald mit Lagern dazwischen; Biegungen, Breite, Hindernisse und Gebiet (Wald, Sumpf, Gebirge, Ödland) wechseln
-- [ ] Je Weg 2 Türme pro Seite; die Karte ist immer für beide Seiten gleich fair (gespiegelt)
-- [ ] Ziel: Haupthaus der Ork-Stadt zerstören; verlieren, wenn das eigene fällt
-- [ ] Start und Rückkehr über ein Portal im Lager; Ergebnisbild am Ende
+### LM1 Städte zum Angreifen
+Als Spieler will ich feindliche Städte in der Welt, damit ich ein Ziel für Schlachten habe.
+- [ ] Ork-Festung wird zur Stadt; dazu je eine Stadt in Wald, Sumpf und Gebirge (Stufe passend zum Gebiet)
+- [ ] Jede Stadt: Haupthaus, Mauer-Türme auf 3 Zugängen, Kaserne
+- [ ] Stadt antippen zeigt Stufe und Knopf „Angreifen“
 
 Status: offen
 
-### LM2 Vasallen-Wellen und Last Hit
-Als Spieler will ich Wellen kleiner Soldaten auf beiden Seiten, damit die Partie einen Rhythmus hat.
-- [ ] Alle 30 s läuft auf jedem Weg eine Welle (3 Nahkämpfer, 2 Fernkämpfer) je Seite
+### LM2 Kriegslager und Vasallen-Wellen
+Als Spieler will ich, dass bei einem Angriff von beiden Seiten Vasallen kommen, damit die Schlacht einen Rhythmus hat wie in LoL.
+- [ ] „Angreifen“: Arbeiter stellt ein Kriegslager in der Nähe auf; ab dann startet alle 30 s eine Welle je Seite
+- [ ] Die Wellen laufen auf 3 Wegen (links, Mitte, rechts), die sich aus dem Gelände ergeben, und kämpfen, wo sie sich treffen
 - [ ] Türme schießen zuerst auf Vasallen, auf Helden nur, wenn diese einen Helden angreifen
 - [ ] Gold nur für den letzten Schlag; Erfahrung für alles in der Nähe
 
 Status: offen
 
 ### LM3 Gegner-Helden
-Als Spieler will ich gegnerische Helden, damit ich gegen ebenbürtige Gegner kämpfe.
-- [ ] 2 Ork-Helden mit Q/W/E und Items nach denselben Regeln; ihr Level richtet sich nach deinen Helden
+Als Spieler will ich gegnerische Helden, die ihre Stadt verteidigen, damit ich gegen ebenbürtige Gegner kämpfe.
+- [ ] Jede Stadt hat 2 Helden mit Q/W/E; ihr Level richtet sich nach deinen Helden
 - [ ] Bot-Verhalten: Weg halten, Vasallen schlagen, angreifen wenn stark, fliehen bei wenig Leben, Rückruf
-- [ ] Gefallene Helden kommen nach einer Wartezeit zurück (länger mit höherem Level)
+- [ ] Gefallene Helden kommen nach einer Wartezeit zurück, solange die Stadt steht
 
 Status: offen
 
-### LM4 Rückruf und Laden
-Als Spieler will ich mich zur Basis zurückrufen, damit ich heilen und einkaufen kann.
-- [ ] Knopf „Rückruf“: 4 s stillhalten, dann in der Basis; Treffer bricht ab
-- [ ] In der Basis: schnelles Heilen und Laden mit Schlacht-Gegenständen
-- [ ] Keine Neustart-Werte: Level, Talente, Ausrüstung und Gold kommen aus der Welt mit und bleiben nach der Schlacht
+### LM4 Rückruf
+Als Spieler will ich mich zurückrufen, damit ich heilen und einkaufen kann.
+- [ ] Knopf „Rückruf“: 4 s stillhalten, dann am Kriegslager (sonst im Lager); ein Treffer bricht ab
+- [ ] Am Kriegslager: schnelles Heilen und ein Händler
 
 Status: offen
 
-### LM5 Belohnung
-Als Spieler will ich für einen Sieg etwas bekommen, damit sich die Schlacht in der Welt lohnt.
-- [ ] Erfahrung und Gold aus der Schlacht bleiben (auch bei Niederlage)
-- [ ] Sieg: zusätzlich ein Gegenstand in der Truhe; Ergebnis mit Dauer, Kills, Gold
+### LM5 Sieg und Folgen
+Als Spieler will ich, dass ein Sieg die Welt verändert, damit sich die Schlacht lohnt.
+- [ ] Haupthaus der Stadt zerstört = Sieg: Gold und ein Gegenstand in die Truhe; Ergebnis mit Dauer, Kills, Gold
+- [ ] Verlieren = Kriegslager zerstört; Erfahrung und Gold bleiben trotzdem
+- [ ] Eroberte Stadt bleibt zerstört und baut sich nach langer Zeit neu auf (für die nächste Schlacht)
 
 Status: offen
 
@@ -826,6 +827,7 @@ Bauplan-OK von Julian am 2026-12-18. Status je Story steht unten nach dem Bauen.
 - **Stufe 4 – Armeen:** Einheiten ausbilden, Gruppen steuern, Gegner-Basis.
 - **Stufe 5 – Zwei Ansichten ausbauen:** Mobile = Strategie (Lord, Wirtschaft, Armeen), PC = Held herangezoomt (Quests, Kampf), gleiche Welt. Grundlage (Zoom, Heldenleiste) ab Stufe 1.
 - **Reichweiten-Test:** Teilen-Link, Spielerzahlen messen, freiwilliger „Dankeschön“-Knopf.
+- **Raids:** Portal zu eigenen Raid-Karten (Wunsch Julian, 2026-12-18).
 - **Stufe 6 – MMO:** Mehrspieler, Speicherstände. ⚠ Braucht einen Server – GitHub Pages ist nur statisch. Entscheidung später.
 
 ---
