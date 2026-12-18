@@ -194,6 +194,7 @@ const MODEL = {
   scout:    { s: 1.15, skin: 12, hat: 5, body: 5, legs: 4, arms: 5, blade: 4, grip: 4, weapon: 'bow', hp: 24 },
   witch:    { s: 1.7, skin: 11, hat: 1, body: 1, legs: 0, arms: 11, blade: 4, grip: 4, weapon: 'staff', orb: 11, hp: 32 },
   ilsa:     { s: 1.2, skin: 12, hat: 8, body: 8, legs: 2, arms: 8, blade: 4, grip: 4, weapon: 'bow', hp: 25 },
+  worker:   { s: 1.0, skin: 12, hat: 9, body: 4, legs: 3, arms: 12, blade: 7, grip: 4, weapon: 'axe', hp: 20 },
   merchant: { s: 1.2, skin: 12, hat: 9, body: 2, legs: 2, arms: 2, blade: 4, grip: 4, weapon: 'none', hp: 26 },
 };
 function unitMesh(m, u, tc) {
@@ -241,6 +242,7 @@ function unitMesh(m, u, tc) {
   m.tbox(-1, 0, -2.4, 1, 5, -0.4, col(M.legs), rot(0, 5, -step));
   m.tbox(-1.6, 5, -3, 1.6, 11, 3, col(M.body), place);                       // Körper
   m.tbox(-1.7, 5, -3.1, 1.7, 6, 3.1, col(4), place);                         // Gürtel
+  if (u.carry) m.tbox(-3.4, 7, -1.6, -1.6, 10.5, 1.6, col(u.carry.res === 'gold' ? 14 : 4), place);   // Arbeiter trägt Holz/Gold
   m.tbox(-2, 11, -2, 2, 15, 2, col(M.skin), place);                          // Kopf
   m.tbox(2, 13, -1.2, 2.2, 14, -0.4, col(0), place);                         // Augen
   m.tbox(2, 13, 0.4, 2.2, 14, 1.2, col(0), place);

@@ -1,7 +1,7 @@
 // Fantasy – Stufe 1. Reines JS + Canvas, kein Build.
 'use strict';
 
-const VERSION = 'v0.49';
+const VERSION = 'v0.50';
 
 // DawnBringer 16 (freie Palette). Index -> Farbe.
 const PAL = ['#140c1c', '#442434', '#30346d', '#4e4a4e', '#854c30', '#346524', '#d04648', '#757161',
@@ -51,8 +51,8 @@ const HOOKS = { update: [], mesh: [], ui: [], top: [], down: [], cmd: [], left: 
 const runHooks = (k, ...a) => { for (const f of HOOKS[k]) if (f(...a)) return true; return false; };
 const MW = 96, MH = 48;       // Weltgröße in Kacheln (WE1): Westen Wald, Osten Sumpf
 const FW = 48;                // Breite des Waldes (Kapitel 1); dahinter Fluss und Sumpf
-const GRASS = 0, FOREST = 1, WATER = 2, ROCK = 3, SWAMP = 4, DEAD = 5, FORD = 6;   // DEAD = tote Bäume, FORD = Furt
-const TOP = [11, 5, 2, 7, 5, 3, 8];   // Grundfarbe je Kachelart (Minikarte, 3D-Boden)
+const GRASS = 0, FOREST = 1, WATER = 2, ROCK = 3, SWAMP = 4, DEAD = 5, FORD = 6, BUILD = 7;   // DEAD = tote Bäume, FORD = Furt, BUILD = Gebäude
+const TOP = [11, 5, 2, 7, 5, 3, 8, 4];   // Grundfarbe je Kachelart (Minikarte, 3D-Boden)
 const map = new Uint8Array(MW * MH);
 
 function genMap() {
@@ -98,7 +98,7 @@ function makeTile(type, v) {
   const q = c.getContext('2d');
   const px = (x, y, i) => { q.fillStyle = PAL[i]; q.fillRect(x, y, 1, 1); };
   const r = (x, y, k = 0) => hash2(x + v * 31, y + type * 17, SEED + k);
-  const base = [11, 5, 2, 3, 5, 5, 8][type];
+  const base = [11, 5, 2, 3, 5, 5, 8, 4][type];
   q.fillStyle = PAL[base]; q.fillRect(0, 0, T, T);
   for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) {
     const n = r(x, y);
@@ -213,7 +213,7 @@ const HERO_RESPAWN = 5;    // Sekunden bis ein gefallener Held im Lager aufsteht
 const CAMP_R = 40;         // Radius des Lagers (schnelles Heilen)
 
 // ---------- Held ----------
-const walkable = t => t !== WATER && t !== ROCK;
+const walkable = t => t !== WATER && t !== ROCK && t !== BUILD;
 const tileAt = (wx, wy) => {
   const tx = Math.floor(wx / T), ty = Math.floor(wy / T);
   return tx < 0 || ty < 0 || tx >= MW || ty >= MH ? WATER : map[ty * MW + tx];
@@ -270,6 +270,8 @@ const nearCamp = u => CAMPS.reduce((a, c) => Math.hypot(u.x - c[0], u.y - c[1]) 
 // Fester Ork: ein paar Kacheln rechts unterhalb vom Lager (bekannt aus Stufe 1).
 const orc = makeEnemy('orc', ...findTile(GRASS, (FW >> 1) + 6, (MH >> 1) + 4));
 const enemies = [orc];
+const allies = [];         // eigene Einheiten (Arbeiter, Soldaten) – econ.js / army.js
+const structures = [];     // eigene Gebäude (Ziel für Gegner) – econ.js
 // Gegner-Lager per Seed: je weiter vom Lager, desto stärker (wie Gebiete nach Level in WoW).
 (function placeCamps() {
   const camps = [[orc.x, orc.y]], far = (x, y, d) => camps.every(([a, b]) => Math.hypot(a - x, b - y) > d * T);
@@ -382,7 +384,7 @@ function draw() {
   for (const u of alive().sort((a, b) => a.y - b.y)) drawUnit(u);   // Besiegte verschwinden
   drawUI();
 }
-const alive = () => [...heroes, ...enemies].filter(u => u.hp > 0);
+const alive = () => [...heroes, ...allies, ...enemies].filter(u => u.hp > 0);
 function drawUI() {
   drawBar();
   drawRpg();
@@ -457,7 +459,7 @@ function update(dt) {
   for (const h of heroes) life(h, dt);
   for (const h of heroes) if (h.hp > 0) fight(h, dt);
   for (const e of enemies) guard(e, dt);
-  for (const u of [...heroes, ...enemies]) if (u.hp > 0) moveUnit(u, dt);
+  for (const u of [...heroes, ...allies, ...enemies]) if (u.hp > 0) moveUnit(u, dt);
   updateShots(dt);
   updateRpg(dt);
   runHooks('update', dt);
@@ -496,10 +498,10 @@ function guard(e, dt) {
   }
   if (hd > LEASH) { e.back = true; e.target = null; return; }
   let t = e.target && e.target.hp > 0 ? e.target : null, bd = AGGRO;
-  if (!t) for (const h of heroes) { const d = dist(h, e); if (h.hp > 0 && d <= bd) { t = h; bd = d; } }
+  if (!t) for (const h of [...heroes, ...allies, ...structures]) { const d = dist(h, e) - (h.r || 0); if (h.hp > 0 && d <= bd) { t = h; bd = d; } }
   e.target = t;
   if (!t) { if (hd > 4) e.back = true; return; }
-  if (dist(t, e) > e.st.range) { e.tx = t.x; e.ty = t.y; return; }
+  if (dist(t, e) - (t.r || 0) > e.st.range) { e.tx = t.x; e.ty = t.y + (t.r ? t.r + 4 : 0); return; }
   e.tx = e.ty = null;
   e.face = t.x < e.x ? -1 : 1;
   if (e.cool <= 0) {
@@ -581,6 +583,7 @@ function hit(t, dmg, src, crit) {
   if (t.hp === 0) {
     t.tx = t.ty = null; t.target = null; t.jx = t.jy = 0;
     if (t.enemy) { t.respawn = RESPAWN; onKill(t, src); }
+    else if (t.onDeath) t.onDeath();          // Einheit/Gebäude (econ.js, army.js)
     else { t.dead = HERO_RESPAWN; sfx('lose'); }
   }
   floats.push({ x: t.x, y: t.y, h: 20, t: 0.8, txt: '-' + dmg + (crit ? '!' : ''), c: crit ? 14 : t.enemy ? 15 : 6 });   // Gegner: weiß, Held: rot, kritisch: gelb

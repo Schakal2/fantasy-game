@@ -280,9 +280,12 @@ function drawItems() {
   const h = sel;
   // Gold oben in der Mitte
   g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = 'bold 15px monospace';
-  g.fillStyle = PAL[0]; g.fillRect(W / 2 - 46, 8, 92, 24);
-  g.fillStyle = PAL[14]; g.beginPath(); g.arc(W / 2 - 30, 20, 6, 0, 7); g.fill();
-  g.fillText(gold, W / 2 + 6, 21);
+  if (typeof drawRes === 'function') drawRes();       // Holz, Gold, Nahrung, Einheiten (econ.js)
+  else {
+    g.fillStyle = PAL[0]; g.fillRect(W / 2 - 46, 8, 92, 24);
+    g.fillStyle = PAL[14]; g.beginPath(); g.arc(W / 2 - 30, 20, 6, 0, 7); g.fill();
+    g.fillText(gold, W / 2 + 6, 21);
+  }
   for (let i = 0; i < INV; i++) {
     const [x, y] = slotPos(i);
     g.fillStyle = PAL[0]; g.fillRect(x - 1, y - 1, SLOT + 2, SLOT + 2);

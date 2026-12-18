@@ -496,14 +496,14 @@ Als Spieler will ich Holz, Gold und Nahrung sammeln, damit ich bauen kann.
 - [ ] Oben: Holz, Gold, Nahrung (und Einheiten/Grenze)
 - [ ] Goldmine in der Nähe des Lagers
 
-Status: offen
+Status: in Arbeit (gebaut, wartet auf Test)
 
 ### WI2 Haupthaus und Arbeiter
 Als Spieler will ich Arbeiter ausbilden, damit sie für mich sammeln.
 - [ ] Im Lager steht ein Haupthaus; antippen → „Arbeiter“ (50 Nahrung, 10 s)
 - [ ] Arbeiter auf Wald tippen → fällt Holz; auf Goldmine → baut Gold ab; bringt es selbst zum Haupthaus
 
-Status: offen
+Status: in Arbeit (gebaut, wartet auf Test)
 
 ### WI3 Gebäude bauen
 Als Spieler will ich Gebäude auf das Raster setzen, damit meine Basis wächst.
@@ -512,7 +512,7 @@ Als Spieler will ich Gebäude auf das Raster setzen, damit meine Basis wächst.
 - [ ] Bauernhof: +1 Nahrung alle 2 s, +5 Einheiten-Grenze · Turm: schießt Gegner in Reichweite
 - [ ] Basis wird gespeichert
 
-Status: offen
+Status: in Arbeit (gebaut, wartet auf Test)
 
 ---
 
