@@ -1,7 +1,7 @@
 // Fantasy – Stufe 1. Reines JS + Canvas, kein Build.
 'use strict';
 
-const VERSION = 'v0.25';
+const VERSION = 'v0.26';
 
 // DawnBringer 16 (freie Palette). Index -> Farbe.
 const PAL = ['#140c1c', '#442434', '#30346d', '#4e4a4e', '#854c30', '#346524', '#d04648', '#757161',
@@ -247,7 +247,7 @@ const VIEW_TILES = 10;   // Standard-Zoom: so viele Kacheln auf der kurzen Bilds
 let sel = hero;          // gewählter Held
 const cam = { x: hero.x, y: hero.y, zoom: 1, fly: 0 };   // fly > 0: Kamera fliegt gerade zum Held
 const zDef = () => Math.min(W, H) / (VIEW_TILES * T);
-const zMin = () => Math.min(W / (MW * T), H / (MH * T));    // ganze Karte passt auf den Schirm
+const zMin = () => Math.min(W / (MW * T), H / (MH * T)) * (R3 ? 0.88 : 1);   // ganze Karte passt auf den Schirm (3D: vorderer Rand ist breiter)
 const zMax = () => zDef() * 2;
 const following = () => cam.zoom >= (zMin() + zDef()) / 2;
 cam.zoom = zDef();
@@ -560,16 +560,17 @@ cv.addEventListener('pointerdown', e => {
 });
 cv.addEventListener('pointermove', e => {
   const p = ptrs.get(e.pointerId); if (!p) return;
-  const dx = e.clientX - p.x, dy = e.clientY - p.y;
   p.x = e.clientX; p.y = e.clientY;
   if (Math.hypot(p.x - p.sx, p.y - p.sy) > 12) p.moved = true;
   if (joy && joy.id === e.pointerId) { joy.x = p.x; joy.y = p.y; }
   else if (pinch && ptrs.size === 2) {
     const [a, b] = [...ptrs.values()];
     zoomAt(pinch.zoom * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d, (a.x + b.x) / 2, (a.y + b.y) / 2);
+    for (const q of ptrs.values()) { q.lx = q.x; q.ly = q.y; }
   } else if (ptrs.size === 1 && p.moved && !following()) {
-    const [ax, ay] = toWorld(p.x - dx, p.y - dy), [bx, by] = toWorld(p.x, p.y);
-    cam.x += ax - bx; cam.y += ay - by; clampCam();                  // Karte schieben: Boden klebt am Finger
+    const [ax, ay] = toWorld(p.lx ?? p.sx, p.ly ?? p.sy), [bx, by] = toWorld(p.x, p.y);
+    cam.x += ax - bx; cam.y += ay - by; clampCam();                  // Karte schieben: Boden klebt am Finger (ab Berührungspunkt)
+    p.lx = p.x; p.ly = p.y;
   }
 });
 function endPtr(e) {

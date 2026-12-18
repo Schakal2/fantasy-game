@@ -265,7 +265,7 @@ Als Spieler will ich in 3D wie bisher hinein- und herauszoomen und die Karte sch
 - [ ] Ganz heraus: ganze Karte sichtbar; Wischen schiebt die Karte unter dem Finger mit
 - [ ] Auswahl-Ring und Tipp-Markierung liegen flach auf dem Boden
 
-Status: offen
+Status: in Arbeit (gebaut, wartet auf Test)
 
 ### 3D5 Pixel-Look
 Als Spieler will ich die 3D-Welt grob gepixelt sehen, damit der Demoscene-Stil bleibt.
