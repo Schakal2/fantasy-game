@@ -201,7 +201,7 @@ Als Spieler will ich einen einheitlichen Pixel-Look, damit das Spiel wie aus ein
 - [ ] Alle Farben aus einer 16-Farben-Palette (DawnBringer 16, frei nutzbar)
 - [ ] Im Repo liegt keine Bilddatei
 
-Status: offen
+Status: in Arbeit (gebaut, wartet auf Test)
 
 ### V2 Treffer-Effekt
 Als Spieler will ich bei jedem Treffer ein Aufblitzen und eine Schadenszahl sehen, damit sich Schläge spürbar anfühlen.
