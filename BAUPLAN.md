@@ -698,7 +698,9 @@ Als Spieler will ich zwischen Warcraft-3- und LoL-Proportionen wechseln, damit i
 - [ ] LoL: feinere 3D-Auflösung, damit kleine Figuren lesbar bleiben; Lebensbalken und Markierungen passen sich an
 - [ ] Bildrate im Test-Browser bleibt ≥ 55 FPS
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: getestet (OK von Julian am 2026-12-18: „Fürs Handy ist WC3 schon besser. Aber ja, beide sind super“)
+
+*Entscheidung (Julian): WC3 bleibt Standard, der Schalter bleibt.*
 
 *Entscheidungen beim Bauen (Epics 17–20, von mir, begründet):*
 - *Armee-Rasse = Rasse von Held 1 (eine Basis, eine Rasse – einfacher). Gegner bleibt die Orkhorde.*
