@@ -1,7 +1,7 @@
 // Fantasy – Stufe 1. Reines JS + Canvas, kein Build.
 'use strict';
 
-const VERSION = 'v0.27';
+const VERSION = 'v0.28';
 
 // DawnBringer 16 (freie Palette). Index -> Farbe.
 const PAL = ['#140c1c', '#442434', '#30346d', '#4e4a4e', '#854c30', '#346524', '#d04648', '#757161',
@@ -364,7 +364,7 @@ function checkEnd() {
 // Neustart: alle Figuren zurück an ihren Startplatz, volles Leben.
 function restart() {
   for (const u of [...heroes, ...enemies]) {
-    [u.x, u.y] = u.home; u.hp = u.maxHp; u.flash = 0; u.tx = u.ty = u.target = null; u.cool = u.swing = 0; u.jx = u.jy = 0;
+    [u.x, u.y] = u.home; u.pathKey = null; u.hp = u.maxHp; u.flash = 0; u.tx = u.ty = u.target = null; u.cool = u.swing = 0; u.jx = u.jy = 0;
   }
   over = null; marker = null; cam.fly = 1.2;
 }
@@ -482,22 +482,74 @@ function moveUnit(u, dt) {
   if (u.jx || u.jy) return moveJoy(u, dt);
   if (u.tx === null) return;
   u.moving = true;
-  const dx = u.tx - u.x, dy = u.ty - u.y, d = Math.hypot(dx, dy);
   const step = u.speed * dt;
   u.anim += dt;
-  if (Math.abs(dx) > 0.2 * d) u.face = dx < 0 ? -1 : 1;
-  if (d <= step) { u.x = u.tx; u.y = u.ty; u.tx = u.ty = null; return; }
-  const nx = u.x + dx / d * step, ny = u.y + dy / d * step;
+  // Wegsuche: Wegpunkte zum Ziel (neu berechnen, wenn das Ziel auf eine andere Kachel wandert).
+  const key = tileKey(u.tx, u.ty);
+  if (u.pathKey !== key) { u.path = findPath(u.x, u.y, u.tx, u.ty); u.pathKey = key; }
+  const last = u.path.length ? u.path[u.path.length - 1] : null;
+  if (last && last.goal) { last[0] = u.tx; last[1] = u.ty; }     // Ziel bewegt sich innerhalb der Kachel (z. B. Gegner)
+  const wp = u.path[0];
+  if (!wp) { u.tx = u.ty = null; u.pathKey = null; return; }
+  const ex = wp[0] - u.x, ey = wp[1] - u.y, d = Math.hypot(ex, ey);
+  if (Math.abs(ex) > 0.2 * d) u.face = ex < 0 ? -1 : 1;
+  if (d <= step) { u.x = wp[0]; u.y = wp[1]; u.path.shift(); if (!u.path.length) { u.tx = u.ty = null; u.pathKey = null; } return; }
+  const nx = u.x + ex / d * step, ny = u.y + ey / d * step;
   // Wasser/Fels: stehen bleiben statt zittern (Ziel verwerfen). Füße links und rechts prüfen.
-  if (!walkable(tileAt(nx - 4, ny)) || !walkable(tileAt(nx + 4, ny))) { u.tx = u.ty = null; return; }
+  if (!free(nx, ny)) { u.tx = u.ty = null; u.pathKey = null; return; }
   u.x = nx; u.y = ny;
+}
+// ---------- Wegsuche (A* auf den Kacheln, 8 Richtungen, keine Ecken schneiden) ----------
+const free = (x, y) => walkable(tileAt(x - 4, y)) && walkable(tileAt(x + 4, y));   // Füße links und rechts
+const tileKey = (x, y) => Math.floor(x / T) + Math.floor(y / T) * MW;
+const walkT = (tx, ty) => tx >= 0 && ty >= 0 && tx < MW && ty < MH && walkable(map[ty * MW + tx]);
+// Gerade Linie frei? (für Abkürzungen zwischen Wegpunkten)
+function lineFree(ax, ay, bx, by) {
+  const n = Math.ceil(Math.hypot(bx - ax, by - ay) / 3);
+  for (let i = 1; i <= n; i++) if (!free(ax + (bx - ax) * i / n, ay + (by - ay) * i / n)) return false;
+  return true;
+}
+function findPath(sx, sy, gx, gy) {
+  if (lineFree(sx, sy, gx, gy)) return [Object.assign([gx, gy], { goal: true })];
+  const s = tileKey(sx, sy), gtx = Math.floor(gx / T), gty = Math.floor(gy / T);
+  const h = i => { const dx = Math.abs(i % MW - gtx), dy = Math.abs((i / MW | 0) - gty); return Math.max(dx, dy) + 0.41 * Math.min(dx, dy); };
+  const gs = new Float32Array(MW * MH).fill(1e9), from = new Int32Array(MW * MH).fill(-1), done = new Uint8Array(MW * MH);
+  const open = [s]; gs[s] = 0;
+  let best = s;
+  while (open.length) {
+    let bi = 0; for (let i = 1; i < open.length; i++) if (gs[open[i]] + h(open[i]) < gs[open[bi]] + h(open[bi])) bi = i;
+    const c = open[bi]; open[bi] = open[open.length - 1]; open.pop();
+    if (done[c]) continue; done[c] = 1;
+    if (h(c) < h(best)) best = c;
+    if (h(c) === 0) break;
+    const cx = c % MW, cy = c / MW | 0;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      if (!dx && !dy) continue;
+      const nx = cx + dx, ny = cy + dy;
+      if (!walkT(nx, ny) || (dx && dy && (!walkT(cx + dx, cy) || !walkT(cx, cy + dy)))) continue;
+      const n = ny * MW + nx, g2 = gs[c] + (dx && dy ? 1.41 : 1);
+      if (g2 < gs[n]) { gs[n] = g2; from[n] = c; open.push(n); }
+    }
+  }
+  // Kacheln zurückverfolgen -> Mittelpunkte; Ziel nur übernehmen, wenn erreichbar, sonst nächster Punkt.
+  const pts = [];
+  for (let c = best; c !== s && c >= 0; c = from[c]) pts.unshift([(c % MW) * T + T / 2, (c / MW | 0) * T + T / 2]);
+  if (best === gty * MW + gtx && free(gx, gy)) pts.push(Object.assign([gx, gy], { goal: true }));
+  // Abkürzen: Wegpunkte überspringen, solange die gerade Linie frei ist.
+  const out = []; let px = sx, py = sy, i = 0;
+  while (i < pts.length) {
+    let j = pts.length - 1;
+    while (j > i && !lineFree(px, py, pts[j][0], pts[j][1])) j--;
+    out.push(pts[j]); [px, py] = pts[j]; i = j + 1;
+  }
+  return out;
 }
 // Joystick: jx/jy = Richtung * Stärke (0..1). Hindernis: stehen bleiben.
 function moveJoy(u, dt) {
   u.tx = u.ty = null;
   const nx = u.x + u.jx * u.speed * dt, ny = u.y + u.jy * u.speed * dt;
   if (Math.abs(u.jx) > 0.2 * Math.hypot(u.jx, u.jy)) u.face = u.jx < 0 ? -1 : 1;
-  if (!walkable(tileAt(nx - 4, ny)) || !walkable(tileAt(nx + 4, ny))) return;
+  if (!free(nx, ny)) return;
   u.anim += dt * Math.hypot(u.jx, u.jy); u.moving = true;
   u.x = nx; u.y = ny;
 }

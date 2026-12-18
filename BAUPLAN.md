@@ -276,6 +276,68 @@ Status: in Arbeit (gebaut, wartet auf Test)
 
 ---
 
+## Epic 8 – Stufe 2: Held wie LoL (Welt wie WoW)
+*Freigegeben 2026-12-18 („Bau alles“). Entscheidung: Die Welt ist dauerhaft wie in WoW (Stufe 2a). Deshalb ersetzt Wiederbelebung im Lager das Rundenende aus C4 (kein „Sieg/Niederlage“-Bild mehr), und Gegner tauchen nach einer Zeit wieder auf. Alle Werte stehen in Tabellen im Code (Grundlage für faires Balancing).*
+
+### W1 Wegsuche
+Als Spieler will ich, dass mein Held um Felsen und Wasser herumläuft, damit ich nicht hängen bleibe.
+- [ ] Tippen hinter einen Fels → Held läuft außen herum (A*-Suche auf den Kacheln)
+- [ ] Ziel im Wasser/Fels → Held läuft so nah wie möglich heran
+- [ ] Gilt auch beim Angreifen
+
+Status: in Arbeit (gebaut, wartet auf Test)
+
+### G1 Gegner-Lager in der Welt
+Als Spieler will ich verschiedene Gegner fest in der Welt finden, damit es etwas zu erkunden gibt.
+- [ ] 4 Gegnertypen: Wolf (schnell, schwach), Goblin-Schütze (schießt aus Entfernung), Ork, Troll (stark)
+- [ ] Mehrere Lager auf der Karte, je 1–3 Gegner
+- [ ] Gegner greift an, wenn man nahe kommt, verfolgt und kehrt zu weit weg zurück (heilt sich dabei)
+- [ ] Besiegte Gegner tauchen nach 30 s wieder auf
+
+Status: offen
+
+### G2 Lager und Wiederbelebung
+Als Spieler will ich nach dem Tod im Lager wiederbelebt werden, damit die Welt weiterläuft.
+- [ ] Lager mit Lagerfeuer am Start
+- [ ] Held bei 0 Leben: fällt um, nach 5 s steht er im Lager mit vollem Leben
+- [ ] Im Lager heilt man schnell
+
+Status: offen
+
+### L1 Erfahrung und Level
+Als Spieler will ich durch Kämpfe stärker werden, damit sich Fortschritt lohnt.
+- [ ] Erfahrung für jeden besiegten Gegner (für alle Helden in der Nähe)
+- [ ] Level-Aufstieg mit Lichtsäule und Ton, Level steht am Porträt
+- [ ] Werte steigen pro Level laut Tabelle; Levelgrenze 10 (Kapitel 1)
+
+Status: offen
+
+### F1 Fähigkeiten Q W E R
+Als Spieler will ich vier Fähigkeiten einsetzen, damit Kämpfe taktisch werden.
+- [ ] Q Hieb (starker Schlag), W Schlachtruf (heilt Helden in der Nähe), E Ansturm (Sprung zum Gegner), R Wirbelwind (ab Level 6, Schaden rundum)
+- [ ] Mana: Fähigkeiten kosten Mana, Mana lädt sich auf, blauer Balken
+- [ ] Handy: vier Knöpfe unten rechts; PC: Tasten Q W E R
+- [ ] Abklingzeit sichtbar (Knopf dunkel mit Sekunden)
+
+Status: offen
+
+### I1 Gold, Beute und Inventar
+Als Spieler will ich Gold und Gegenstände sammeln, damit mein Held besser wird.
+- [ ] Gegner lassen Gold fallen; manchmal eine Truhe mit Gegenstand
+- [ ] Inventar mit 6 Plätzen pro Held; Tränke per Antippen benutzen, Ausrüstung wirkt sofort
+- [ ] Händler im Lager: antippen → Laden, Gegenstände kaufen
+
+Status: offen
+
+### P1 Speichern
+Als Spieler will ich, dass mein Fortschritt bleibt, damit ich später weiterspielen kann.
+- [ ] Level, Erfahrung, Gold und Inventar bleiben nach Neuladen
+- [ ] Im Zahnrad-Menü: „Spielstand löschen“
+
+Status: offen
+
+---
+
 ## Testpakete (je ≤ 10 Min, Details in TESTS.md)
 - **TP1:** G0.1, K1, H1, S1, K2, K3
 - **TP2:** H2, H3, Z1, Z2, Z3
@@ -283,6 +345,7 @@ Status: in Arbeit (gebaut, wartet auf Test)
 - **TP3:** C1–C4
 - **TP4:** V1, V2, A1, A2
 - **TP5:** 3D1–3D5
+- **TP6:** W1, G1, G2, L1, F1, I1, P1
 
 ---
 
