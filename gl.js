@@ -186,6 +186,9 @@ const MODEL = {
   goblin: { s: 1.0, skin: 11, hat: 5, body: 1, legs: 4, arms: 11, blade: 4, grip: 4, weapon: 'bow', hp: 21 },
   troll:  { s: 2.0, skin: 13, hat: null, body: 8, legs: 2, arms: 13, blade: 4, grip: 4, weapon: 'club', tusks: 1, hp: 36 },
   wolf:   { s: 1.1, fur: 7, dark: 3, hp: 16 },
+  spider: { s: 1.2, fur: 1, dark: 0, hp: 12 },
+  ghoul:  { s: 1.5, skin: 10, hat: null, body: 3, legs: 0, arms: 10, blade: 7, grip: 4, weapon: 'club', hp: 27 },
+  golem:  { s: 2.3, skin: 7, hat: 3, body: 7, legs: 3, arms: 7, blade: 3, grip: 3, weapon: 'club', hp: 42 },
   chief:   { s: 2.2, skin: 11, hat: 6, body: 1, legs: 0, arms: 11, blade: 10, grip: 4, weapon: 'axe', tusks: 1, hp: 40 },
   captain: { s: 1.35, skin: 12, hat: 10, body: 9, legs: 3, arms: 9, blade: 15, grip: 4, weapon: 'sword', hp: 28 },
   scout:    { s: 1.15, skin: 12, hat: 5, body: 5, legs: 4, arms: 5, blade: 4, grip: 4, weapon: 'bow', hp: 24 },
@@ -211,6 +214,17 @@ function unitMesh(m, u, tc) {
   for (let i = 0; i < 8; i++) { const a = -i * Math.PI / 4; sh.push([u.x + Math.cos(a) * 3.2 * S, 0.1, u.y + Math.sin(a) * 2.4 * S]); }
   for (let i = 1; i < 7; i++) m.tri(sh[0], sh[i], sh[i + 1], 0, true);
   const step = u.moving ? Math.sin(u.anim * 12) * 0.6 : 0;
+  if (u.kind === 'spider') {                                                  // Moorspinne: flacher Körper, 8 Beine
+    for (let i = 0; i < 4; i++) for (const sd of [-1, 1]) {
+      const lx = -3 + i * 2, k = (i % 2 ? 1 : -1) * sd;
+      m.tbox(lx - 0.5, 0, sd > 0 ? 1.5 : -6, lx + 0.5, 3.5, sd > 0 ? 6 : -1.5, col(M.dark), rot(lx, 3, step * k));
+    }
+    m.tbox(-5, 2.5, -2.5, 1, 6.5, 2.5, col(M.fur), place);                     // Hinterleib
+    m.tbox(1, 2.5, -1.8, 4.5, 5.5, 1.8, col(M.fur), place);                    // Kopf
+    m.tbox(-4, 6.5, -1, -1, 7, 1, col(11), place);                             // grüner Streifen (giftig)
+    m.tbox(4.2, 4.2, -1.2, 4.8, 5, -0.4, col(6), place); m.tbox(4.2, 4.2, 0.4, 4.8, 5, 1.2, col(6), place);
+    return;
+  }
   if (u.kind === 'wolf') {                                                    // Wolf: vier Beine, Schnauze, Schwanz
     for (const [lx, lz, k] of [[3, 1, 1], [3, -2, -1], [-3, 1, -1], [-3, -2, 1]]) m.tbox(lx - 0.8, 0, lz, lx + 0.8, 4, lz + 1, col(M.dark), rot(lx, 4, step * k));
     m.tbox(-4.5, 3.5, -2, 4.5, 7.5, 2, col(M.fur), place);

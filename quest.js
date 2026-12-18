@@ -251,7 +251,7 @@ function drawMinimap() {
   g.globalAlpha = 0.6; g.strokeStyle = PAL[15]; g.lineWidth = 1; g.beginPath();
   [[0, 0], [W, 0], [W, H], [0, H]].forEach(([sx, sy], i) => { const [wx, wy] = toWorld(sx, sy); const px = Math.max(x, Math.min(x + MM, x + wx * k)), py = Math.max(y, Math.min(y + MMH, y + wy * k)); i ? g.lineTo(px, py) : g.moveTo(px, py); });
   g.closePath(); g.stroke(); g.globalAlpha = 1;
-  dot(CAMP[0], CAMP[1], 9, 5);
+  for (const c of CAMPS) dot(c[0], c[1], 9, 5);
   for (const e of enemies) if (e.hp > 0) dot(e.x, e.y, 6, e === boss ? 6 : 2);
   const t = questTarget();
   if (t && blink) dot(t.x, t.y, t === boss ? 6 : 14, 7);

@@ -1,7 +1,7 @@
 // Fantasy – Stufe 1. Reines JS + Canvas, kein Build.
 'use strict';
 
-const VERSION = 'v0.44';
+const VERSION = 'v0.45';
 
 // DawnBringer 16 (freie Palette). Index -> Farbe.
 const PAL = ['#140c1c', '#442434', '#30346d', '#4e4a4e', '#854c30', '#346524', '#d04648', '#757161',
@@ -67,7 +67,7 @@ function genMap() {
   for (let y = 0; y < MH; y++) for (let x = FW; x < MW; x++) {
     const ex = Math.min(x - FW, MW - 1 - x) / 6, ey = Math.min(y, MH - 1 - y) / 6;
     const h = fbm(x / 8, y / 8, SEED + 500) * (0.55 + 0.45 * Math.min(1, ex, ey)), m = fbm(x / 5, y / 5, SEED + 599);
-    map[y * MW + x] = h < 0.34 ? WATER : h > 0.66 ? ROCK : m > 0.56 ? DEAD : SWAMP;
+    map[y * MW + x] = h < 0.34 ? WATER : h > 0.66 ? ROCK : m > 0.6 ? DEAD : SWAMP;
   }
   for (let y = 0; y < MH; y++) for (const x of [FW - 1, FW, FW + 1]) map[y * MW + x] = WATER;   // Fluss: durchgehend 3 Kacheln breit
   // Furt (WE2): die Zeile nahe der Mitte mit dem kürzesten Wasserweg, 2 Kacheln breit.
@@ -196,6 +196,10 @@ const STATS = {
   goblin: { hp: 50,  speed: 40, dmg: 8,  range: 64, cd: 1.4, xp: 20, gold: 4 },    // Schütze: Pfeile aus Entfernung
   orc:    { hp: 150, speed: 40, dmg: 12, range: 16, cd: 1.0, xp: 40, gold: 8 },    // allein auf Level 1 kaum zu schaffen
   troll:  { hp: 320, speed: 32, dmg: 20, range: 18, cd: 1.6, xp: 90, gold: 15 },   // stark, langsam
+  // Sumpf (WE3), Level 5–10
+  spider: { hp: 140, speed: 62, dmg: 10, range: 14, cd: 0.9, xp: 45, gold: 6, poison: 4 },   // schnell, Gift: 4 Schaden/s für 4 s
+  ghoul:  { hp: 380, speed: 34, dmg: 22, range: 16, cd: 1.3, xp: 70, gold: 10 },   // Moorleiche: zäh
+  golem:  { hp: 900, speed: 28, dmg: 38, range: 20, cd: 1.8, xp: 180, gold: 30 },  // Sumpfgolem: Elite
 };
 const AGGRO = 48;          // Gegner greift an, wenn ein Held so nah kommt (Welt-Pixel)
 const LEASH = 128;         // so weit verfolgt er, dann kehrt er heim und heilt sich
@@ -246,7 +250,7 @@ const SPR_ORC = [
   '...0XX0..0XX0...',
   '...0000..0000...',
 ];
-const SPR_COL = { wolf: [7, 3], goblin: [11, 5], orc: [11, 1], troll: [13, 8] };   // 2D-Ansicht: Farbtausch des Ork-Bildes
+const SPR_COL = { wolf: [7, 3], goblin: [11, 5], orc: [11, 1], troll: [13, 8], spider: [1, 0], ghoul: [10, 3], golem: [7, 3] };   // 2D-Ansicht: Farbtausch des Ork-Bildes
 const spriteCache = {};
 function makeEnemy(kind, x, y) {
   const st = STATS[kind], img = spriteCache[kind] || (spriteCache[kind] = makeSprite(SPR_ORC, ...SPR_COL[kind]));
@@ -254,6 +258,10 @@ function makeEnemy(kind, x, y) {
 }
 // Lager (Start): Lagerfeuer beim roten Held. Hier steht man nach dem Tod wieder auf.
 const CAMP = [hero.x + 12, hero.y - 6];
+// Zweites Lager am Sumpfrand, gleich hinter der Furt (WE3).
+const CAMP2 = (() => { const [x, y] = findTile(SWAMP, Math.round(FORD_AT[0] / T) + 5, Math.round(FORD_AT[1] / T) - 1); return [x, y]; })();
+const CAMPS = [CAMP, CAMP2];
+const nearCamp = u => CAMPS.reduce((a, c) => Math.hypot(u.x - c[0], u.y - c[1]) < Math.hypot(u.x - a[0], u.y - a[1]) ? c : a);
 // Fester Ork: ein paar Kacheln rechts unterhalb vom Lager (bekannt aus Stufe 1).
 const orc = makeEnemy('orc', ...findTile(GRASS, (FW >> 1) + 6, (MH >> 1) + 4));
 const enemies = [orc];
@@ -274,6 +282,18 @@ const enemies = [orc];
       const [ex, ey] = findTile(GRASS, tx + [0, 1, -1][i], ty + [0, 1, 1][i]);
       enemies.push(makeEnemy(kind, ex, ey));
     });
+  }
+  // Sumpf (WE3): je weiter von der Furt, desto stärker.
+  const sc = [CAMP2];
+  for (let k = 0; k < 600 && sc.length < 12; k++) {
+    const tx = FW + 3 + ((hash2(k, 1, SEED + 41) * (MW - FW - 4)) | 0), ty = (hash2(k, 2, SEED + 41) * MH) | 0;
+    if (map[ty * MW + tx] !== SWAMP) continue;
+    const x = tx * T + 8, y = ty * T + 8, d = Math.hypot(x - CAMP2[0], y - CAMP2[1]) / T;
+    if (d < 6 || !sc.every(([a, b]) => Math.hypot(a - x, b - y) > 6 * T)) continue;
+    sc.push([x, y]);
+    const r = hash2(k, 3, SEED + 41);
+    const group = d < 16 ? ['spider', 'spider'].slice(0, 1 + (r > 0.4)) : d < 30 || r < 0.5 ? (r > 0.5 ? ['ghoul', 'spider'] : ['ghoul']) : ['golem'];
+    group.forEach((kind, i) => enemies.push(makeEnemy(kind, ...findTile(SWAMP, tx + [0, 1, -1][i], ty + [0, 1, 1][i]))));
   }
 })();
 
@@ -376,7 +396,7 @@ function drawUI() {
 function draw3d() {
   const m = new Mesh();
   for (const u of alive()) unitMesh(m, u, u.tc || [9, 1]);   // Besiegte verschwinden
-  campMesh(m, CAMP[0], CAMP[1], performance.now() / 1000);
+  for (const c of CAMPS) campMesh(m, c[0], c[1], performance.now() / 1000);
   for (const a of shots) arrowMesh(m, a);
   rpgMesh(m);
   R3.draw(m);
@@ -496,12 +516,18 @@ function updateShots(dt) {
 function life(h, dt) {
   if (h.hp <= 0) {
     if ((h.dead -= dt) <= 0) {
-      [h.x, h.y] = [CAMP[0] - 10 + 20 * heroes.indexOf(h), CAMP[1] + 12]; h.hp = h.maxHp; h.pathKey = null; h.flash = 0;
+      const c = nearCamp(h);                       // näheres Lager (WE3)
+      [h.x, h.y] = [c[0] - 10 + 20 * heroes.indexOf(h), c[1] + 12]; h.hp = h.maxHp; h.pathKey = null; h.flash = 0; h.poison = 0;
       if (h === sel) cam.fly = 1.2;
     }
     return;
   }
-  if (Math.hypot(h.x - CAMP[0], h.y - CAMP[1]) < CAMP_R) h.hp = Math.min(h.maxHp, h.hp + 15 * dt);
+  const c = nearCamp(h);
+  if (Math.hypot(h.x - c[0], h.y - c[1]) < CAMP_R) { h.hp = Math.min(h.maxHp, h.hp + 15 * dt); h.poison = 0; }
+  if (h.poison > 0) {                              // Gift der Moorspinne: 1 Treffer pro Sekunde
+    h.poison -= dt; h.pt = (h.pt || 0) + dt;
+    if (h.pt >= 1) { h.pt -= 1; hit(h, h.poisonDmg, null); }
+  }
 }
 // ---------- Ton (ZzFX, MIT, siehe CREDITS.md) ----------
 // Handys erlauben Ton erst nach einer Berührung: beim ersten Tipp den Audio-Kontext wecken.
@@ -537,6 +563,7 @@ function hit(t, dmg, src, crit) {
   if (t.hp <= 0) return;
   if (!t.enemy && t.armor) dmg = Math.max(1, Math.round(dmg * (1 - t.armor / 100)));   // Rüstungs-Talente
   if (t.enemy && src && src.leech) src.hp = Math.min(src.maxHp, src.hp + dmg * src.leech / 100);   // Lebensraub
+  if (!t.enemy && src && src.st && src.st.poison) { t.poison = 4; t.poisonDmg = src.st.poison; }   // Gift (WE3)
   t.hp = Math.max(0, t.hp - dmg);
   t.flash = 0.1;
   sfx(t.enemy ? 'swing' : 'hurt');

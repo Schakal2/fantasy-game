@@ -446,7 +446,7 @@ Als Spieler will ich im Sumpf neue, stärkere Gegner treffen, damit Level 5–10
 - [ ] Neue Gegner: Moorspinne (schnell, giftig), Moorleiche (zäh), Sumpfgolem (Elite)
 - [ ] Zweites Lager am Sumpfrand: dort steht man nach dem Tod wieder auf, wenn es näher liegt
 
-Status: offen
+Status: in Arbeit (gebaut, wartet auf Test)
 
 ### WE4 Kapitel 2
 Als Spieler will ich eine zweite Quest-Kette mit Boss, damit die Geschichte weitergeht.
