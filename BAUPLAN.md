@@ -738,7 +738,7 @@ Als Spieler will ich Q/W/E mit dem Daumen zielen, damit Kämpfe Können brauchen
 - [ ] Geschosse fliegen gerade und treffen nur, was im Weg ist (man kann ausweichen)
 - [ ] PC: Maus zeigt die Richtung
 
-Status: offen
+Status: in Arbeit (gebaut, wartet auf Test)
 
 ### LM1 Städte zum Angreifen
 Als Spieler will ich feindliche Städte in der Welt, damit ich ein Ziel für Schlachten habe.

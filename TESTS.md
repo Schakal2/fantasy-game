@@ -306,3 +306,12 @@ Stories: TR1–TR3 · Erwartete Version: **v0.59** oder höher
 - [ ] 17.4 (TR2) „Alles ablegen“ legt Ersatz-Ausrüstung in die Truhe, Tränke bleiben. Truhe antippen holt in den Rucksack
 - [ ] 17.5 (TR3) „Set 1 speichern“, andere Teile anlegen, „Set 1 anlegen“ → alte Teile kommen zurück (aus Rucksack oder Truhe)
 - [ ] 17.6 Neu laden → Truhe, Sets und Angelegtes sind noch so; Held 2 hat eigene Sets, teilt aber die Truhe
+
+## TP18 – Fähigkeiten zielen (ca. 5 Min)
+Stories: ZF1 · Erwartete Version: **v0.60** oder höher
+- [ ] 18.1 Q-Knopf gedrückt halten und wegziehen → am Boden erscheint eine weiße Bahn in Zugrichtung; loslassen → Schuss fliegt gerade dorthin
+- [ ] 18.2 Daneben zielen → Schuss fliegt vorbei (Gegner kann ausweichen); Krieger-Hieb gezielt ohne Gegner vorne → „Daneben“
+- [ ] 18.3 E ziehen: Krieger stürmt in die Richtung und trifft den ersten Gegner; Jäger/Magier springen in die Richtung
+- [ ] 18.4 R ziehen (Pfeilhagel/Meteor): roter Kreis; je weiter gezogen, desto weiter weg
+- [ ] 18.5 Kurz tippen → wie bisher automatisch aufs nächste Ziel. W (Heilen/Frost) wirkt immer rundum
+- [ ] 18.6 PC: Maus auf eine Stelle, Taste Q/E/R → zielt dorthin

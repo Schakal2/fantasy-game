@@ -4,7 +4,7 @@ const STASH = 24, CHEST_R = 40, SETS = 3;
 let stash = [];                                    // Gegenstände in der Truhe
 for (const h of heroes) h.sets = [null, null, null];
 const campChest = { x: CAMP[0] - 20, y: CAMP[1] + 24 };   // südwestlich vom Feuer, frei von Händler und Hauptmann
-const chests = () => [campChest, ...structures.filter(b => b.type === 'hall' && b.built >= 1).map(b => ({ x: b.x + 22, y: b.y + 20 }))];
+const chests = () => [campChest, ...structures.filter(b => b.type === 'hall' && b.built >= 1).map(b => ({ x: b.x + 4, y: b.y + 28 }))];
 const chestAt = (wx, wy) => chests().find(c => Math.abs(wx - c.x) < 9 && wy > c.y - 14 && wy < c.y + 6);
 const nearChest = h => chests().some(c => dist(h, c) <= CHEST_R);
 let gearWin = false;

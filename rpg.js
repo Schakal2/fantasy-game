@@ -92,13 +92,25 @@ const foeIn = (h, r) => h.target && h.target.enemy && h.target.hp > 0 && dist(h,
 function say(h, txt) { floats.push({ x: h.x, y: h.y, h: 30, t: 0.9, txt, c: 10 }); }
 // Blickrichtung des Helden (3D: Drehung der Figur, 2D: links/rechts).
 const facing = h => h.rd ?? (h.face > 0 ? 0 : Math.PI);
-function cast(k, h = sel) {
+// ZF1: aim = {a: Winkel in der Welt, f: 0..1 Zugweite} – gezielt statt automatisch.
+const LINE_R = 9;                                   // so nah muss ein Gegner an der Flugbahn sein
+function lineFoe(h, a, len) {                       // erster Gegner auf einer geraden Linie vor dem Held
+  let best = null, bd = len + 1; const c = Math.cos(a), s = Math.sin(a);
+  for (const e of enemies) if (e.hp > 0) { const dx = e.x - h.x, dy = e.y - h.y, along = dx * c + dy * s, side = Math.abs(-dx * s + dy * c); if (along > -4 && along < bd && side < LINE_R) { best = e; bd = along; } }
+  return best;
+}
+function cast(k, h = sel, aim = null) {
   const S = skillsOf(h)[k];
   if (h.hp <= 0) return;
   if (h.lvl < S.lvl) return say(h, 'ab Level ' + S.lvl);
   if (h.cds[k] > 0) return;
   if (h.mana < S.mana) return say(h, 'Kein Mana');
-  if (S.type === 'strike') {                          // starker Schlag / Schuss aufs Ziel
+  if (S.type === 'strike' && aim) {                   // ZF1: gezielt – Geschoss fliegt gerade, Nahkampf trifft vorne
+    const [d, crit] = roll(h, S.dmg, k);
+    if (h.range > 30) shots.push({ x: h.x, y: h.y, h: 10, t: { x: h.x + Math.cos(aim.a) * 99, y: h.y + Math.sin(aim.a) * 99, hp: 1 }, line: { a: aim.a, left: h.range + 50 }, dmg: d, src: h, crit, c: S.shot || CLASSES[h.cls].shot });
+    else { const t = lineFoe(h, aim.a, 30); if (t) { hit(t, d, h, crit); h.target = t; } else say(h, 'Daneben'); }
+    h.rd = aim.a; h.swing = 0.25;
+  } else if (S.type === 'strike') {                   // starker Schlag / Schuss aufs Ziel
     const t = foeIn(h, h.range + 6);
     if (!t) return say(h, 'Kein Ziel');
     heroAttack(h, t, S.dmg, k, S.shot); h.swing = 0.25; h.target = t;
@@ -111,7 +123,11 @@ function cast(k, h = sel) {
     }
     rings.push({ x: h.x, y: h.y, r: S.r, t: 0.5, c: 11 });
   }
-  if (S.type === 'dash') {                            // Sprung zum Gegner
+  if (S.type === 'dash' && aim) {                     // ZF1: Ansturm in Zugrichtung, trifft den ersten Gegner im Weg
+    let bx = h.x, by = h.y;
+    for (let d = 4; d <= S.r; d += 4) { const x = h.x + Math.cos(aim.a) * d, y = h.y + Math.sin(aim.a) * d; if (!free(x, y)) break; bx = x; by = y; }
+    h.target = null; h.tx = bx; h.ty = by; h.pathKey = null; h.speed = h.baseSpeed * 4; h.dashLine = 0.8; h.rd = aim.a;
+  } else if (S.type === 'dash') {                     // Sprung zum Gegner
     const t = foeIn(h, S.r);
     if (!t) return say(h, 'Kein Ziel');
     h.target = t; h.dash = t; h.speed = h.baseSpeed * 4; h.cool = 0;
@@ -126,15 +142,15 @@ function cast(k, h = sel) {
   }
   if (S.type === 'blink') {                           // Sprung: nach vorn bzw. weg vom nächsten Gegner
     const f = nearestFoe(h, 120);
-    let a = S.away ? (f ? Math.atan2(h.y - f.y, h.x - f.x) : facing(h) + Math.PI) : facing(h);
+    let a = aim ? aim.a : S.away ? (f ? Math.atan2(h.y - f.y, h.x - f.x) : facing(h) + Math.PI) : facing(h);
     let bx = h.x, by = h.y;
     for (let d = 4; d <= S.dist; d += 4) { const x = h.x + Math.cos(a) * d, y = h.y + Math.sin(a) * d; if (!free(x, y)) break; bx = x; by = y; }
     rings.push({ x: h.x, y: h.y, r: 10, t: 0.4, c: 13 }, { x: bx, y: by, r: 10, t: 0.4, c: 13 });
     h.x = bx; h.y = by; h.tx = h.ty = null; h.pathKey = null; if (S.away) h.target = null;
   }
   if (S.type === 'rain') {                            // Flächenschaden auf Ziel / vor dem Held
-    const t = foeIn(h, 120), a = facing(h);
-    const x = t ? t.x : h.x + Math.cos(a) * 40, y = t ? t.y : h.y + Math.sin(a) * 40;
+    const t = aim ? null : foeIn(h, 120), a = aim ? aim.a : facing(h), r = aim ? 20 + 100 * aim.f : 40;
+    const x = t ? t.x : h.x + Math.cos(a) * r, y = t ? t.y : h.y + Math.sin(a) * r;
     h.rain = { x, y, S, k, t: S.time + (S.delay || 0), tick: S.delay || 0 };
     rings.push({ x, y, r: S.r, t: (S.delay || 0) + 0.3, c: 6 });
   }
@@ -152,6 +168,12 @@ function updateSkills(h, dt) {
       const [d, crit] = roll(h, skillsOf(h).E.dmg, 'E'); hit(t, d, h, crit); h.swing = 0.25;
       h.dash = null; h.speed = h.baseSpeed;
     }
+  }
+  if (h.dashLine > 0) {                            // gezielter Ansturm: erster Gegner in Reichweite wird getroffen
+    h.dashLine -= dt;
+    const e = enemies.find(e => e.hp > 0 && dist(e, h) < 12);
+    if (e) { const [d, crit] = roll(h, skillsOf(h).E.dmg, 'E'); hit(e, d, h, crit); h.swing = 0.25; h.target = e; h.dashLine = 0; h.tx = h.ty = null; }
+    if (h.dashLine <= 0 || h.tx === null) { h.dashLine = 0; h.speed = h.baseSpeed; }
   }
   if (h.spin > 0) {                                // Wirbelwind: regelmäßig Schaden rundum
     const S = skillsOf(h).R;
