@@ -1,7 +1,7 @@
 // Fantasy – Stufe 1. Reines JS + Canvas, kein Build.
 'use strict';
 
-const VERSION = 'v0.3';
+const VERSION = 'v0.4';
 
 // DawnBringer 16 (freie Palette). Index -> Farbe.
 const PAL = ['#140c1c', '#442434', '#30346d', '#4e4a4e', '#854c30', '#346524', '#d04648', '#757161',
@@ -155,7 +155,7 @@ function findGrass(tx, ty) {
 }
 function makeHero(tx, ty, X, Y) {
   const [x, y] = findGrass(tx, ty);
-  return { x, y, img: makeSprite(SPR_HERO, X, Y) };   // x/y = Fußpunkt in Welt-Pixeln
+  return { x, y, tx: null, ty: null, speed: 48, img: makeSprite(SPR_HERO, X, Y) };   // x/y = Fußpunkt, tx/ty = Laufziel
 }
 const hero = makeHero(MW >> 1, MH >> 1, 6, 1);         // Rot
 
@@ -179,6 +179,7 @@ function draw() {
   g.setTransform(s, 0, 0, s, ox, oy);
   g.imageSmoothingEnabled = false;
   g.drawImage(mapImg, 0, 0);
+  drawMarker();
   drawUnit(hero);
   drawVersion();
 }
@@ -198,5 +199,45 @@ function frame(now) {
   draw();
   requestAnimationFrame(frame);
 }
-function update(dt) {}
+function update(dt) {
+  moveUnit(hero, dt);
+  if (marker) marker.t -= dt;
+}
+
+// ---------- Laufen ----------
+function moveUnit(u, dt) {
+  if (u.tx === null) return;
+  const dx = u.tx - u.x, dy = u.ty - u.y, d = Math.hypot(dx, dy);
+  const step = u.speed * dt;
+  if (d <= step) { u.x = u.tx; u.y = u.ty; u.tx = u.ty = null; return; }
+  u.x += dx / d * step; u.y += dy / d * step;
+}
+
+// ---------- Eingabe (Pointer Events: Touch und Maus in einem Pfad) ----------
+// Handy: Tippen = laufen. PC: Rechtsklick = laufen (Linksklick bleibt fürs Auswählen frei).
+let marker = null;   // Tipp-Markierung {x, y, t}
+const toWorld = (sx, sy) => [cam.x + (sx - W / 2) / cam.zoom, cam.y + (sy - H / 2) / cam.zoom];
+function command(sx, sy) {
+  const [wx, wy] = toWorld(sx, sy);
+  hero.tx = wx; hero.ty = wy;
+  marker = { x: wx, y: wy, t: 0.6 };
+}
+let down = null;     // Startpunkt eines Fingers, um Tippen von Wischen zu trennen
+cv.addEventListener('pointerdown', e => {
+  if (e.pointerType === 'mouse') { if (e.button === 2) command(e.clientX, e.clientY); return; }
+  down = { x: e.clientX, y: e.clientY, time: performance.now() };
+});
+cv.addEventListener('pointerup', e => {
+  if (e.pointerType === 'mouse' || !down) return;
+  const tap = Math.hypot(e.clientX - down.x, e.clientY - down.y) < 12 && performance.now() - down.time < 500;
+  if (tap) command(e.clientX, e.clientY);
+  down = null;
+});
+function drawMarker() {
+  if (!marker || marker.t <= 0) return;
+  const k = marker.t / 0.6;
+  g.strokeStyle = PAL[14]; g.globalAlpha = k; g.lineWidth = 1;
+  g.beginPath(); g.ellipse(marker.x, marker.y, 3 + 5 * (1 - k), 1.5 + 2.5 * (1 - k), 0, 0, 7); g.stroke();
+  g.globalAlpha = 1;
+}
 requestAnimationFrame(frame);

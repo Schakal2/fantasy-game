@@ -103,7 +103,7 @@ Als Spieler will ich auf die Karte tippen und mein Held läuft dorthin, damit ic
 - [ ] Neuer Tipp während des Laufens ändert das Ziel
 - [ ] PC: Rechtsklick auf die Karte → Held läuft dorthin (kein Kontextmenü)
 
-Status: offen
+Status: in Arbeit (gebaut, wartet auf Test)
 
 *Hinweis: Hindernisse werden in Stufe 1 nicht umlaufen (keine Wegsuche), der Held stoppt davor. Wegsuche = spätere Stufe.*
 
