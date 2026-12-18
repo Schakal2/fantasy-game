@@ -1,7 +1,7 @@
 // Fantasy – Stufe 1. Reines JS + Canvas, kein Build.
 'use strict';
 
-const VERSION = 'v0.10';
+const VERSION = 'v0.11';
 
 // DawnBringer 16 (freie Palette). Index -> Farbe.
 const PAL = ['#140c1c', '#442434', '#30346d', '#4e4a4e', '#854c30', '#346524', '#d04648', '#757161',
@@ -156,22 +156,23 @@ const tileAt = (wx, wy) => {
   const tx = Math.floor(wx / T), ty = Math.floor(wy / T);
   return tx < 0 || ty < 0 || tx >= MW || ty >= MH ? WATER : map[ty * MW + tx];
 };
-// Nächstes Graskachel-Feld zu einer Wunschposition (spiralförmig suchen).
-function findGrass(tx, ty) {
+// Nächste Kachel eines Typs zu einer Wunschposition (spiralförmig suchen).
+function findTile(type, tx, ty) {
   for (let r = 0; r < MW; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
     const x = tx + dx, y = ty + dy;
-    if (x >= 0 && y >= 0 && x < MW && y < MH && map[y * MW + x] === GRASS) return [x * T + T / 2, y * T + T / 2];
+    if (x >= 0 && y >= 0 && x < MW && y < MH && map[y * MW + x] === type) return [x * T + T / 2, y * T + T / 2];
   }
   return [tx * T, ty * T];
 }
-function makeHero(tx, ty, X, Y) {
-  const [x, y] = findGrass(tx, ty);
+function makeHero(type, tx, ty, X, Y) {
+  const [x, y] = findTile(type, tx, ty);
   const st = STATS.hero;
   return { x, y, tx: null, ty: null, speed: st.speed, hp: st.hp, maxHp: st.hp,
            face: 1, anim: 0, img: [makeSprite(SPR_HERO, X, Y), makeSprite(SPR_HERO_STEP, X, Y)] };   // x/y = Fußpunkt, tx/ty = Laufziel
 }
-const hero = makeHero(MW >> 1, MH >> 1, 6, 1);         // Rot
-const heroes = [hero];
+const hero = makeHero(GRASS, MW >> 1, MH >> 1, 6, 1);   // Rot, Kartenmitte
+const hero2 = makeHero(FOREST, 8, 10, 8, 2);            // Blau, im Wald oben links
+const heroes = [hero, hero2];
 
 function drawUnit(u) {
   // Schatten, dann Figur mit Füßen auf (x, y).
@@ -333,7 +334,12 @@ function endPtr(e) {
 cv.addEventListener('pointerup', endPtr);
 cv.addEventListener('pointercancel', endPtr);
 cv.addEventListener('wheel', e => { e.preventDefault(); zoomAt(cam.zoom * Math.pow(1.15, -e.deltaY / 100), e.clientX, e.clientY); }, { passive: false });
-function leftClick(sx, sy) {}
+// PC-Linksklick auf einen Helden wählt ihn aus.
+function leftClick(sx, sy) {
+  const [wx, wy] = toWorld(sx, sy);
+  const h = heroes.find(h => Math.abs(wx - h.x) < 8 && wy > h.y - 16 && wy < h.y + 1);
+  if (h) select(h);
+}
 
 function drawMarker() {
   if (!marker || marker.t <= 0) return;

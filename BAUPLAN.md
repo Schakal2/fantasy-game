@@ -133,7 +133,7 @@ Als Spieler will ich zwei Helden an verschiedenen Orten haben, damit ich dort we
 - [ ] Nur der ausgewählte Held reagiert auf Tipps, der andere bleibt stehen
 - [ ] Wechsel per Leiste; jeder Held behält seine Position
 
-Status: offen
+Status: in Arbeit (gebaut, wartet auf Test)
 
 ---
 
