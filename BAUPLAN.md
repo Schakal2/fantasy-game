@@ -460,7 +460,7 @@ Status: in Arbeit (gebaut, wartet auf Test)
 Als Spieler will ich nachlesen, was passiert ist, damit ich der Geschichte folgen kann.
 - [ ] Knopf „Log“: aktuelle Quest, erledigte Quests, Geschichte der Kapitel als kurzer Text
 
-Status: offen
+Status: in Arbeit (gebaut, wartet auf Test)
 
 ---
 

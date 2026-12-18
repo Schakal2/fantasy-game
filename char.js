@@ -109,6 +109,7 @@ function edCells(row) {
 }
 function drawEditor() {
   if (talWin) drawTalents();
+  drawLog();
   if (!editor) return;
   g.setTransform(DPR, 0, 0, DPR, 0, 0);
   const [x, y, w, hh] = edBox(), h = editor.h;
@@ -148,7 +149,7 @@ function editorTap(sx, sy) {
 const charBtn = i => { const [x, y] = slotPos(0); return [x + i * 56, y - 34, 52, 26]; };
 const inBox = (sx, sy, [x, y, w, h]) => sx >= x && sx < x + w && sy >= y && sy < y + h;
 function drawCharButtons() {
-  ['Held', 'Talente'].forEach((t, i) => {
+  ['Held', 'Talente', 'Log'].forEach((t, i) => {
     const [x, y, w, h] = charBtn(i);
     g.fillStyle = PAL[0]; g.fillRect(x - 1, y - 1, w + 2, h + 2);
     g.fillStyle = PAL[2]; g.fillRect(x, y, w, h);
@@ -230,6 +231,8 @@ function talentTap(sx, sy) {
 function charDown(sx, sy) {
   if (editor) { editorTap(sx, sy); return true; }
   if (talWin) { talentTap(sx, sy); return true; }
+  if (logWin) { logTap(sx, sy); return true; }
+  if (inBox(sx, sy, charBtn(2))) { openLog(); return true; }
   if (inBox(sx, sy, charBtn(0))) { openEditor(sel); return true; }
   if (inBox(sx, sy, charBtn(1))) { talWin = { h: sel, b: null, i: null }; return true; }
   return false;

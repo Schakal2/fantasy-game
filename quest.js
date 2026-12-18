@@ -210,6 +210,54 @@ function dialogTap(sx, sy) {
   dialog = null;                              // jeder Tipp schließt das Fenster
 }
 
+// ---------- Quest-Log (WE5) ----------
+const CHAPTERS = [{ name: 'Kapitel 1 – Schatten über dem Lager', from: 0 }, { name: 'Kapitel 2 – Nebel über Morrak', from: CH1_LEN }];
+let logWin = null;                            // {i} = gewählte Quest
+const logBox = () => { const w = Math.min(W - 16, 380), h = Math.min(H - 16, 520); return [(W - w) / 2, (H - h) / 2, w, h]; };
+function logRows() {                          // Zeilen: Kapitel-Überschrift oder Quest (nur bis zur aktuellen)
+  const rows = [];
+  for (const [c, ch] of CHAPTERS.entries()) {
+    if (Q.i < ch.from) break;
+    rows.push({ head: ch.name });
+    const end = CHAPTERS[c + 1] ? CHAPTERS[c + 1].from : QUESTS.length;
+    for (let i = ch.from; i < end && i <= Q.i; i++) rows.push({ i });
+  }
+  return rows;
+}
+function drawLog() {
+  if (!logWin) return;
+  g.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const [x, y, w, h] = logBox();
+  g.fillStyle = PAL[0]; g.fillRect(x - 2, y - 2, w + 4, h + 4);
+  g.fillStyle = PAL[2]; g.fillRect(x, y, w, h);
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = PAL[14]; g.font = 'bold 15px monospace';
+  g.fillText('Quest-Log', x + w / 2, y + 18);
+  g.textAlign = 'left';
+  logRows().forEach((r, k) => {
+    const ry = y + 44 + k * 22;
+    if (r.head) { g.fillStyle = PAL[10]; g.font = 'bold 12px monospace'; g.fillText(r.head, x + 10, ry); return; }
+    const q = QUESTS[r.i], done = r.i < Q.i, sel = logWin.i === r.i;
+    if (sel) { g.fillStyle = PAL[1]; g.fillRect(x + 6, ry - 10, w - 12, 20); }
+    g.fillStyle = PAL[done ? 11 : 14]; g.font = '13px monospace';
+    g.fillText((done ? '✓ ' : '► ') + q.title + (done ? '' : Q.st === 'active' ? '  ' + Q.prog + '/' + q.need : Q.st === 'ready' ? '  fertig' : ''), x + 16, ry);
+  });
+  const q = QUESTS[logWin.i];
+  if (q) {                                    // Geschichte der gewählten Quest
+    const ty = y + 44 + logRows().length * 22 + 6, lines = wrap(q.text + (logWin.i < Q.i ? '\n\n' + q.done : ''), w - 28);
+    g.fillStyle = PAL[15]; g.font = '13px monospace';
+    lines.slice(0, Math.max(0, Math.floor((y + h - 54 - ty) / 17))).forEach((l, i) => g.fillText(l, x + 14, ty + 8 + i * 17));
+  }
+  g.textAlign = 'center'; g.fillStyle = PAL[11]; g.fillRect(x + w / 2 - 60, y + h - 42, 120, 30);
+  g.fillStyle = PAL[0]; g.font = 'bold 14px monospace'; g.fillText('Schließen', x + w / 2, y + h - 27);
+}
+function openLog() { logWin = { i: Math.min(Q.i, QUESTS.length - 1) }; }
+function logTap(sx, sy) {
+  const [x, y, w, h] = logBox();
+  if (sy >= y + h - 42 && sy < y + h - 12 && sx >= x + w / 2 - 60 && sx < x + w / 2 + 60) { logWin = null; return; }
+  const k = Math.round((sy - y - 44) / 22), r = logRows()[k];
+  if (r && r.i !== undefined) logWin.i = r.i;
+}
+
 // ---------- Anzeige oben: Auftrag und Fortschritt (Q2) ----------
 const trackBox = () => [W / 2 - 100, 36, 200, 22];
 function trackText() {
