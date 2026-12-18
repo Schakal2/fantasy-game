@@ -1,7 +1,7 @@
 // Fantasy – Stufe 1. Reines JS + Canvas, kein Build.
 'use strict';
 
-const VERSION = 'v0.52';
+const VERSION = 'v0.53';
 
 // DawnBringer 16 (freie Palette). Index -> Farbe.
 const PAL = ['#140c1c', '#442434', '#30346d', '#4e4a4e', '#854c30', '#346524', '#d04648', '#757161',
@@ -49,46 +49,70 @@ const T = 16;                 // Kachelgröße in Welt-Pixeln
 // cmd(wx, wy, sx, sy) Befehl auf die Welt → true = verbraucht · left(wx, wy) PC-Linksklick → true = verbraucht
 const HOOKS = { update: [], mesh: [], ui: [], top: [], down: [], cmd: [], left: [], box: [] };   // box(x0, y0, x1, y1) = PC-Auswahlrahmen (Bildschirm)
 const runHooks = (k, ...a) => { for (const f of HOOKS[k]) if (f(...a)) return true; return false; };
-const MW = 96, MH = 48;       // Weltgröße in Kacheln (WE1): Westen Wald, Osten Sumpf
-const FW = 48;                // Breite des Waldes (Kapitel 1); dahinter Fluss und Sumpf
-const GRASS = 0, FOREST = 1, WATER = 2, ROCK = 3, SWAMP = 4, DEAD = 5, FORD = 6, BUILD = 7;   // DEAD = tote Bäume, FORD = Furt, BUILD = Gebäude
-const TOP = [11, 5, 2, 7, 5, 3, 8, 4];   // Grundfarbe je Kachelart (Minikarte, 3D-Boden)
+const MW = 304, MH = 152;     // Weltgröße in Kacheln (KA1: 10× Fläche von 96×48)
+// Gebiete (KA1): Gebirge im Norden, Wald (Kap. 1) unten links, Sumpf (Kap. 2) unten Mitte, Ödland im Osten.
+const RIDGE = 50, FW = 100, EW = 200;   // Grenzen: Bergkamm (Zeile), Fluss Wald|Sumpf (Spalte), Fluss zum Ödland (Spalte)
+const zoneT = (tx, ty) => (tx >= EW ? 3 : ty < RIDGE ? 2 : tx < FW ? 0 : 1);   // 0 Wald, 1 Sumpf, 2 Gebirge, 3 Ödland
+const GRASS = 0, FOREST = 1, WATER = 2, ROCK = 3, SWAMP = 4, DEAD = 5, FORD = 6, BUILD = 7, MOUNT = 8, WASTE = 9;   // DEAD = tote Bäume, FORD = Furt, BUILD = Gebäude, MOUNT = Bergboden, WASTE = Ödland
+const TOP = [11, 5, 2, 7, 5, 3, 8, 4, 10, 12];   // Grundfarbe je Kachelart (Minikarte, 3D-Boden)
+const FLOOR = [GRASS, SWAMP, MOUNT, WASTE];      // Boden je Gebiet
 const map = new Uint8Array(MW * MH);
 
 function genMap() {
-  for (let y = 0; y < MH; y++) for (let x = 0; x < FW; x++) {
-    // Rand etwas absenken, damit die Karte von Wasser umgeben ist.
-    const ex = Math.min(x, MW - 1 - x) / 6, ey = Math.min(y, MH - 1 - y) / 6;
-    const edge = Math.min(1, ex, ey);
-    const h = fbm(x / 9, y / 9, SEED) * (0.55 + 0.45 * edge);
-    const m = fbm(x / 6, y / 6, SEED + 99);
-    let t = GRASS;
-    if (h < 0.32) t = WATER;
-    else if (h > 0.62) t = ROCK;
-    else if (m > 0.55) t = FOREST;
+  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
+    const z = zoneT(x, y);
+    // Rand der Welt etwas absenken, damit sie von Wasser umgeben ist.
+    const edge = Math.min(1, x / 6, (MW - 1 - x) / 6, y / 6, (MH - 1 - y) / 6), k = 0.55 + 0.45 * edge;
+    let t;
+    if (z === 0) {                      // Wald (wie Stufe 1)
+      const h = fbm(x / 9, y / 9, SEED) * k, m = fbm(x / 6, y / 6, SEED + 99);
+      t = h < 0.32 ? WATER : h > 0.62 ? ROCK : m > 0.55 ? FOREST : GRASS;
+    } else if (z === 1) {               // Sumpf (WE3)
+      const h = fbm(x / 8, y / 8, SEED + 500) * k, m = fbm(x / 5, y / 5, SEED + 599);
+      t = h < 0.34 ? WATER : h > 0.66 ? ROCK : m > 0.6 ? DEAD : SWAMP;
+    } else if (z === 2) {               // Gebirge: viel Fels, Bergseen, Nadelwald
+      const h = fbm(x / 7, y / 7, SEED + 700) * k, m = fbm(x / 5, y / 5, SEED + 799);
+      t = h < 0.28 ? WATER : h > 0.56 ? ROCK : m > 0.62 ? FOREST : MOUNT;
+    } else {                            // Ödland: trockener Sand, Felsen, tote Bäume, kaum Wasser
+      const h = fbm(x / 10, y / 10, SEED + 900) * k, m = fbm(x / 4, y / 4, SEED + 999);
+      t = h < 0.25 ? WATER : h > 0.64 ? ROCK : m > 0.7 ? DEAD : WASTE;
+    }
     map[y * MW + x] = t;
   }
-  // Sumpf (WE3): eigene Höhenkarte; der Rand zum Wald ist Wasser → Fluss zwischen den Gebieten.
-  for (let y = 0; y < MH; y++) for (let x = FW; x < MW; x++) {
-    const ex = Math.min(x - FW, MW - 1 - x) / 6, ey = Math.min(y, MH - 1 - y) / 6;
-    const h = fbm(x / 8, y / 8, SEED + 500) * (0.55 + 0.45 * Math.min(1, ex, ey)), m = fbm(x / 5, y / 5, SEED + 599);
-    map[y * MW + x] = h < 0.34 ? WATER : h > 0.66 ? ROCK : m > 0.6 ? DEAD : SWAMP;
+  const set = (x, y, t) => { if (x >= 0 && y >= 0 && x < MW && y < MH) map[y * MW + x] = t; };
+  for (let y = RIDGE; y < MH; y++) for (const x of [FW - 1, FW, FW + 1]) set(x, y, WATER);   // Fluss Wald|Sumpf
+  for (let y = 0; y < MH; y++) for (const x of [EW - 1, EW, EW + 1]) set(x, y, WATER);       // Fluss zum Ödland
+  for (let x = 0; x < EW - 1; x++) for (const y of [RIDGE - 2, RIDGE - 1, RIDGE]) set(x, y, ROCK);   // Bergkamm
+  // Durchgänge freiräumen: Furten über die Flüsse (2 breit), Pässe durch den Kamm (3 breit).
+  const carve = (x0, y0, x1, y1, w, ford) => {
+    const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
+    for (let i = 0; i <= n; i++) {
+      const cx = Math.round(x0 + (x1 - x0) * i / n), cy = Math.round(y0 + (y1 - y0) * i / n);
+      for (let d = 0; d < w; d++) {
+        const x = cx + (y0 === y1 ? 0 : d), y = cy + (y0 === y1 ? d : 0), t = map[y * MW + x];
+        if (t === WATER || t === ROCK) set(x, y, ford && t === WATER && (x >= FW - 1 && x <= FW + 1 && y >= RIDGE || x >= EW - 1 && x <= EW + 1) ? FORD : FLOOR[zoneT(x, y)]);
+      }
+    }
+  };
+  const FY = 100;                                      // Furt Wald → Sumpf
+  carve(FW - 9, FY, FW + 9, FY, 2, true);
+  carve(EW - 9, 112, EW + 9, 112, 2, true);            // Furt Sumpf → Ödland
+  carve(EW - 9, 24, EW + 9, 24, 2, true);              // Furt Gebirge → Ödland
+  carve(60, RIDGE - 9, 60, RIDGE + 9, 3, false);       // Pass Wald → Gebirge
+  carve(150, RIDGE - 9, 150, RIDGE + 9, 3, false);     // Pass Sumpf → Gebirge
+  FORD_AT = [FW * T + 8, (FY + 1) * T];
+  PASSES = [[EW * T + 8, 25 * T], [EW * T + 8, 113 * T], [61 * T + 8, RIDGE * T], [151 * T + 8, RIDGE * T]];
+  // Abgeschnittene Inseln (vom Start nicht erreichbar) werden zu Fels: kein Gegner und kein Bauplatz an unerreichbaren Stellen.
+  const seen = new Uint8Array(MW * MH), wk = i => map[i] !== WATER && map[i] !== ROCK;
+  let s = (FY) * MW + (FW >> 1); while (!wk(s)) s++;
+  const q = new Int32Array(MW * MH); let qa = 0, qb = 0; q[qb++] = s; seen[s] = 1;
+  while (qa < qb) {
+    const c = q[qa++], cx = c % MW;
+    for (const n of [c - MW, c + MW, cx > 0 ? c - 1 : -1, cx < MW - 1 ? c + 1 : -1]) if (n >= 0 && n < MW * MH && !seen[n] && wk(n)) { seen[n] = 1; q[qb++] = n; }
   }
-  for (let y = 0; y < MH; y++) for (const x of [FW - 1, FW, FW + 1]) map[y * MW + x] = WATER;   // Fluss: durchgehend 3 Kacheln breit
-  // Furt (WE2): die Zeile nahe der Mitte mit dem kürzesten Wasserweg, 2 Kacheln breit.
-  let best = null;
-  for (let y = 14; y < MH - 14; y++) {
-    let a = FW - 1; while (a > 0 && map[y * MW + a] === WATER) a--;
-    let b = FW; while (b < MW - 1 && map[y * MW + b] === WATER) b++;
-    if (map[y * MW + a] !== WATER && map[(y + 1) * MW + a] !== WATER && map[y * MW + b] !== WATER && map[(y + 1) * MW + b] !== WATER && (!best || b - a < best[2] - best[1])) best = [y, a, b];
-  }
-  const [fy, fa, fb] = best;
-  for (const y of [fy, fy + 1]) for (let x = fa; x <= fb; x++) {
-    const i = y * MW + x;
-    if (map[i] === WATER) map[i] = FORD; else if (map[i] === ROCK) map[i] = x < FW ? GRASS : SWAMP;
-  }
-  FORD_AT = [(fa + fb) / 2 * T + 8, (fy + 1) * T];
+  for (let i = 0; i < MW * MH; i++) if (wk(i) && !seen[i]) map[i] = ROCK;
 }
+let PASSES = [];              // Mitte der Furten/Pässe zu Gebirge und Ödland (Welt-px): [Gebirge→Ödland, Sumpf→Ödland, Wald→Gebirge, Sumpf→Gebirge]
 let FORD_AT = null;           // Mitte der Furt (Welt-px)
 
 // Kachelbilder per Code: 4 Typen x 3 Varianten, je 16x16, einmal beim Start gemalt.
@@ -98,7 +122,7 @@ function makeTile(type, v) {
   const q = c.getContext('2d');
   const px = (x, y, i) => { q.fillStyle = PAL[i]; q.fillRect(x, y, 1, 1); };
   const r = (x, y, k = 0) => hash2(x + v * 31, y + type * 17, SEED + k);
-  const base = [11, 5, 2, 3, 5, 5, 8, 4][type];
+  const base = [11, 5, 2, 3, 5, 5, 8, 4, 10, 12][type];
   q.fillStyle = PAL[base]; q.fillRect(0, 0, T, T);
   for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) {
     const n = r(x, y);
@@ -108,6 +132,8 @@ function makeTile(type, v) {
     if (type === FOREST) { if (n < 0.1) px(x, y, 0); }
     if (type === SWAMP || type === DEAD) { if (n < 0.12) px(x, y, 4); else if (n > 0.95) px(x, y, 1); }
     if (type === FORD) { if (n < 0.15) px(x, y, 13); }
+    if (type === MOUNT) { if (n < 0.1) px(x, y, 7); else if (n > 0.97) px(x, y, 15); }
+    if (type === WASTE) { if (n < 0.1) px(x, y, 9); else if (n > 0.96) px(x, y, 4); }
   }
   // Runde Form mit Umriss und Licht von links oben: Baumkrone oder Felsbrocken.
   const blob = (cx, cy, rr, lit, mid, dark) => {
@@ -132,19 +158,18 @@ function makeTile(type, v) {
   return c;
 }
 const tiles = [];
-let mapImg = null;            // ganze Karte einmal vorgerendert
+let mapImg = null;            // ganze Karte einmal vorgerendert (nur 2D-Ansicht ohne WebGL)
 function buildMap() {
-  genMap();
   for (let t = 0; t < TOP.length; t++) { tiles[t] = []; for (let v = 0; v < VAR; v++) tiles[t][v] = makeTile(t, v); }
   mapImg = document.createElement('canvas'); mapImg.width = MW * T; mapImg.height = MH * T;
   const q = mapImg.getContext('2d');
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++)
     q.drawImage(tiles[map[y * MW + x]][(hash2(x, y, SEED + 7) * VAR) | 0], x * T, y * T);
 }
-buildMap();
+genMap();
 // 3D-Ansicht (gl.js). Ohne WebGL bleibt es bei der 2D-Ansicht.
 R3 = window.initGL ? initGL(document.getElementById('g')) : null;
-if (R3) { R3.resize(); R3.setWorld(buildWorld()); }
+if (R3) { R3.resize(); R3.setWorld(buildWorld()); } else buildMap();
 
 // ---------- Sprites als Code-Daten ----------
 // Ein Zeichen = ein Pixel. Hex-Ziffer = Palettenindex, '.' = durchsichtig,
@@ -205,6 +230,13 @@ const STATS = {
   spider: { hp: 140, speed: 62, dmg: 10, range: 14, cd: 0.9, xp: 45, gold: 6, poison: 4 },   // schnell, Gift: 4 Schaden/s für 4 s
   ghoul:  { hp: 380, speed: 34, dmg: 22, range: 16, cd: 1.3, xp: 70, gold: 10 },   // Moorleiche: zäh
   golem:  { hp: 900, speed: 28, dmg: 38, range: 20, cd: 1.8, xp: 180, gold: 30 },  // Sumpfgolem: Elite
+  // Gebirge und Ödland (KA1), Level 10–15: bekannte Gegner, stärker gemacht
+  frostwolf:   { hp: 320,  speed: 62, dmg: 18, range: 14, cd: 0.8, xp: 90,  gold: 10 },
+  bergtroll:   { hp: 900,  speed: 32, dmg: 40, range: 18, cd: 1.6, xp: 200, gold: 30 },
+  steingolem:  { hp: 1600, speed: 26, dmg: 55, range: 20, cd: 1.8, xp: 350, gold: 50 },   // Elite
+  warg:        { hp: 380,  speed: 64, dmg: 20, range: 14, cd: 0.8, xp: 100, gold: 12 },
+  orkkrieger:  { hp: 700,  speed: 40, dmg: 34, range: 16, cd: 1.0, xp: 160, gold: 25 },
+  orkschuetze: { hp: 380,  speed: 40, dmg: 26, range: 70, cd: 1.4, xp: 140, gold: 20 },   // Schütze
 };
 const AGGRO = 48;          // Gegner greift an, wenn ein Held so nah kommt (Welt-Pixel)
 const LEASH = 128;         // so weit verfolgt er, dann kehrt er heim und heilt sich
@@ -232,8 +264,9 @@ function makeHero(type, tx, ty, X, Y) {
   return { x, y, home: [x, y], tx: null, ty: null, speed: st.speed, hp: st.hp, maxHp: st.hp, st, target: null, cool: 0, swing: 0,
            face: 1, anim: 0, tc: [X, Y], img: [makeSprite(SPR_HERO, X, Y), makeSprite(SPR_HERO_STEP, X, Y)] };   // x/y = Fußpunkt, tx/ty = Laufziel
 }
-const hero = makeHero(GRASS, FW >> 1, MH >> 1, 6, 1);   // Rot, Mitte des Waldes
-const hero2 = makeHero(FOREST, 8, 10, 8, 2);            // Blau, im Wald oben links
+const WC = [FW >> 1, (RIDGE + MH) >> 1];                 // Mitte des Waldes (Kacheln)
+const hero = makeHero(GRASS, WC[0], WC[1], 6, 1);       // Rot, Mitte des Waldes
+const hero2 = makeHero(FOREST, WC[0] - 8, WC[1] - 6, 8, 2);   // Blau, im Wald nebenan
 const heroes = [hero, hero2];
 
 // ---------- Gegner: Ork ----------
@@ -255,7 +288,8 @@ const SPR_ORC = [
   '...0XX0..0XX0...',
   '...0000..0000...',
 ];
-const SPR_COL = { wolf: [7, 3], goblin: [11, 5], orc: [11, 1], troll: [13, 8], spider: [1, 0], ghoul: [10, 3], golem: [7, 3] };   // 2D-Ansicht: Farbtausch des Ork-Bildes
+const SPR_COL = { wolf: [7, 3], goblin: [11, 5], orc: [11, 1], troll: [13, 8], spider: [1, 0], ghoul: [10, 3], golem: [7, 3],
+  frostwolf: [15, 10], bergtroll: [10, 3], steingolem: [10, 7], warg: [1, 0], orkkrieger: [11, 0], orkschuetze: [11, 3] };   // 2D-Ansicht: Farbtausch des Ork-Bildes
 const spriteCache = {};
 function makeEnemy(kind, x, y) {
   const st = STATS[kind], img = spriteCache[kind] || (spriteCache[kind] = makeSprite(SPR_ORC, ...SPR_COL[kind]));
@@ -265,44 +299,38 @@ function makeEnemy(kind, x, y) {
 const CAMP = [hero.x + 12, hero.y - 6];
 // Zweites Lager am Sumpfrand, gleich hinter der Furt (WE3).
 const CAMP2 = (() => { const [x, y] = findTile(SWAMP, Math.round(FORD_AT[0] / T) + 5, Math.round(FORD_AT[1] / T) - 1); return [x, y]; })();
-const CAMPS = [CAMP, CAMP2];
+// Lager im Gebirge (hinter dem Pass aus dem Wald) und im Ödland (hinter der Furt aus dem Sumpf) (KA1).
+const CAMP3 = findTile(MOUNT, Math.round(PASSES[2][0] / T), Math.round(PASSES[2][1] / T) - 6);
+const CAMP4 = findTile(WASTE, Math.round(PASSES[1][0] / T) + 6, Math.round(PASSES[1][1] / T));
+const CAMPS = [CAMP, CAMP2, CAMP3, CAMP4];
 const nearCamp = u => CAMPS.reduce((a, c) => Math.hypot(u.x - c[0], u.y - c[1]) < Math.hypot(u.x - a[0], u.y - a[1]) ? c : a);
 // Fester Ork: ein paar Kacheln rechts unterhalb vom Lager (bekannt aus Stufe 1).
-const orc = makeEnemy('orc', ...findTile(GRASS, (FW >> 1) + 6, (MH >> 1) + 4));
+const orc = makeEnemy('orc', ...findTile(GRASS, WC[0] + 6, WC[1] + 4));
 const enemies = [orc];
 const allies = [];         // eigene Einheiten (Arbeiter, Soldaten) – econ.js / army.js
 const structures = [];     // eigene Gebäude (Ziel für Gegner) – econ.js
 const foeStructs = [];     // Gebäude der Orks (Ziel für Helden und Soldaten) – army.js
-// Gegner-Lager per Seed: je weiter vom Lager, desto stärker (wie Gebiete nach Level in WoW).
+// Gegner-Lager per Seed: je weiter vom Lager des Gebiets, desto stärker (wie Gebiete nach Level in WoW).
+// groups(d, r) = Gruppe nach Abstand d (Kacheln) und Zufall r. Im Wald bleiben 18 Kacheln ums Lager frei (Platz für Basis und Goldmine).
+const ENEMY_ZONES = [
+  { camp: CAMP, n: 36, groups: (d, r) => d < 24 ? ['wolf', 'wolf', 'wolf'].slice(0, 2 + (r > 0.5)) : d < 36 ? (r > 0.5 ? ['goblin', 'goblin'] : ['wolf', 'goblin'])
+                                    : d < 48 ? ['orc', 'goblin'].slice(0, 1 + (r > 0.4)) : ['troll'] },
+  { camp: CAMP2, n: 36, groups: (d, r) => d < 30 ? ['spider', 'spider'].slice(0, 1 + (r > 0.4)) : d < 60 || r < 0.5 ? (r > 0.5 ? ['ghoul', 'spider'] : ['ghoul']) : ['golem'] },
+  { camp: CAMP3, n: 34, groups: (d, r) => d < 25 ? ['frostwolf', 'frostwolf', 'frostwolf'].slice(0, 2 + (r > 0.6)) : d < 60 || r < 0.6 ? (r > 0.5 ? ['bergtroll', 'frostwolf'] : ['bergtroll']) : ['steingolem'] },
+  { camp: CAMP4, n: 34, groups: (d, r) => d < 25 ? ['warg', 'warg'].slice(0, 1 + (r > 0.4)) : r < 0.5 ? ['orkkrieger', 'orkschuetze'] : ['orkschuetze', 'orkschuetze', 'warg'] },
+];
 (function placeCamps() {
-  const camps = [[orc.x, orc.y]], far = (x, y, d) => camps.every(([a, b]) => Math.hypot(a - x, b - y) > d * T);
-  for (let k = 0; k < 400 && camps.length < 10; k++) {
-    const tx = (hash2(k, 1, SEED + 40) * FW) | 0, ty = (hash2(k, 2, SEED + 40) * MH) | 0;
-    if (map[ty * MW + tx] !== GRASS) continue;
-    const x = tx * T + 8, y = ty * T + 8, d = Math.hypot(x - CAMP[0], y - CAMP[1]) / T;
-    if (d < 7 || !far(x, y, 6)) continue;
-    camps.push([x, y]);
-    const r = hash2(k, 3, SEED + 40);
-    const group = d < 12 ? ['wolf', 'wolf', 'wolf'].slice(0, 2 + (r > 0.5))
-                : d < 18 ? (r > 0.5 ? ['goblin', 'goblin'] : ['wolf', 'goblin'])
-                : d < 24 ? ['orc', 'goblin'].slice(0, 1 + (r > 0.4)) : ['troll'];
-    group.forEach((kind, i) => {
-      const [ex, ey] = findTile(GRASS, tx + [0, 1, -1][i], ty + [0, 1, 1][i]);
-      enemies.push(makeEnemy(kind, ex, ey));
-    });
-  }
-  // Sumpf (WE3): je weiter von der Furt, desto stärker.
-  const sc = [CAMP2];
-  for (let k = 0; k < 600 && sc.length < 12; k++) {
-    const tx = FW + 3 + ((hash2(k, 1, SEED + 41) * (MW - FW - 4)) | 0), ty = (hash2(k, 2, SEED + 41) * MH) | 0;
-    if (map[ty * MW + tx] !== SWAMP) continue;
-    const x = tx * T + 8, y = ty * T + 8, d = Math.hypot(x - CAMP2[0], y - CAMP2[1]) / T;
-    if (d < 6 || !sc.every(([a, b]) => Math.hypot(a - x, b - y) > 6 * T)) continue;
-    sc.push([x, y]);
-    const r = hash2(k, 3, SEED + 41);
-    const group = d < 16 ? ['spider', 'spider'].slice(0, 1 + (r > 0.4)) : d < 30 || r < 0.5 ? (r > 0.5 ? ['ghoul', 'spider'] : ['ghoul']) : ['golem'];
-    group.forEach((kind, i) => enemies.push(makeEnemy(kind, ...findTile(SWAMP, tx + [0, 1, -1][i], ty + [0, 1, 1][i]))));
-  }
+  ENEMY_ZONES.forEach((Z, z) => {
+    const camps = z ? [Z.camp] : [Z.camp, [orc.x, orc.y]], fl = FLOOR[z];
+    for (let k = 0; k < Z.n * 40 && camps.length < Z.n; k++) {
+      const tx = (hash2(k, 1, SEED + 40 + z) * MW) | 0, ty = (hash2(k, 2, SEED + 40 + z) * MH) | 0;
+      if (map[ty * MW + tx] !== fl || zoneT(tx, ty) !== z) continue;
+      const x = tx * T + 8, y = ty * T + 8, d = Math.hypot(x - Z.camp[0], y - Z.camp[1]) / T;
+      if (d < (z ? 7 : 18) || !camps.every(([a, b]) => Math.hypot(a - x, b - y) > 6 * T)) continue;
+      camps.push([x, y]);
+      Z.groups(d, hash2(k, 3, SEED + 40 + z)).forEach((kind, i) => enemies.push(makeEnemy(kind, ...findTile(fl, tx + [0, 1, -1][i], ty + [0, 1, 1][i]))));
+    }
+  });
 })();
 
 function drawUnit(u) {
@@ -336,7 +364,8 @@ const VIEW_TILES = 10;   // Standard-Zoom: so viele Kacheln auf der kurzen Bilds
 let sel = hero;          // gewählter Held
 const cam = { x: hero.x, y: hero.y, zoom: 1, fly: 0 };   // fly > 0: Kamera fliegt gerade zum Held
 const zDef = () => Math.min(W, H) / (VIEW_TILES * T);
-const zMin = () => Math.min(W / (MW * T), H / (MH * T)) * (R3 ? 0.88 : 1);   // ganze Karte passt auf den Schirm (3D: vorderer Rand ist breiter)
+const VIEW_MAX = 110;     // ganz herausgezoomt: so viele Kacheln auf der langen Bildschirmseite (große Karte: Rest per Schieben und Minikarte)
+const zMin = () => Math.max(Math.min(W / (MW * T), H / (MH * T)), Math.max(W, H) / (VIEW_MAX * T)) * (R3 ? 0.88 : 1);
 const zMax = () => zDef() * 2;
 const following = () => cam.zoom >= (zMin() + zDef()) / 2;
 cam.zoom = zDef();
@@ -403,20 +432,30 @@ function drawUI() {
   runHooks('top');
 }
 // 3D: Welt per WebGL, darüber diese Leinwand durchsichtig für Figuren (vorerst 2D-Bilder), Balken, Knöpfe.
+// Sichtbarer Bodenbereich (KA2): nur Kartenstücke und Figuren darin werden gezeichnet.
+let VR = [0, 0, 0, 0];
+const inView = (x, y, pad = 0) => x > VR[0] - pad && x < VR[2] + pad && y > VR[1] - pad && y < VR[3] + pad;
+function viewRect() {
+  const c = [[0, 0], [W, 0], [0, H], [W, H]].map(([a, b]) => toWorld(a, b)), M = 40;   // Rand: hohe Bäume und Figuren ragen ins Bild
+  VR = [Math.min(...c.map(p => p[0])) - M, Math.min(...c.map(p => p[1])) - M, Math.max(...c.map(p => p[0])) + M, Math.max(...c.map(p => p[1])) + M * 2];
+}
+const LOD_ZOOM = 0.5;      // unter halbem Standard-Zoom: grobe Karte (ein Baum je Kachel, keine Sprenkel)
 function draw3d() {
+  viewRect();
+  UNIT_LO = cam.zoom < zDef() * LOD_ZOOM;
   const m = new Mesh();
-  for (const u of alive()) unitMesh(m, u, u.tc || [9, 1]);   // Besiegte verschwinden
-  for (const c of CAMPS) campMesh(m, c[0], c[1], performance.now() / 1000);
+  for (const u of alive()) if (inView(u.x, u.y)) unitMesh(m, u, u.tc || [9, 1]);   // Besiegte verschwinden
+  for (const c of CAMPS) if (inView(c[0], c[1])) campMesh(m, c[0], c[1], performance.now() / 1000);
   for (const a of shots) arrowMesh(m, a);
   rpgMesh(m);
   runHooks('mesh', m);
-  R3.draw(m);
+  R3.draw(m, VR, cam.zoom < zDef() * LOD_ZOOM);
   g.setTransform(DPR, 0, 0, DPR, 0, 0);
   g.clearRect(0, 0, W, H);
   g.imageSmoothingEnabled = false;
   drawGroundRing(marker && marker.t > 0 ? marker : null);
   drawGroundRing({ x: sel.x, y: sel.y, sel: true });
-  for (const u of alive()) drawHpBar3d(u);
+  for (const u of alive()) if (inView(u.x, u.y)) drawHpBar3d(u);
   drawUI();
 }
 // Ring flach auf dem Boden (Auswahl gelb, Tipp-Markierung gelb/rot und wachsend).
@@ -446,6 +485,13 @@ function drawVersion() {
   g.fillText(VERSION, W / 2, H - 4);
 }
 
+// KA2: Gegner denken nur in der Nähe von Helden, Einheiten und Gebäuden (alle 0,5 s neu bestimmt).
+const ACT_R = 400;
+let actT = 0;
+function markActive() {
+  const near = [...heroes, ...allies, ...structures];
+  for (const e of enemies) e.act = near.some(u => Math.abs(u.x - e.x) < ACT_R && Math.abs(u.y - e.y) < ACT_R);
+}
 let last = performance.now();
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
@@ -459,7 +505,8 @@ function update(dt) {
   updateJoy();
   for (const h of heroes) life(h, dt);
   for (const h of heroes) if (h.hp > 0) fight(h, dt);
-  for (const e of enemies) guard(e, dt);
+  if ((actT -= dt) <= 0) { actT = 0.5; markActive(); }
+  for (const e of enemies) if (e.act || e.hp <= 0 || e.target || e.back || e.ai) guard(e, dt);   // KA2: ferne Gegner ruhen
   for (const u of [...heroes, ...allies, ...enemies]) if (u.hp > 0) moveUnit(u, dt);
   updateShots(dt);
   updateRpg(dt);
@@ -640,17 +687,23 @@ function lineFree(ax, ay, bx, by) {
   for (let i = 1; i <= n; i++) if (!free(ax + (bx - ax) * i / n, ay + (by - ay) * i / n)) return false;
   return true;
 }
+// Speicher für die Wegsuche einmal anlegen (große Karte): Stempel statt Leeren, Min-Heap statt Liste.
+const PF = { g: new Float32Array(MW * MH), from: new Int32Array(MW * MH), mark: new Uint32Array(MW * MH), stamp: 0, heap: new Int32Array(MW * MH * 8), f: new Float32Array(MW * MH * 8) };
 function findPath(sx, sy, gx, gy) {
   if (lineFree(sx, sy, gx, gy)) return [Object.assign([gx, gy], { goal: true })];
   const s = tileKey(sx, sy), gtx = Math.floor(gx / T), gty = Math.floor(gy / T);
   const h = i => { const dx = Math.abs(i % MW - gtx), dy = Math.abs((i / MW | 0) - gty); return Math.max(dx, dy) + 0.41 * Math.min(dx, dy); };
-  const gs = new Float32Array(MW * MH).fill(1e9), from = new Int32Array(MW * MH).fill(-1), done = new Uint8Array(MW * MH);
-  const open = [s]; gs[s] = 0;
-  let best = s;
-  while (open.length) {
-    let bi = 0; for (let i = 1; i < open.length; i++) if (gs[open[i]] + h(open[i]) < gs[open[bi]] + h(open[bi])) bi = i;
-    const c = open[bi]; open[bi] = open[open.length - 1]; open.pop();
-    if (done[c]) continue; done[c] = 1;
+  const gs = PF.g, from = PF.from, mark = PF.mark, hp = PF.heap, hf = PF.f, st = ++PF.stamp * 2;   // mark: st = offen, st+1 = fertig
+  let n = 0;
+  const push = (i, f) => { let k = n++; while (k > 0) { const p = (k - 1) >> 1; if (hf[p] <= f) break; hp[k] = hp[p]; hf[k] = hf[p]; k = p; } hp[k] = i; hf[k] = f; };
+  const pop = () => { const top = hp[0], li = hp[--n], lf = hf[n]; let k = 0;
+    while (true) { let c = 2 * k + 1; if (c >= n) break; if (c + 1 < n && hf[c + 1] < hf[c]) c++; if (hf[c] >= lf) break; hp[k] = hp[c]; hf[k] = hf[c]; k = c; }
+    hp[k] = li; hf[k] = lf; return top; };
+  gs[s] = 0; from[s] = -1; mark[s] = st; push(s, h(s));
+  let best = s, guard = 0;
+  while (n && guard++ < 60000 && n < hp.length - 16) {
+    const c = pop();
+    if (mark[c] === st + 1) continue; mark[c] = st + 1;
     if (h(c) < h(best)) best = c;
     if (h(c) === 0) break;
     const cx = c % MW, cy = c / MW | 0;
@@ -658,8 +711,9 @@ function findPath(sx, sy, gx, gy) {
       if (!dx && !dy) continue;
       const nx = cx + dx, ny = cy + dy;
       if (!walkT(nx, ny) || (dx && dy && (!walkT(cx + dx, cy) || !walkT(cx, cy + dy)))) continue;
-      const n = ny * MW + nx, g2 = gs[c] + (dx && dy ? 1.41 : 1);
-      if (g2 < gs[n]) { gs[n] = g2; from[n] = c; open.push(n); }
+      const ni = ny * MW + nx, g2 = gs[c] + (dx && dy ? 1.41 : 1);
+      if (mark[ni] === st + 1) continue;
+      if (mark[ni] !== st || g2 < gs[ni]) { gs[ni] = g2; from[ni] = c; mark[ni] = st; push(ni, g2 + h(ni)); }
     }
   }
   // Kacheln zurückverfolgen -> Mittelpunkte; Ziel nur übernehmen, wenn erreichbar, sonst nächster Punkt.

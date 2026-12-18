@@ -21,7 +21,8 @@ HOOKS.ui.push(() => {                       // klein neben dem Porträt
 });
 
 // ---------- Werte-Tabelle (BA1) ----------
-const ENEMY_NAMES = { wolf: 'Wolf', goblin: 'Goblin', orc: 'Ork', troll: 'Troll', spider: 'Moorspinne', ghoul: 'Moorleiche', golem: 'Sumpfgolem', chief: 'Grukk (Boss)', witch: 'Vesra (Boss)' };
+const ENEMY_NAMES = { wolf: 'Wolf', goblin: 'Goblin', orc: 'Ork', troll: 'Troll', spider: 'Moorspinne', ghoul: 'Moorleiche', golem: 'Sumpfgolem',
+  frostwolf: 'Frostwolf', bergtroll: 'Bergtroll', steingolem: 'Steingolem', warg: 'Warg', orkkrieger: 'Ork-Krieger', orkschuetze: 'Ork-Schütze', chief: 'Grukk (Boss)', witch: 'Vesra (Boss)' };
 const TYPE_TXT = { strike: 'Schlag', heal: 'Heilung', dash: 'Ansturm', spin: 'Wirbel', blink: 'Sprung', rain: 'Fläche', nova: 'Frost' };
 let statWin = null;                         // {page}
 const STAT_PAGES = ['Klassen', 'Fähigkeiten', 'Gegner'];

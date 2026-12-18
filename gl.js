@@ -7,6 +7,7 @@ const rgbOf = hex => [1, 3, 5].map(i => parseInt(hex.substr(i, 2), 16) / 255);
 // Licht: zu jeder Palettenfarbe eine hellere und eine dunklere Palettenfarbe.
 const LIGHT = { 0: 1, 1: 6, 2: 8, 3: 7, 4: 9, 5: 11, 6: 9, 7: 10, 8: 13, 9: 14, 10: 15, 11: 11, 12: 15, 13: 15, 14: 15, 15: 15 };
 const DARK  = { 0: 0, 1: 0, 2: 0, 3: 0, 4: 1, 5: 0, 6: 1, 7: 3, 8: 2, 9: 4, 10: 7, 11: 5, 12: 9, 13: 8, 14: 9, 15: 10 };
+const RGB = [];               // Palette als RGB, beim ersten Gebrauch umgerechnet (PAL kommt aus game.js)
 const SUN = (() => { const l = [-0.45, 0.75, 0.5], n = Math.hypot(...l); return l.map(v => v / n); })();
 
 // Dreiecke sammeln: je Ecke x, y, z, r, g, b.
@@ -19,8 +20,8 @@ Mesh.prototype.tri = function (p, q, r, col, flat) {
     const d = n[0] * SUN[0] + n[1] * SUN[1] + n[2] * SUN[2];
     col = d > 0.7 ? LIGHT[col] : d > 0.3 ? col : DARK[col];
   }
-  const c = rgbOf(PAL[col]);
-  for (const k of [p, q, r]) this.a.push(k[0], k[1], k[2], c[0], c[1], c[2]);
+  const c = RGB[col] || (RGB[col] = rgbOf(PAL[col])), a = this.a;   // Farbe vorberechnet (KA2: schneller)
+  a.push(p[0], p[1], p[2], c[0], c[1], c[2], q[0], q[1], q[2], c[0], c[1], c[2], r[0], r[1], r[2], c[0], c[1], c[2]);
 };
 // Viereck p-q-r-s (gegen den Uhrzeigersinn von außen gesehen).
 Mesh.prototype.quad = function (p, q, r, s, col, flat) { this.tri(p, q, r, col, flat); this.tri(p, r, s, col, flat); };
@@ -63,8 +64,9 @@ function initGL(canvas) {
   gl.enable(gl.DEPTH_TEST);
   const bg = rgbOf(PAL[2]); gl.clearColor(bg[0], bg[1], bg[2], 1);
 
-  const world = gl.createBuffer(), dyn = gl.createBuffer();
-  let worldN = 0;
+  const dyn = gl.createBuffer();
+  let sea = null, chunks = [];
+  const upload = mesh => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(mesh.a), gl.STATIC_DRAW); return { b, n: mesh.a.length / 6 }; };
   const bind = b => { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.vertexAttribPointer(aP, 3, gl.FLOAT, false, 24, 0); gl.vertexAttribPointer(aC, 3, gl.FLOAT, false, 24, 12); };
 
   // Kamera: schaut schräg von Süden (unten am Bildschirm) auf den Punkt (cam.x, 0, cam.y).
@@ -88,16 +90,24 @@ function initGL(canvas) {
     }
   }
   return {
-    // Welt-Mesh einmal hochladen.
-    setWorld(mesh) { bind(world); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(mesh.a), gl.STATIC_DRAW); worldN = mesh.a.length / 6; },
+    // Welt einmal hochladen: Meer + Kartenstücke (je fein und grob).
+    setWorld(w) { sea = upload(w.sea); chunks = w.chunks.map(c => ({ x0: c.x0, z0: c.z0, x1: c.x1, z1: c.z1, hi: upload(c.hi), lo: upload(c.lo) })); },
+    stats: { tri: 0, chunks: 0 },
     // Pixel-Look: kurze Bildseite = 320 Pixel, der Browser skaliert scharf hoch (image-rendering: pixelated).
     resize() { const k = PIX / Math.min(W, H); canvas.width = Math.round(W * k); canvas.height = Math.round(H * k); },
-    draw(mesh) {
+    // vr = sichtbarer Bodenbereich [x0, z0, x1, z1], lo = grobe Stufe (herausgezoomt)
+    draw(mesh, vr, lo) {
       setCam();
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.uniformMatrix4fv(uM, false, view);
-      bind(world); gl.drawArrays(gl.TRIANGLES, 0, worldN);
+      bind(sea.b); gl.drawArrays(gl.TRIANGLES, 0, sea.n);
+      let tri = 0, nc = 0;
+      for (const c of chunks) {
+        if (vr && (c.x1 < vr[0] || c.x0 > vr[2] || c.z1 < vr[1] || c.z0 > vr[3])) continue;
+        const k = lo ? c.lo : c.hi; bind(k.b); gl.drawArrays(gl.TRIANGLES, 0, k.n); tri += k.n / 3; nc++;
+      }
+      this.stats.tri = tri; this.stats.chunks = nc;
       if (mesh && mesh.a.length) { bind(dyn); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(mesh.a), gl.DYNAMIC_DRAW); gl.drawArrays(gl.TRIANGLES, 0, mesh.a.length / 6); }
     },
     // Bildschirmpunkt (CSS-Pixel) -> Bodenpunkt [x, y] der Karte (Strahl trifft Höhe 0).
@@ -117,62 +127,73 @@ function initGL(canvas) {
   };
 }
 
-// ---------- Welt-Mesh aus der Karte ----------
+// ---------- Welt-Mesh aus der Karte (KA2: in Stücken, je zwei Detailstufen) ----------
 const PIX = 320;              // Auflösung der 3D-Welt (kurze Seite)
 const WATER_H = -4;            // Wasser liegt tiefer als Land
+const CH = 24;                 // Kantenlänge eines Kartenstücks in Kacheln
 function buildWorld() {
-  const m = new Mesh();
-  const S = 4000;              // großes Meer rund um die Karte, kein schwarzer Rand
-  m.quad([-S, WATER_H, -S], [-S, WATER_H, S], [S, WATER_H, S], [S, WATER_H, -S], 2, true);
-  const isWater = (x, y) => x < 0 || y < 0 || x >= MW || y >= MH || map[y * MW + x] === WATER;
-  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
-    const t = map[y * MW + x];
-    if (t === WATER) continue;
-    const x0 = x * T, x1 = x0 + T, z0 = y * T, z1 = z0 + T;
-    const top = TOP[t];
-    m.quad([x0, 0, z0], [x0, 0, z1], [x1, 0, z1], [x1, 0, z0], top, true);
-    // Sprenkel (4x4 Teilfelder), damit Gras nicht glatt wirkt.
-    if (t === GRASS) for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) {
-      const n = hash2(x * 4 + i, y * 4 + j, SEED + 3);
-      if (n > 0.1 && n < 0.985) continue;
-      const a = x0 + i * 4, b = z0 + j * 4;
-      m.quad([a, 0.05, b], [a, 0.05, b + 4], [a + 4, 0.05, b + 4], [a + 4, 0.05, b], n < 0.1 ? 5 : 14, true);
-    }
-    // Sumpf: brauner Schlamm und lila Moos; Furt: helle Wellen.
-    if (t === SWAMP || t === DEAD || t === FORD) for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) {
-      const n = hash2(x * 4 + i, y * 4 + j, SEED + 4);
-      if (t === FORD ? n > 0.2 : n > 0.18 && n < 0.94) continue;
-      const a = x0 + i * 4, b = z0 + j * 4;
-      m.quad([a, 0.05, b], [a, 0.05, b + 4], [a + 4, 0.05, b + 4], [a + 4, 0.05, b], t === FORD ? 13 : n < 0.18 ? 4 : 1, true);
-    }
-    // Ufer: senkrechte Kante zum Wasser.
-    if (isWater(x, y + 1)) m.quad([x0, 0, z1], [x0, WATER_H, z1], [x1, WATER_H, z1], [x1, 0, z1], 4, false);
-    if (isWater(x, y - 1)) m.quad([x1, 0, z0], [x1, WATER_H, z0], [x0, WATER_H, z0], [x0, 0, z0], 4, false);
-    if (isWater(x - 1, y)) m.quad([x0, 0, z0], [x0, WATER_H, z0], [x0, WATER_H, z1], [x0, 0, z1], 4, false);
-    if (isWater(x + 1, y)) m.quad([x1, 0, z1], [x1, WATER_H, z1], [x1, WATER_H, z0], [x1, 0, z0], 4, false);
+  const sea = new Mesh(), S = 4000, X1 = MW * T + S, Z1 = MH * T + S;   // großes Meer rund um die Karte, kein schwarzer Rand
+  sea.quad([-S, WATER_H, -S], [-S, WATER_H, Z1], [X1, WATER_H, Z1], [X1, WATER_H, -S], 2, true);
+  const chunks = [];
+  for (let cy = 0; cy < MH; cy += CH) for (let cx = 0; cx < MW; cx += CH) {
+    const xb = Math.min(MW, cx + CH), yb = Math.min(MH, cy + CH);
+    chunks.push({ x0: cx * T, z0: cy * T, x1: xb * T, z1: yb * T, hi: chunkMesh(cx, cy, xb, yb, true), lo: chunkMesh(cx, cy, xb, yb, false) });
   }
-  // Bäume (2 pro Waldkachel) und Felsen (gestufte Blöcke).
-  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
-    const t = map[y * MW + x], x0 = x * T, z0 = y * T, r = k => hash2(x, y, SEED + k);
-    if (t === FOREST) {
-      const v = (r(7) * 3) | 0;
-      for (const [cx, cz] of [[x0 + 4 + v, z0 + 5], [x0 + 11 - v, z0 + 11]]) {
-        const s = 0.8 + 0.4 * hash2(cx, cz, SEED + 5), w = hash2(cz, cx, SEED + 6) * 2;
-        m.box(cx - 1, 0, cz - 1, cx + 1, 6 * s, cz + 1, 4);                    // Stamm
-        m.cone(cx, cz, 6 * s, 4 * s, 15 * s, 5, w, 5);                        // Krone unten
-        m.cone(cx, cz, 4.5 * s, 10 * s, 21 * s, 5, w + 0.6, 5);               // Krone oben
+  return { sea, chunks };
+}
+function chunkMesh(xa, ya, xb, yb, hi) {
+  const m = new Mesh();
+  const isWater = (x, y) => x < 0 || y < 0 || x >= MW || y >= MH || map[y * MW + x] === WATER;
+  for (let y = ya; y < yb; y++) {
+    // Boden: gleiche Kacheln einer Zeile zu einem Streifen zusammenfassen (weniger Dreiecke).
+    for (let x = xa; x < xb;) {
+      const t = map[y * MW + x]; let e = x + 1;
+      while (e < xb && map[y * MW + e] === t) e++;
+      if (t !== WATER) m.quad([x * T, 0, y * T], [x * T, 0, y * T + T], [e * T, 0, y * T + T], [e * T, 0, y * T], TOP[t], true);
+      x = e;
+    }
+    for (let x = xa; x < xb; x++) {
+      const t = map[y * MW + x];
+      if (t === WATER) continue;
+      const x0 = x * T, x1 = x0 + T, z0 = y * T, z1 = z0 + T;
+      if (hi) {
+        // Sprenkel (4x4 Teilfelder), damit der Boden nicht glatt wirkt.
+        const SP = { [GRASS]: [3, 0.1, 0.985, 5, 14], [SWAMP]: [4, 0.18, 0.94, 4, 1], [DEAD]: [4, 0.18, 0.94, 4, 1], [FORD]: [4, 0.2, 2, 13, 13], [MOUNT]: [8, 0.1, 0.97, 7, 15], [WASTE]: [8, 0.1, 0.97, 9, 4] }[t];
+        if (SP) for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) {
+          const n = hash2(x * 4 + i, y * 4 + j, SEED + SP[0]);
+          if (n > SP[1] && n < SP[2]) continue;
+          const a = x0 + i * 4, b = z0 + j * 4;
+          m.quad([a, 0.05, b], [a, 0.05, b + 4], [a + 4, 0.05, b + 4], [a + 4, 0.05, b], n < SP[1] ? SP[3] : SP[4], true);
+        }
       }
-    }
-    if (t === DEAD) {                                                        // toter Baum: Stamm + zwei schräge Äste
-      const cx = x0 + 6 + r(7) * 4, cz = z0 + 6 + r(15) * 4, s = 0.8 + 0.5 * r(16), a = r(17) * 3;
-      m.box(cx - 0.8, 0, cz - 0.8, cx + 0.8, 13 * s, cz + 0.8, 4);
-      m.tbox(-0.5, 0, -0.5, 0.5, 6 * s, 0.5, 4, q => { const c = Math.cos(a), sn = Math.sin(a), yy = q[1] * 0.8 + 7 * s, xx = q[0] + q[1] * 0.6; return [cx + xx * c - q[2] * sn, yy, cz + xx * sn + q[2] * c]; });
-      m.tbox(-0.5, 0, -0.5, 0.5, 5 * s, 0.5, 3, q => { const c = Math.cos(a + 2.5), sn = Math.sin(a + 2.5), yy = q[1] * 0.8 + 9 * s, xx = q[0] + q[1] * 0.6; return [cx + xx * c - q[2] * sn, yy, cz + xx * sn + q[2] * c]; });
-    }
-    if (t === ROCK) {
-      const h = 6 + r(8) * 8;
-      m.box(x0 + 0.5, 0, z0 + 0.5, x0 + T - 0.5, h, z0 + T - 0.5, 7);
-      if (r(9) > 0.4) m.box(x0 + 3 + r(10) * 3, h, z0 + 3 + r(11) * 3, x0 + 10 + r(12) * 3, h + 3 + r(13) * 5, z0 + 10 + r(14) * 3, 7);
+      // Ufer: senkrechte Kante zum Wasser.
+      if (isWater(x, y + 1)) m.quad([x0, 0, z1], [x0, WATER_H, z1], [x1, WATER_H, z1], [x1, 0, z1], 4, false);
+      if (hi && isWater(x, y - 1)) m.quad([x1, 0, z0], [x1, WATER_H, z0], [x0, WATER_H, z0], [x0, 0, z0], 4, false);
+      if (hi && isWater(x - 1, y)) m.quad([x0, 0, z0], [x0, WATER_H, z0], [x0, WATER_H, z1], [x0, 0, z1], 4, false);
+      if (hi && isWater(x + 1, y)) m.quad([x1, 0, z1], [x1, WATER_H, z1], [x1, WATER_H, z0], [x1, 0, z0], 4, false);
+      // Bäume und Felsen (grob: ein Baum je Kachel, ein Block je Fels).
+      const r = k => hash2(x, y, SEED + k);
+      if (t === FOREST) {
+        const v = (r(7) * 3) | 0;
+        for (const [cx, cz] of hi ? [[x0 + 4 + v, z0 + 5], [x0 + 11 - v, z0 + 11]] : [[x0 + 8, z0 + 8]]) {
+          const s = (hi ? 0.8 : 1.1) + 0.4 * hash2(cx, cz, SEED + 5), w = hash2(cz, cx, SEED + 6) * 2;
+          if (hi) { m.box(cx - 1, 0, cz - 1, cx + 1, 6 * s, cz + 1, 4); m.cone(cx, cz, 4.5 * s, 10 * s, 21 * s, 5, w + 0.6, 5); }
+          m.cone(cx, cz, 6 * s, 4 * s, 15 * s, hi ? 5 : 4, w, 5);
+        }
+      }
+      if (t === DEAD) {                                                        // toter Baum: Stamm + zwei schräge Äste
+        const cx = x0 + 6 + r(7) * 4, cz = z0 + 6 + r(15) * 4, s = 0.8 + 0.5 * r(16), a = r(17) * 3;
+        m.box(cx - 0.8, 0, cz - 0.8, cx + 0.8, 13 * s, cz + 0.8, 4);
+        if (hi) {
+          m.tbox(-0.5, 0, -0.5, 0.5, 6 * s, 0.5, 4, q => { const c = Math.cos(a), sn = Math.sin(a), yy = q[1] * 0.8 + 7 * s, xx = q[0] + q[1] * 0.6; return [cx + xx * c - q[2] * sn, yy, cz + xx * sn + q[2] * c]; });
+          m.tbox(-0.5, 0, -0.5, 0.5, 5 * s, 0.5, 3, q => { const c = Math.cos(a + 2.5), sn = Math.sin(a + 2.5), yy = q[1] * 0.8 + 9 * s, xx = q[0] + q[1] * 0.6; return [cx + xx * c - q[2] * sn, yy, cz + xx * sn + q[2] * c]; });
+        }
+      }
+      if (t === ROCK) {
+        const h = 6 + r(8) * 8;
+        m.box(x0 + 0.5, 0, z0 + 0.5, x0 + T - 0.5, h, z0 + T - 0.5, 7);
+        if (hi && r(9) > 0.4) m.box(x0 + 3 + r(10) * 3, h, z0 + 3 + r(11) * 3, x0 + 10 + r(12) * 3, h + 3 + r(13) * 5, z0 + 10 + r(14) * 3, 7);
+      }
     }
   }
   return m;
@@ -189,6 +210,12 @@ const MODEL = {
   spider: { s: 1.2, fur: 1, dark: 0, hp: 12 },
   ghoul:  { s: 1.5, skin: 10, hat: null, body: 3, legs: 0, arms: 10, blade: 7, grip: 4, weapon: 'club', hp: 27 },
   golem:  { s: 2.3, skin: 7, hat: 3, body: 7, legs: 3, arms: 7, blade: 3, grip: 3, weapon: 'club', hp: 42 },
+  frostwolf:   { s: 1.3, fur: 15, dark: 10, hp: 18 },
+  warg:        { s: 1.45, fur: 1, dark: 0, hp: 20 },
+  bergtroll:   { s: 2.3, skin: 10, hat: null, body: 3, legs: 2, arms: 10, blade: 7, grip: 4, weapon: 'club', tusks: 1, hp: 40 },
+  steingolem:  { s: 2.6, skin: 10, hat: 15, body: 10, legs: 7, arms: 10, blade: 7, grip: 7, weapon: 'club', hp: 46 },
+  orkkrieger:  { s: 1.65, skin: 11, hat: 3, body: 0, legs: 1, arms: 11, blade: 15, grip: 4, weapon: 'axe', tusks: 1, hp: 29 },
+  orkschuetze: { s: 1.25, skin: 11, hat: 1, body: 3, legs: 1, arms: 11, blade: 4, grip: 4, weapon: 'bow', tusks: 1, hp: 24 },
   chief:   { s: 2.2, skin: 11, hat: 6, body: 1, legs: 0, arms: 11, blade: 10, grip: 4, weapon: 'axe', tusks: 1, hp: 40 },
   captain: { s: 1.35, skin: 12, hat: 10, body: 9, legs: 3, arms: 9, blade: 15, grip: 4, weapon: 'sword', hp: 28 },
   scout:    { s: 1.15, skin: 12, hat: 5, body: 5, legs: 4, arms: 5, blade: 4, grip: 4, weapon: 'bow', hp: 24 },
@@ -199,6 +226,7 @@ const MODEL = {
   worker:   { s: 1.0, skin: 12, hat: 9, body: 4, legs: 3, arms: 12, blade: 7, grip: 4, weapon: 'axe', hp: 20 },
   merchant: { s: 1.2, skin: 12, hat: 9, body: 2, legs: 2, arms: 2, blade: 4, grip: 4, weapon: 'none', hp: 26 },
 };
+let UNIT_LO = false;          // grobe Figuren (game.js setzt es beim Herauszoomen)
 function unitMesh(m, u, tc) {
   // Blickrichtung weich nachführen: Laufrichtung, sonst Richtung zum Ziel / Angreifer.
   const mx = u.x - (u.px ?? u.x), my = u.y - (u.py ?? u.y); u.px = u.x; u.py = u.y;
@@ -218,6 +246,12 @@ function unitMesh(m, u, tc) {
   const sh = [];
   for (let i = 0; i < 8; i++) { const a = -i * Math.PI / 4; sh.push([u.x + Math.cos(a) * 3.2 * S, 0.1, u.y + Math.sin(a) * 2.4 * S]); }
   for (let i = 1; i < 7; i++) m.tri(sh[0], sh[i], sh[i + 1], 0, true);
+  if (UNIT_LO) {                                                              // KA2: herausgezoomt nur grobe Figur (Körper + Kopf)
+    const b = M.fur != null ? M.fur : col(M.body), hd = M.fur != null ? M.fur : M.skin;
+    if (M.fur != null) { m.tbox(-4.5, 0, -2, 4.5, 7.5, 2, col(b), place); m.tbox(3.5, 4, -1.8, 7.5, 9, 1.8, col(hd), place); return; }
+    m.tbox(-1.6, 0, -3, 1.6, 11, 3, b, place); m.tbox(-2, 11, -2, 2, 15, 2, col(hd), place);
+    return;
+  }
   const step = u.moving ? Math.sin(u.anim * 12) * 0.6 : 0;
   if (u.kind === 'spider') {                                                  // Moorspinne: flacher Körper, 8 Beine
     for (let i = 0; i < 4; i++) for (const sd of [-1, 1]) {
@@ -230,7 +264,7 @@ function unitMesh(m, u, tc) {
     m.tbox(4.2, 4.2, -1.2, 4.8, 5, -0.4, col(6), place); m.tbox(4.2, 4.2, 0.4, 4.8, 5, 1.2, col(6), place);
     return;
   }
-  if (u.kind === 'wolf') {                                                    // Wolf: vier Beine, Schnauze, Schwanz
+  if (M.fur && u.kind !== 'spider') {                                       // Wolf (auch Frostwolf, Warg): vier Beine, Schnauze, Schwanz
     for (const [lx, lz, k] of [[3, 1, 1], [3, -2, -1], [-3, 1, -1], [-3, -2, 1]]) m.tbox(lx - 0.8, 0, lz, lx + 0.8, 4, lz + 1, col(M.dark), rot(lx, 4, step * k));
     m.tbox(-4.5, 3.5, -2, 4.5, 7.5, 2, col(M.fur), place);
     m.tbox(3.5, 5.5, -1.8, 7.5, 9.5, 1.8, col(M.fur), place);

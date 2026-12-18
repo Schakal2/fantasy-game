@@ -89,21 +89,19 @@ function questKill(e) {
 STATS.chief = { hp: 900, speed: 36, dmg: 25, range: 20, cd: 1.3, xp: 0, gold: 50 };   // Erfahrung gibt es über die Quest
 SPR_COL.chief = [11, 6];
 const SLAM = { every: 6, warn: 1, r: 32, dmg: 30 };     // alle 6 s stampfen, 1 s Vorwarnung, Ring-Radius, Schaden
-// Bossplatz: die vom Lager am weitesten entfernte erreichbare Graskachel.
-const BOSS_POS = (() => {
-  const seen = new Uint8Array(MW * MH), s = tileKey(CAMP[0], CAMP[1]), todo = [s]; seen[s] = 1;
+// Am weitesten von einem Lager entfernte erreichbare Kachel eines Typs im Gebiet z (Breitensuche, Warteschlange mit Zeiger).
+function farthest(camp, type, z, extra) {
+  const seen = new Uint8Array(MW * MH), s = tileKey(camp[0], camp[1]), todo = new Int32Array(MW * MH); let qa = 0, qb = 0; todo[qb++] = s; seen[s] = 1;
   let best = s, bd = 0;
-  while (todo.length) {
-    const c = todo.shift(), cx = c % MW, cy = c / MW | 0;
-    const d = Math.hypot(cx * T + 8 - CAMP[0], cy * T + 8 - CAMP[1]);
-    if (map[c] === GRASS && cx < FW && d > bd && walkT(cx + 1, cy) && walkT(cx - 1, cy)) { bd = d; best = c; }
-    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-      const n = (cy + dy) * MW + cx + dx;
-      if (walkT(cx + dx, cy + dy) && !seen[n]) { seen[n] = 1; todo.push(n); }
-    }
+  while (qa < qb) {
+    const c = todo[qa++], cx = c % MW, cy = c / MW | 0, d = Math.hypot(cx * T + 8 - camp[0], cy * T + 8 - camp[1]);
+    if (map[c] === type && zoneT(cx, cy) === z && d > bd && walkT(cx + 1, cy) && walkT(cx - 1, cy) && (!extra || walkT(cx, cy + 1))) { bd = d; best = c; }
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const n = (cy + dy) * MW + cx + dx; if (walkT(cx + dx, cy + dy) && !seen[n]) { seen[n] = 1; todo[qb++] = n; } }
   }
   return [(best % MW) * T + 8, (best / MW | 0) * T + 8];
-})();
+}
+// Bossplatz: die vom Lager am weitesten entfernte erreichbare Graskachel im Wald.
+const BOSS_POS = farthest(CAMP, GRASS, 0);
 let boss = null, bossDead = false;
 function spawnBoss() {
   if (boss || bossDead) return;
@@ -132,16 +130,7 @@ function updateBoss(dt) {
 STATS.witch = { hp: 1800, speed: 34, dmg: 26, range: 60, cd: 1.5, xp: 0, gold: 0 };   // Fernkampf; Belohnung über die Quest
 SPR_COL.witch = [11, 1];
 const POOL = { every: 7, warn: 1.2, r: 26, time: 5, dps: 14 };   // Giftkreis: alle 7 s, 1,2 s Vorwarnung, 5 s lang 14 Schaden/s
-const WITCH_POS = (() => {                     // vom Sumpflager am weitesten entfernte erreichbare Sumpfkachel
-  const seen = new Uint8Array(MW * MH), s = tileKey(CAMP2[0], CAMP2[1]), todo = [s]; seen[s] = 1;
-  let best = s, bd = 0;
-  while (todo.length) {
-    const c = todo.shift(), cx = c % MW, cy = c / MW | 0, d = Math.hypot(cx * T + 8 - CAMP2[0], cy * T + 8 - CAMP2[1]);
-    if (map[c] === SWAMP && cx >= FW && d > bd && walkT(cx + 1, cy) && walkT(cx - 1, cy) && walkT(cx, cy + 1)) { bd = d; best = c; }
-    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const n = (cy + dy) * MW + cx + dx; if (walkT(cx + dx, cy + dy) && !seen[n]) { seen[n] = 1; todo.push(n); } }
-  }
-  return [(best % MW) * T + 8, (best / MW | 0) * T + 8];
-})();
+const WITCH_POS = farthest(CAMP2, SWAMP, 1, true);   // vom Sumpflager am weitesten entfernte erreichbare Sumpfkachel
 let witch = null, witchDead = false;
 const pools = [];                              // liegende Giftkreise {x, y, t, warn}
 function spawnWitch() {
@@ -279,9 +268,10 @@ const inTrack = (sx, sy) => { const [x, y, w, h] = trackBox(); return sx >= x &&
 // ---------- Haken (von rpg.js / game.js aufgerufen) ----------
 let banner = 0, bannerTxt = '', bannerSub = '';   // große Einblendung (Kapitel geschafft, Gebietsname), Dauer in s
 function showBanner(t, sub = '', d = 4) { banner = d; bannerTxt = t; bannerSub = sub; }
-// Gebiete (WE2): Westen Wald, Osten Sumpf. Name erscheint beim Betreten.
-const ZONES = [{ name: 'Wald von Elderhain', lv: 'Level 1–5' }, { name: 'Sumpf von Morrak', lv: 'Level 5–10' }];
-const zoneOf = u => (u.x < FW * T ? 0 : 1);
+// Gebiete (WE2, KA1): Wald, Sumpf, Gebirge, Ödland. Name erscheint beim Betreten.
+const ZONES = [{ name: 'Wald von Elderhain', lv: 'Level 1–5' }, { name: 'Sumpf von Morrak', lv: 'Level 5–10' },
+  { name: 'Gebirge von Khazrim', lv: 'Level 10–15' }, { name: 'Ödland von Gor', lv: 'Level 10–15' }];   // KA1
+const zoneOf = u => zoneT(Math.floor(u.x / T), Math.floor(u.y / T));
 function updateZones() {
   for (const h of heroes) {
     if (h.hp <= 0) continue;
@@ -336,7 +326,7 @@ function drawQuest() {
 }
 
 // ---------- Minikarte (M1) ----------
-const MM = 96;                                          // Größe in CSS-Pixeln
+const MM = 128;                                         // Breite in CSS-Pixeln (große Karte: etwas größer)
 const mmPos = () => [W - 8 - MM, 16 + 2 * GEAR + 8];    // unter Zahnrad und Ton-Knopf
 const mmImg = (() => {                                  // Kachelfarben einmal vorgemalt
   const c = document.createElement('canvas'); c.width = MW; c.height = MH;
@@ -370,9 +360,10 @@ function drawMinimap() {
   if (t && blink) dot(t.x, t.y, t === boss || t === witch ? 6 : 14, 7);
   for (const h of heroes) if (h.hp > 0) { dot(h.x, h.y, 0, 6); dot(h.x, h.y, h.tc[0], 4); }
 }
-// Tipp auf die Minikarte: gewählter Held läuft dorthin.
+// Tipp auf die Minikarte: herausgezoomt springt die Kamera dorthin, herangezoomt läuft der gewählte Held hin.
 function minimapTap(sx, sy) {
   const [x, y] = mmPos(), k = MM / (MW * T), wx = (sx - x) / k, wy = (sy - y) / k;
+  if (!following()) { cam.x = wx; cam.y = wy; clampCam(); return; }
   if (sel.hp <= 0) return;
   sel.target = null; sel.tx = wx; sel.ty = wy; sel.pathKey = null; sel.wantNpc = null;
   marker = { x: wx, y: wy, t: 0.6 };

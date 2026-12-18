@@ -31,7 +31,7 @@ const popCap = () => Math.min(50, 5 + 5 * structures.filter(b => b.type === 'far
 const popNow = () => allies.length + structures.reduce((n, b) => n + b.queue.length, 0);
 
 // ---------- Gebäude auf dem Raster ----------
-const tileOk = (tx, ty) => tx >= 0 && ty >= 0 && tx < MW && ty < MH && (map[ty * MW + tx] === GRASS || map[ty * MW + tx] === SWAMP);
+const tileOk = (tx, ty) => { if (tx < 0 || ty < 0 || tx >= MW || ty >= MH) return false; const t = map[ty * MW + tx]; return t === GRASS || t === SWAMP || t === MOUNT || t === WASTE; };
 function placeOk(type, tx, ty) {
   const B = BTYPES[type], cx = (tx + B.w / 2) * T, cy = (ty + B.h / 2) * T;
   for (let y = ty; y < ty + B.h; y++) for (let x = tx; x < tx + B.w; x++) if (!tileOk(x, y)) return false;
@@ -73,7 +73,18 @@ function findSpot(type, x, y, from, to) {
   return null;
 }
 // Goldmine: fest per Seed, 7–11 Kacheln vom Lager (unendlich ergiebig).
-const MINE = (() => { const [tx, ty] = findSpot('hall', CAMP[0], CAMP[1], 7, 14); const m = { tx, ty, w: 2, h: 2, x: (tx + 1) * T, y: (ty + 1) * T, r: T, mine: true }; occupy(m, true); return m; })();
+// Bauplatz ohne Gegner im Umkreis von clear Kacheln (sonst laufen Arbeiter in den Ork), sonst irgendein freier.
+function safeSpot(type, x, y, from, to, clear) {
+  for (let r = from; r <= to; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+    const tx = Math.floor(x / T) + dx, ty = Math.floor(y / T) + dy;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) === r && placeOk(type, tx, ty) && !enemies.some(e => Math.hypot(e.x - (tx + 1) * T, e.y - (ty + 1) * T) < clear * T)) return [tx, ty];
+  }
+  return findSpot(type, x, y, from, to);
+}
+const MINE = (() => {
+  const [tx, ty] = safeSpot('hall', CAMP[0], CAMP[1], 7, 16, 9);
+  const m = { tx, ty, w: 2, h: 2, x: (tx + 1) * T, y: (ty + 1) * T, r: T, mine: true }; occupy(m, true); return m;
+})();
 
 // ---------- Einheiten ----------
 function makeAlly(kind, x, y) {
@@ -355,7 +366,7 @@ HOOKS.down.push((sx, sy) => {
 // ---------- Speichern (WI3) ----------
 const ESAVE = 'fantasy-econ-1';
 function saveEcon() {
-  try { localStorage.setItem(ESAVE, JSON.stringify({ v: 1, wood: res.wood, food: res.food,
+  try { localStorage.setItem(ESAVE, JSON.stringify({ v: 1, world: MW, wood: res.wood, food: res.food,
     b: structures.map(b => [b.type, b.tx, b.ty, +b.built.toFixed(3), Math.round(b.hp)]), u: allies.map(u => [u.kind, Math.round(u.x), Math.round(u.y), Math.round(u.hp)]) })); } catch (e) {}
 }
 window.addEventListener('pagehide', () => saveEcon());
@@ -364,12 +375,13 @@ window.addEventListener('pagehide', () => saveEcon());
   try { d = JSON.parse(localStorage.getItem(ESAVE)); } catch (e) {}
   if (d && d.v === 1) {
     res.wood = +d.wood || 0; res.food = +d.food || 0;
+    if (d.world !== MW) d.b = d.u = [];   // Spielstand von der alten, kleineren Karte: Vorräte bleiben, Basis startet neu
     for (const [type, tx, ty, built, hp] of d.b || []) if (BTYPES[type] && placeOk(type, tx, ty)) makeBuilding(type, tx, ty, built).hp = hp;
     for (const [kind, x, y, hp] of d.u || []) if (UNITS[kind] && walkT(Math.floor(x / T), Math.floor(y / T))) makeAlly(kind, x, y).hp = hp;
   }
   if (!structures.some(b => b.type === 'hall')) {   // Start: Haupthaus beim Lager und zwei Arbeiter
-    const [tx, ty] = findSpot('hall', CAMP[0], CAMP[1] + 40, 2, 10);
+    const [tx, ty] = safeSpot('hall', CAMP[0], CAMP[1] + 40, 2, 12, 7);
     const h = makeBuilding('hall', tx, ty, 1);
-    if (!d) { makeAlly('worker', ...nearFree(h.x - 10, h.y + h.r + 8)); makeAlly('worker', ...nearFree(h.x + 10, h.y + h.r + 8)); }
+    if (!d || !(d.u || []).length) { makeAlly('worker', ...nearFree(h.x - 10, h.y + h.r + 8)); makeAlly('worker', ...nearFree(h.x + 10, h.y + h.r + 8)); }
   }
 })();

@@ -53,12 +53,12 @@ function makeFoe(type, tx, ty) {
   occupy(b, true); foeStructs.push(b);
   return b;
 }
-// Platz: Sumpf oben rechts, zwei 2×2-Flächen nebeneinander.
+// Platz (KA1): tief im Ödland, ganz im Osten; zwei 2×2-Flächen nebeneinander.
 const FORT = (() => {
-  const ok = (tx, ty) => { for (let y = ty; y < ty + 2; y++) for (let x = tx; x < tx + 2; x++) if (!tileOk(x, y) || map[y * MW + x] !== SWAMP) return false; return true; };
+  const ok = (tx, ty) => { for (let y = ty; y < ty + 2; y++) for (let x = tx; x < tx + 2; x++) if (!tileOk(x, y) || map[y * MW + x] !== WASTE) return false; return true; };
   let best = null, bd = 1e9;
-  for (let ty = 2; ty < MH / 2; ty++) for (let tx = FW + 16; tx < MW - 4; tx++)
-    if (ok(tx, ty) && ok(tx - 3, ty + 1)) { const d = Math.hypot(tx - (MW - 8), ty - 6); if (d < bd) { bd = d; best = [tx, ty]; } }
+  for (let ty = 4; ty < MH - 6; ty++) for (let tx = EW + 20; tx < MW - 4; tx++)
+    if (ok(tx, ty) && ok(tx - 3, ty + 1)) { const d = Math.hypot(tx - (MW - 14), ty - MH / 2); if (d < bd) { bd = d; best = [tx, ty]; } }
   return best;
 })();
 function raiderAI(e, dt) {                   // Ork einer Angriffswelle: kein Heimweg, läuft zur Basis
@@ -149,6 +149,6 @@ window.addEventListener('pagehide', () => saveArmy());
   const [tx, ty] = FORT;
   if (!ok || d.hall > 0) makeFoe('ohall', tx, ty).hp = ok ? d.hall : FTYPES.ohall.hp;
   if (!ok || d.barr > 0) makeFoe('obarr', tx - 3, ty + 1).hp = ok ? d.barr : FTYPES.obarr.hp;
-  // Wachen: drei Orks bei der Festung (kehren wie normale Gegner heim)
-  for (const [dx, dy] of [[0, 3], [-3, 4], [2, 2]]) enemies.push(makeEnemy('orc', ...nearFree((tx + dx) * T, (ty + dy) * T)));
+  // Wachen: drei Ork-Krieger bei der Festung (kehren wie normale Gegner heim)
+  for (const [dx, dy] of [[0, 3], [-3, 4], [2, 2]]) enemies.push(makeEnemy('orkkrieger', ...nearFree((tx + dx) * T, (ty + dy) * T)));
 })();

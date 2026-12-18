@@ -243,14 +243,14 @@ Als Spieler will ich die Karte schräg von oben in 3D sehen, damit es wie LoL/Wa
 - [ ] Figuren, Balken und Zahlen sitzen an der richtigen Stelle (vorerst als 2D-Bilder)
 - [ ] Ohne WebGL: alte 2D-Ansicht
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: getestet (TP5–TP11, OK von Julian am 2026-12-18: „Alles funzt“)
 
 ### 3D2 Bäume, Felsen, Ufer
 Als Spieler will ich Bäume und Felsen als echte Körper sehen, damit die Welt Tiefe hat.
 - [ ] Wald: Low-Poly-Bäume (Stamm + Krone), Fels: Blöcke, Ufer: Kante zum Wasser
 - [ ] Licht von links oben: jede Fläche in hell / mittel / dunkel, nur Palettenfarben
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: getestet (TP5–TP11, OK von Julian am 2026-12-18: „Alles funzt“)
 
 ### 3D3 Helden und Ork als 3D-Figuren
 Als Spieler will ich meine Helden und den Ork als 3D-Figuren sehen, damit sie zur Welt passen.
@@ -258,7 +258,7 @@ Als Spieler will ich meine Helden und den Ork als 3D-Figuren sehen, damit sie zu
 - [ ] Drehen sich in Laufrichtung, Beine bewegen sich beim Laufen, Ausfallschritt beim Schlag
 - [ ] Treffer: Figur blitzt weiß; Schatten unter den Füßen
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: getestet (TP5–TP11, OK von Julian am 2026-12-18: „Alles funzt“)
 
 ### 3D4 Zoom und Übersicht in 3D
 Als Spieler will ich in 3D wie bisher hinein- und herauszoomen und die Karte schieben, damit die Strategie-Ansicht bleibt.
@@ -266,14 +266,14 @@ Als Spieler will ich in 3D wie bisher hinein- und herauszoomen und die Karte sch
 - [ ] Ganz heraus: ganze Karte sichtbar; Wischen schiebt die Karte unter dem Finger mit
 - [ ] Auswahl-Ring und Tipp-Markierung liegen flach auf dem Boden
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: getestet (TP5–TP11, OK von Julian am 2026-12-18: „Alles funzt“)
 
 ### 3D5 Pixel-Look
 Als Spieler will ich die 3D-Welt grob gepixelt sehen, damit der Demoscene-Stil bleibt.
 - [ ] 3D-Bild wird niedrig aufgelöst gerendert und scharf hochskaliert (Knöpfe und Schrift bleiben scharf)
 - [ ] Läuft flüssig (Ziel: ≥ 50 Bilder/s im Test)
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: getestet (TP5–TP11, OK von Julian am 2026-12-18: „Alles funzt“)
 
 ---
 
@@ -286,7 +286,7 @@ Als Spieler will ich, dass mein Held um Felsen und Wasser herumläuft, damit ich
 - [ ] Ziel im Wasser/Fels → Held läuft so nah wie möglich heran
 - [ ] Gilt auch beim Angreifen
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: getestet (TP5–TP11, OK von Julian am 2026-12-18: „Alles funzt“)
 
 ### G1 Gegner-Lager in der Welt
 Als Spieler will ich verschiedene Gegner fest in der Welt finden, damit es etwas zu erkunden gibt.
@@ -295,7 +295,7 @@ Als Spieler will ich verschiedene Gegner fest in der Welt finden, damit es etwas
 - [ ] Gegner greift an, wenn man nahe kommt, verfolgt und kehrt zu weit weg zurück (heilt sich dabei)
 - [ ] Besiegte Gegner tauchen nach 30 s wieder auf
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: getestet (TP5–TP11, OK von Julian am 2026-12-18: „Alles funzt“)
 
 ### G2 Lager und Wiederbelebung
 Als Spieler will ich nach dem Tod im Lager wiederbelebt werden, damit die Welt weiterläuft.
@@ -303,7 +303,7 @@ Als Spieler will ich nach dem Tod im Lager wiederbelebt werden, damit die Welt w
 - [ ] Held bei 0 Leben: fällt um, nach 5 s steht er im Lager mit vollem Leben
 - [ ] Im Lager heilt man schnell
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: getestet (TP5–TP11, OK von Julian am 2026-12-18: „Alles funzt“)
 
 ### L1 Erfahrung und Level
 Als Spieler will ich durch Kämpfe stärker werden, damit sich Fortschritt lohnt.
@@ -311,7 +311,7 @@ Als Spieler will ich durch Kämpfe stärker werden, damit sich Fortschritt lohnt
 - [ ] Level-Aufstieg mit Lichtsäule und Ton, Level steht am Porträt
 - [ ] Werte steigen pro Level laut Tabelle; Levelgrenze 10 (Kapitel 1)
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: getestet (TP5–TP11, OK von Julian am 2026-12-18: „Alles funzt“)
 
 ### F1 Fähigkeiten Q W E R
 Als Spieler will ich vier Fähigkeiten einsetzen, damit Kämpfe taktisch werden.
@@ -320,7 +320,7 @@ Als Spieler will ich vier Fähigkeiten einsetzen, damit Kämpfe taktisch werden.
 - [ ] Handy: vier Knöpfe unten rechts; PC: Tasten Q W E R
 - [ ] Abklingzeit sichtbar (Knopf dunkel mit Sekunden)
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: getestet (TP5–TP11, OK von Julian am 2026-12-18: „Alles funzt“)
 
 ### I1 Gold, Beute und Inventar
 Als Spieler will ich Gold und Gegenstände sammeln, damit mein Held besser wird.
@@ -328,14 +328,14 @@ Als Spieler will ich Gold und Gegenstände sammeln, damit mein Held besser wird.
 - [ ] Inventar mit 6 Plätzen pro Held; Tränke per Antippen benutzen, Ausrüstung wirkt sofort
 - [ ] Händler im Lager: antippen → Laden, Gegenstände kaufen
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: getestet (TP5–TP11, OK von Julian am 2026-12-18: „Alles funzt“)
 
 ### P1 Speichern
 Als Spieler will ich, dass mein Fortschritt bleibt, damit ich später weiterspielen kann.
 - [ ] Level, Erfahrung, Gold und Inventar bleiben nach Neuladen
 - [ ] Im Zahnrad-Menü: „Spielstand löschen“
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: getestet (TP5–TP11, OK von Julian am 2026-12-18: „Alles funzt“)
 
 ---
 
@@ -348,14 +348,14 @@ Als Spieler will ich Aufträge von Figuren im Lager bekommen, damit ich ein Ziel
 - [ ] Antippen → Fenster mit Geschichte, „Annehmen“ / „Abgeben“; Belohnung: Erfahrung, Gold, Gegenstand
 - [ ] Drei Quest-Arten: besiegen (Wölfe), sammeln (Goblin-Bögen), bringen (Botschaft an den Späher)
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: getestet (TP5–TP11, OK von Julian am 2026-12-18: „Alles funzt“)
 
 ### Q2 Quest-Anzeige
 Als Spieler will ich jederzeit sehen, was mein Auftrag ist, damit ich nicht suchen muss.
 - [ ] Oben in der Mitte: Auftrag und Fortschritt (z. B. „Wolfsplage 2/4“)
 - [ ] Antippen → Auftragstext noch einmal lesen
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: getestet (TP5–TP11, OK von Julian am 2026-12-18: „Alles funzt“)
 
 ### B1 Kapitel-Boss
 Als Spieler will ich am Ende des Kapitels einen starken Boss besiegen, damit das Kapitel einen Höhepunkt hat.
@@ -363,20 +363,20 @@ Als Spieler will ich am Ende des Kapitels einen starken Boss besiegen, damit das
 - [ ] Er stampft alle paar Sekunden: roter Ring warnt 1 s vorher, wer drinsteht, nimmt Schaden (ausweichen!)
 - [ ] Nach dem Sieg: zurück zum Hauptmann → „Kapitel 1 abgeschlossen“
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: getestet (TP5–TP11, OK von Julian am 2026-12-18: „Alles funzt“)
 
 ### M1 Minikarte
 Als Spieler will ich eine kleine Karte sehen, damit ich mich zurechtfinde.
 - [ ] Oben rechts unter den Knöpfen: Karte mit Helden, Gegnern, Lager und Quest-Ziel
 - [ ] Antippen → gewählter Held läuft dorthin
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: getestet (TP5–TP11, OK von Julian am 2026-12-18: „Alles funzt“)
 
 ### Q3 Quest speichern
 Als Spieler will ich, dass mein Quest-Fortschritt bleibt, damit ich das Kapitel über mehrere Tage spielen kann.
 - [ ] Nach Neuladen: gleiche Quest, gleicher Fortschritt; „Spielstand löschen“ setzt auch das Kapitel zurück
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: getestet (TP5–TP11, OK von Julian am 2026-12-18: „Alles funzt“)
 
 ---
 
@@ -390,7 +390,7 @@ Als Spieler will ich Krieger, Jäger oder Magier spielen, damit sich jeder Held 
 - [ ] Magier: Stab, Zauber-Geschosse; Q Feuerball, W Frostnova (friert Gegner ein), E Blinzeln (Sprung nach vorn), R Meteor
 - [ ] Werte pro Klasse in einer Tabelle
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: getestet (TP5–TP11, OK von Julian am 2026-12-18: „Alles funzt“)
 
 ### E2 Charakter-Editor
 Als Spieler will ich meinen Held selbst gestalten, damit er meiner ist.
@@ -398,7 +398,7 @@ Als Spieler will ich meinen Held selbst gestalten, damit er meiner ist.
 - [ ] Rassen sehen anders aus (Zwerg klein und breit mit Bart, Elf groß mit spitzen Ohren, Ork grün mit Hauern) und haben je einen kleinen Vorteil (Mensch +10 % Erfahrung, Zwerg +20 Leben, Elf +8 Tempo, Ork +2 Schaden)
 - [ ] Die Figur ändert sich sofort sichtbar
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: getestet (TP5–TP11, OK von Julian am 2026-12-18: „Alles funzt“)
 
 ### E3 Talentbäume
 Als Spieler will ich mit Talentpunkten meinen eigenen Spielstil bauen, damit kein Held wie der andere ist.
@@ -406,19 +406,19 @@ Als Spieler will ich mit Talentpunkten meinen eigenen Spielstil bauen, damit kei
 - [ ] Ein Punkt pro Level ab Level 2; tiefere Talente erst nach 2 Punkten pro Stufe im Ast
 - [ ] Knopf „Talente“ zeigt freie Punkte; Antippen zeigt die Wirkung, zweites Antippen verteilt; Zurücksetzen kostenlos
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: getestet (TP5–TP11, OK von Julian am 2026-12-18: „Alles funzt“)
 
 ### E4 Sichtbare Ausrüstung
 Als Spieler will ich meine Ausrüstung am Held sehen, damit Fortschritt sichtbar ist.
 - [ ] Kettenhemd → Schulterplatten, Stiefel → Stiefel, Langschwert → leuchtende Waffe
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: getestet (TP5–TP11, OK von Julian am 2026-12-18: „Alles funzt“)
 
 ### E5 Erspieltes Aussehen
 Als Spieler will ich besondere Optik freispielen statt kaufen, damit sie etwas bedeutet.
 - [ ] Gold-Farbe ab Level 5, weiße Farbe und Grukks Helm nach Kapitel 1; gesperrte Optionen zeigen, wie man sie bekommt
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: getestet (TP5–TP11, OK von Julian am 2026-12-18: „Alles funzt“)
 
 ---
 
@@ -431,14 +431,14 @@ Als Spieler will ich eine größere Welt entdecken, damit es nach Kapitel 1 weit
 - [ ] Übersicht (ganz herausgezoomt) zeigt die ganze Welt; die Minikarte zeigt beide Gebiete
 - [ ] Bildrate gemessen und genannt (Ziel ≥ 30 FPS)
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: getestet (TP5–TP11, OK von Julian am 2026-12-18: „Alles funzt“)
 
 ### WE2 Übergang zwischen Gebieten
 Als Spieler will ich merken, wenn ich ein neues Gebiet betrete, damit die Welt Orte hat.
 - [ ] Ein Fluss trennt Wald und Sumpf; man kommt nur über eine Furt hinüber
 - [ ] Beim Betreten erscheint der Gebietsname mit Levelbereich („Wald von Elderhain · Level 1–5“, „Sumpf von Morrak · Level 5–10“)
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: getestet (TP5–TP11, OK von Julian am 2026-12-18: „Alles funzt“)
 
 ### WE3 Sumpf
 Als Spieler will ich im Sumpf neue, stärkere Gegner treffen, damit Level 5–10 eine Herausforderung bleibt.
@@ -446,7 +446,7 @@ Als Spieler will ich im Sumpf neue, stärkere Gegner treffen, damit Level 5–10
 - [ ] Neue Gegner: Moorspinne (schnell, giftig), Moorleiche (zäh), Sumpfgolem (Elite)
 - [ ] Zweites Lager am Sumpfrand: dort steht man nach dem Tod wieder auf, wenn es näher liegt
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: getestet (TP5–TP11, OK von Julian am 2026-12-18: „Alles funzt“)
 
 ### WE4 Kapitel 2
 Als Spieler will ich eine zweite Quest-Kette mit Boss, damit die Geschichte weitergeht.
@@ -454,13 +454,13 @@ Als Spieler will ich eine zweite Quest-Kette mit Boss, damit die Geschichte weit
 - [ ] Boss Moorhexe Vesra mit eigener Attacke (Giftkreis); Belohnung und Banner „Kapitel 2 geschafft“
 - [ ] Levelgrenze 15
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: getestet (TP5–TP11, OK von Julian am 2026-12-18: „Alles funzt“)
 
 ### WE5 Quest-Log und Geschichte
 Als Spieler will ich nachlesen, was passiert ist, damit ich der Geschichte folgen kann.
 - [ ] Knopf „Log“: aktuelle Quest, erledigte Quests, Geschichte der Kapitel als kurzer Text
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: getestet (TP5–TP11, OK von Julian am 2026-12-18: „Alles funzt“)
 
 ---
 
@@ -471,20 +471,20 @@ Status: in Arbeit (gebaut, wartet auf Test)
 Als Spieler will ich alle Werte offen sehen, damit nichts versteckt ist.
 - [ ] Menü → „Werte“: Klassen (Leben, Schaden, Reichweite, Tempo, Mana), Fähigkeiten, Gegner
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: getestet (TP5–TP11, OK von Julian am 2026-12-18: „Alles funzt“)
 
 ### BA2 Kampf-Statistik
 Als Spieler will ich meinen Schaden pro Sekunde sehen, damit ich Talente vergleichen kann.
 - [ ] Unter dem Porträt: Schaden pro Sekunde der letzten 10 Sekunden
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: getestet (TP5–TP11, OK von Julian am 2026-12-18: „Alles funzt“)
 
 ### BA3 Balance-Simulation
 Als Entwickler will ich messen, ob die Klassen gleich stark sind, damit kein Held hinten runterfällt.
 - [ ] Seite `tools/balance.html`: jede Klasse auf Level 1, 5 und 10 gegen jeden Gegnertyp, je 100 Kämpfe; Siegquote und Kampfdauer
 - [ ] Ergebnis steht in `BALANCE.md`; Klassen liegen beim Schaden pro Sekunde höchstens 15 % auseinander (sonst Werte anpassen)
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: getestet (TP5–TP11, OK von Julian am 2026-12-18: „Alles funzt“)
 
 ---
 
@@ -496,14 +496,14 @@ Als Spieler will ich Holz, Gold und Nahrung sammeln, damit ich bauen kann.
 - [ ] Oben: Holz, Gold, Nahrung (und Einheiten/Grenze)
 - [ ] Goldmine in der Nähe des Lagers
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: getestet (TP5–TP11, OK von Julian am 2026-12-18: „Alles funzt“)
 
 ### WI2 Haupthaus und Arbeiter
 Als Spieler will ich Arbeiter ausbilden, damit sie für mich sammeln.
 - [ ] Im Lager steht ein Haupthaus; antippen → „Arbeiter“ (50 Nahrung, 10 s)
 - [ ] Arbeiter auf Wald tippen → fällt Holz; auf Goldmine → baut Gold ab; bringt es selbst zum Haupthaus
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: getestet (TP5–TP11, OK von Julian am 2026-12-18: „Alles funzt“)
 
 ### WI3 Gebäude bauen
 Als Spieler will ich Gebäude auf das Raster setzen, damit meine Basis wächst.
@@ -512,7 +512,7 @@ Als Spieler will ich Gebäude auf das Raster setzen, damit meine Basis wächst.
 - [ ] Bauernhof: +1 Nahrung alle 2 s, +5 Einheiten-Grenze · Turm: schießt Gegner in Reichweite
 - [ ] Basis wird gespeichert
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: getestet (TP5–TP11, OK von Julian am 2026-12-18: „Alles funzt“)
 
 ---
 
@@ -523,21 +523,21 @@ Als Spieler will ich Soldaten ausbilden, damit ich nicht allein kämpfe.
 - [ ] Kaserne antippen → Fußsoldat (Nahrung + Gold) oder Bogenschütze (Nahrung + Holz)
 - [ ] Einheiten-Grenze 5 + 5 pro Bauernhof
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: getestet (TP5–TP11, OK von Julian am 2026-12-18: „Alles funzt“)
 
 ### AR2 Mehrfachauswahl und Gruppenbefehle
 Als Spieler will ich mehrere Einheiten auf einmal steuern, damit Armeen handhabbar sind.
 - [ ] PC: Rahmen ziehen mit linker Maustaste · Handy: Knopf „Armee“ wählt alle Soldaten
 - [ ] Befehl an die Gruppe: Laufen in Formation (Raster), Angriff auf ein Ziel
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: getestet (TP5–TP11, OK von Julian am 2026-12-18: „Alles funzt“)
 
 ### AR3 Ork-Festung
 Als Spieler will ich eine gegnerische Basis besiegen, damit die Armee ein Ziel hat.
 - [ ] Ork-Festung im Sumpf mit Haupthaus und Kaserne; bildet Orks aus und greift alle paar Minuten die Basis an
 - [ ] Haupthaus der Orks zerstört → „Sieg“; wird gespeichert
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: getestet (TP5–TP11, OK von Julian am 2026-12-18: „Alles funzt“)
 
 ---
 
@@ -548,13 +548,13 @@ Status: in Arbeit (gebaut, wartet auf Test)
 Als Spieler will ich je nach Zoom die passenden Knöpfe, damit der Bildschirm nicht voll ist.
 - [ ] Herausgezoomt: Strategie-Leiste (Ressourcen, Bauen, Armee); herangezoomt: Held-Leiste (Fähigkeiten, Inventar)
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: getestet (TP5–TP11, OK von Julian am 2026-12-18: „Alles funzt“)
 
 ### ZA2 Spielstand mitnehmen
 Als Spieler will ich meinen Spielstand auf ein anderes Gerät bringen, damit ich am PC weiterspielen kann.
 - [ ] Menü → „Spielstand kopieren“ (Code) und „Spielstand einfügen“
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: getestet (TP5–TP11, OK von Julian am 2026-12-18: „Alles funzt“)
 
 ---
 
@@ -564,13 +564,13 @@ Status: in Arbeit (gebaut, wartet auf Test)
 Als Spieler will ich das Spiel mit einem Tipp teilen, damit Freunde sofort mitspielen.
 - [ ] Menü → „Teilen“ (Teilen-Menü des Handys, sonst Link kopieren); Seite hat Titel und Beschreibung für Vorschauen
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: getestet (TP5–TP11, OK von Julian am 2026-12-18: „Alles funzt“)
 
 ### RW2 Offline spielbar
 Als Spieler will ich das Spiel auf den Startbildschirm legen, damit es wie eine App startet.
 - [ ] „Zum Startbildschirm hinzufügen“ möglich; ohne Netz startet das Spiel
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: getestet (TP5–TP11, OK von Julian am 2026-12-18: „Alles funzt“)
 
 *Offen, braucht Julians Entscheidung: Spielerzahlen messen (welcher Dienst, Datenschutz), Dankeschön-Knopf (welcher Bezahl-Link), Vorschaubild beim Teilen (wäre eine Bilddatei), Stufe 6 MMO (Server).*
 
@@ -586,11 +586,15 @@ Als Spieler will ich eine riesige Welt, damit sich Erkunden lohnt.
 - [ ] Neue Gebiete mit vorhandenen Gegnern, stärker gemacht (Level 10–15); Ork-Festung zieht ins Ödland
 - [ ] Zonen-Banner und Minikarte zeigen alle Gebiete
 
+Status: in Arbeit (gebaut, wartet auf Test)
+
 ### KA2 Große Welt bleibt flüssig
 Als Spieler will ich, dass die große Karte auf dem Handy flüssig läuft, damit es Spaß macht.
 - [ ] Karte wird in Stücken gezeichnet, nur der sichtbare Teil
 - [ ] Wegsuche und Gegner-KI nur in der Nähe von Spielern und Einheiten
 - [ ] Gemessen im Test-Browser: ≥ 55 FPS herausgezoomt; Ladezeit < 2 s
+
+Status: in Arbeit (gebaut, wartet auf Test)
 
 ## Epic 18 – Stufe 8: Komplexere Wirtschaft
 *Entscheidung (Julian): Stein + Eisen, Schmiede & Upgrades, Haupthaus-Stufen, endliche Vorräte.*
@@ -601,21 +605,29 @@ Als Spieler will ich mehr Rohstoffe, damit Bauen Planung braucht.
 - [ ] Anzeige oben: Gold, Holz, Nahrung, Stein, Eisen
 - [ ] Bessere Gebäude und Truppen kosten Stein oder Eisen
 
+Status: offen
+
 ### WK2 Endliche Vorräte
 Als Spieler will ich, dass Vorräte leer gehen, damit ich mich ausbreiten muss.
 - [ ] Goldminen, Steinbrüche und Eisenadern haben eine Menge (sichtbar beim Antippen) und verschwinden leer
 - [ ] Gefällte Bäume verschwinden
 - [ ] Neue Vorkommen über die große Karte verteilt; zweites Haupthaus baubar
 
+Status: offen
+
 ### WK3 Haupthaus-Stufen
 Als Spieler will ich mein Haupthaus ausbauen, damit neue Gebäude und Truppen freikommen.
 - [ ] Haupthaus → Festung → Burg (kostet Stein, Eisen, Zeit; mehr Leben)
 - [ ] Jede Stufe schaltet Gebäude und Einheiten frei; gesperrte Knöpfe zeigen, was fehlt
 
+Status: offen
+
 ### WK4 Schmiede und Upgrades
 Als Spieler will ich meine Armee verbessern, damit sich Forschung lohnt.
 - [ ] Schmiede: Waffen und Rüstung je 3 Stufen, gelten für alle Truppen
 - [ ] Werte-Fenster zeigt die verbesserten Werte
+
+Status: offen
 
 ## Epic 19 – Stufe 9: Rassen-Armeen
 *Entscheidung (Julian): jede Rasse hat eigene Truppen mit Spezialfähigkeit. Von mir: die Rasse des Helden bestimmt die Armee; Gegner bleibt die wilde Orkhorde. Einheiten-Ideen sind Vorschläge.*
@@ -624,23 +636,33 @@ Als Spieler will ich meine Armee verbessern, damit sich Forschung lohnt.
 Als Mensch will ich Soldat, Bogenschütze, Ritter (schnell, Ansturm) und Priesterin (heilt), damit meine Armee ausgewogen ist.
 - [ ] Spezial „Banner“: Truppen in der Nähe machen mehr Schaden
 
+Status: offen
+
 ### RA2 Zwerge
 Als Zwerg will ich Axtkämpfer, Armbrustschütze, Kanone (Flächenschaden, stark gegen Gebäude) und Runenschmied (repariert), damit ich zäh und stark gegen Gebäude bin.
 - [ ] Spezial „Schildwall“: stehen still, nehmen viel weniger Schaden
+
+Status: offen
 
 ### RA3 Elfen
 Als Elf will ich Klingentänzerin, Langbogen (große Reichweite), Druidin (heilt, Wurzeln) und Baumhirte (Riese), damit ich schnell und weitreichend bin.
 - [ ] Spezial „Waldtarnung“: im Wald unsichtbar für Gegner, bis man angreift
 
+Status: offen
+
 ### RA4 Orks
 Als Ork will ich Grunzer, Speerwerfer, Wolfsreiter (sehr schnell) und Schamane (Blutrausch), damit ich hart und schnell zuschlage.
 - [ ] Spezial „Blutrausch“: Truppen greifen kurz viel schneller an
+
+Status: offen
 
 ### RA5 Rasse bestimmt Armee
 Als Spieler will ich, dass Kaserne und Gebäude zu meiner Rasse passen, damit jede Rasse sich anders spielt.
 - [ ] Kaserne bildet die Truppen der Heldenrasse aus; Aussehen der Gebäude je Rasse
 - [ ] Spezialfähigkeit als Knopf in der Strategie-Leiste (mit Abklingzeit)
 - [ ] Balance-Simulation: jede Rassen-Armee gewinnt 40–60 % gegen jede andere
+
+Status: offen
 
 ## Epic 20 – Handy-Auswahl
 *Entscheidung (Julian): „Antippen sammelt“.*
@@ -652,7 +674,9 @@ Als Handy-Spieler will ich herausgezoomt mehrere Truppen leicht auswählen, dami
 - [ ] Boden/Gegner antippen = Befehl an alle Ausgewählten; Knopf „✕“ leert die Auswahl
 - [ ] Zahl der Ausgewählten steht am Knopf
 
-Status (Epic 17–20): offen – wartet auf Bauplan-OK
+Status: offen
+
+Bauplan-OK von Julian am 2026-12-18. Status je Story steht unten nach dem Bauen.
 
 ---
 
@@ -669,6 +693,9 @@ Status (Epic 17–20): offen – wartet auf Bauplan-OK
 - **TP9:** WE1–WE5
 - **TP10:** BA1–BA3, WI1–WI3
 - **TP11:** AR1–AR3, ZA1–ZA2, RW1–RW2
+- **TP12:** KA1, KA2, HA1
+- **TP13:** WK1–WK4
+- **TP14:** RA1–RA5
 
 ---
 
