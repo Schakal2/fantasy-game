@@ -249,7 +249,7 @@ Als Spieler will ich Bäume und Felsen als echte Körper sehen, damit die Welt T
 - [ ] Wald: Low-Poly-Bäume (Stamm + Krone), Fels: Blöcke, Ufer: Kante zum Wasser
 - [ ] Licht von links oben: jede Fläche in hell / mittel / dunkel, nur Palettenfarben
 
-Status: offen
+Status: in Arbeit (gebaut, wartet auf Test)
 
 ### 3D3 Helden und Ork als 3D-Figuren
 Als Spieler will ich meine Helden und den Ork als 3D-Figuren sehen, damit sie zur Welt passen.

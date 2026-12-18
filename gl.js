@@ -25,6 +25,21 @@ Mesh.prototype.tri = function (p, q, r, col, flat) {
 // Viereck p-q-r-s (gegen den Uhrzeigersinn von außen gesehen).
 Mesh.prototype.quad = function (p, q, r, s, col, flat) { this.tri(p, q, r, col, flat); this.tri(p, r, s, col, flat); };
 
+// Quader (ohne Boden), achsenparallel.
+Mesh.prototype.box = function (x0, y0, z0, x1, y1, z1, col) {
+  this.quad([x0, y1, z0], [x0, y1, z1], [x1, y1, z1], [x1, y1, z0], col);
+  this.quad([x0, y1, z1], [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], col);
+  this.quad([x1, y1, z0], [x1, y0, z0], [x0, y0, z0], [x0, y1, z0], col);
+  this.quad([x0, y1, z0], [x0, y0, z0], [x0, y0, z1], [x0, y1, z1], col);
+  this.quad([x1, y1, z1], [x1, y0, z1], [x1, y0, z0], [x1, y1, z0], col);
+};
+// Pyramide mit n Ecken (Radius r, Höhe y0..y1, gedreht um w).
+Mesh.prototype.cone = function (cx, cz, r, y0, y1, n, w, col) {
+  const c = [];
+  for (let i = 0; i < n; i++) { const a = w - i * 2 * Math.PI / n; c.push([cx + Math.cos(a) * r, y0, cz + Math.sin(a) * r]); }
+  for (let i = 0; i < n; i++) this.tri(c[i], c[(i + 1) % n], [cx, y1, cz], col);
+};
+
 function initGL(canvas) {
   const gl = canvas.getContext('webgl', { antialias: false });
   if (!gl) return null;
@@ -118,6 +133,24 @@ function buildWorld() {
     if (isWater(x, y - 1)) m.quad([x1, 0, z0], [x1, WATER_H, z0], [x0, WATER_H, z0], [x0, 0, z0], 4, false);
     if (isWater(x - 1, y)) m.quad([x0, 0, z0], [x0, WATER_H, z0], [x0, WATER_H, z1], [x0, 0, z1], 4, false);
     if (isWater(x + 1, y)) m.quad([x1, 0, z1], [x1, WATER_H, z1], [x1, WATER_H, z0], [x1, 0, z0], 4, false);
+  }
+  // Bäume (2 pro Waldkachel) und Felsen (gestufte Blöcke).
+  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
+    const t = map[y * MW + x], x0 = x * T, z0 = y * T, r = k => hash2(x, y, SEED + k);
+    if (t === FOREST) {
+      const v = (r(7) * 3) | 0;
+      for (const [cx, cz] of [[x0 + 4 + v, z0 + 5], [x0 + 11 - v, z0 + 11]]) {
+        const s = 0.8 + 0.4 * hash2(cx, cz, SEED + 5), w = hash2(cz, cx, SEED + 6) * 2;
+        m.box(cx - 1, 0, cz - 1, cx + 1, 6 * s, cz + 1, 4);                    // Stamm
+        m.cone(cx, cz, 6 * s, 4 * s, 15 * s, 5, w, 5);                        // Krone unten
+        m.cone(cx, cz, 4.5 * s, 10 * s, 21 * s, 5, w + 0.6, 5);               // Krone oben
+      }
+    }
+    if (t === ROCK) {
+      const h = 6 + r(8) * 8;
+      m.box(x0 + 0.5, 0, z0 + 0.5, x0 + T - 0.5, h, z0 + T - 0.5, 7);
+      if (r(9) > 0.4) m.box(x0 + 3 + r(10) * 3, h, z0 + 3 + r(11) * 3, x0 + 10 + r(12) * 3, h + 3 + r(13) * 5, z0 + 10 + r(14) * 3, 7);
+    }
   }
   return m;
 }
