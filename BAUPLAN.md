@@ -548,13 +548,13 @@ Status: in Arbeit (gebaut, wartet auf Test)
 Als Spieler will ich je nach Zoom die passenden Knöpfe, damit der Bildschirm nicht voll ist.
 - [ ] Herausgezoomt: Strategie-Leiste (Ressourcen, Bauen, Armee); herangezoomt: Held-Leiste (Fähigkeiten, Inventar)
 
-Status: offen
+Status: in Arbeit (gebaut, wartet auf Test)
 
 ### ZA2 Spielstand mitnehmen
 Als Spieler will ich meinen Spielstand auf ein anderes Gerät bringen, damit ich am PC weiterspielen kann.
 - [ ] Menü → „Spielstand kopieren“ (Code) und „Spielstand einfügen“
 
-Status: offen
+Status: in Arbeit (gebaut, wartet auf Test)
 
 ---
 
@@ -564,13 +564,13 @@ Status: offen
 Als Spieler will ich das Spiel mit einem Tipp teilen, damit Freunde sofort mitspielen.
 - [ ] Menü → „Teilen“ (Teilen-Menü des Handys, sonst Link kopieren); Seite hat Titel und Beschreibung für Vorschauen
 
-Status: offen
+Status: in Arbeit (gebaut, wartet auf Test)
 
 ### RW2 Offline spielbar
 Als Spieler will ich das Spiel auf den Startbildschirm legen, damit es wie eine App startet.
 - [ ] „Zum Startbildschirm hinzufügen“ möglich; ohne Netz startet das Spiel
 
-Status: offen
+Status: in Arbeit (gebaut, wartet auf Test)
 
 *Offen, braucht Julians Entscheidung: Spielerzahlen messen (welcher Dienst, Datenschutz), Dankeschön-Knopf (welcher Bezahl-Link), Vorschaubild beim Teilen (wäre eine Bilddatei), Stufe 6 MMO (Server).*
 

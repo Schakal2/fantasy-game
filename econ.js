@@ -319,6 +319,39 @@ HOOKS.down.push((sx, sy) => {
   return true;
 });
 
+// ---------- Strategie-Leiste (ZA1): herausgezoomt statt Fähigkeiten und Inventar ----------
+function stratSpec() {
+  const workers = allies.filter(u => u.kind === 'worker'), army = allies.filter(u => u.kind !== 'worker'), idle = workers.filter(u => !u.job && u.tx === null);
+  const hall = structures.find(b => b.type === 'hall'), barr = structures.find(b => b.type === 'barracks' && b.built >= 1);
+  return [
+    { label: 'Haupthaus', ok: !!hall, fn: () => { pick = { b: hall }; } },
+    { label: 'Arbeiter ' + workers.length, sub: idle.length ? idle.length + ' frei' : '', ok: workers.length > 0, fn: () => { pick = { units: idle.length ? idle : workers }; buildMenu = false; } },
+    { label: 'Bauen', ok: workers.length > 0, fn: () => { pick = { units: [idle[0] || workers[0]] }; buildMenu = true; } },
+    { label: 'Kaserne', ok: !!barr, fn: () => { pick = { b: barr }; } },
+    { label: 'Armee ' + army.length, ok: army.length > 0, fn: () => { pick = { units: army }; buildMenu = false; } },
+  ];
+}
+const stratOn = () => !heroView() && !panelOn();
+const stratRects = n => { const bw = Math.min(96, (W - 12) / n - 4); return Array.from({ length: n }, (_, i) => [W / 2 - (n * (bw + 4) - 4) / 2 + i * (bw + 4), H - 52, bw, 42]); };
+HOOKS.ui.push(() => {
+  if (!stratOn()) return;
+  const s = stratSpec();
+  g.fillStyle = 'rgba(20,12,28,.75)'; g.fillRect(0, H - 60, W, 60);
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  stratRects(s.length).forEach(([x, y, w, h], i) => {
+    const o = s[i];
+    g.fillStyle = PAL[0]; g.fillRect(x - 1, y - 1, w + 2, h + 2); g.fillStyle = PAL[o.ok ? 2 : 1]; g.fillRect(x, y, w, h);
+    g.fillStyle = PAL[o.ok ? 15 : 10]; g.font = (w < 80 ? '11px' : '12px') + ' monospace'; g.fillText(o.label, x + w / 2, y + (o.sub ? 15 : 21));
+    if (o.sub) { g.fillStyle = PAL[14]; g.font = '10px monospace'; g.fillText(o.sub, x + w / 2, y + 30); }
+  });
+});
+HOOKS.down.push((sx, sy) => {
+  if (!stratOn() || sy < H - 60) return false;
+  const s = stratSpec();
+  stratRects(s.length).forEach((r, i) => { if (inBox(sx, sy, r)) { if (s[i].ok) s[i].fn(); else sfx('lose'); } });
+  return true;
+});
+
 // ---------- Speichern (WI3) ----------
 const ESAVE = 'fantasy-econ-1';
 function saveEcon() {

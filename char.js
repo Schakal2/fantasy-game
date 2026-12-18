@@ -232,6 +232,7 @@ function charDown(sx, sy) {
   if (editor) { editorTap(sx, sy); return true; }
   if (talWin) { talentTap(sx, sy); return true; }
   if (logWin) { logTap(sx, sy); return true; }
+  if (!heroView()) return false;
   if (inBox(sx, sy, charBtn(2))) { openLog(); return true; }
   if (inBox(sx, sy, charBtn(0))) { openEditor(sel); return true; }
   if (inBox(sx, sy, charBtn(1))) { talWin = { h: sel, b: null, i: null }; return true; }
@@ -242,7 +243,7 @@ function updateChar(dt) {
   editor.h.rd = (editor.h.rd ?? 0) + dt * 0.8;              // Figur dreht sich langsam
   cam.zoom = zMax(); camLift = (edBox()[3] / 2) / cam.zoom;  // Held oberhalb des Fensters
 }
-function drawChar() { drawCharButtons(); }
+function drawChar() { if (heroView()) drawCharButtons(); }
 
 // Start: gespeicherten Held laden – sonst Editor für beide Helden nacheinander öffnen.
 const hadChar = loadChar();

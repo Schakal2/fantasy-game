@@ -1,7 +1,7 @@
 // Fantasy – Stufe 1. Reines JS + Canvas, kein Build.
 'use strict';
 
-const VERSION = 'v0.51';
+const VERSION = 'v0.52';
 
 // DawnBringer 16 (freie Palette). Index -> Farbe.
 const PAL = ['#140c1c', '#442434', '#30346d', '#4e4a4e', '#854c30', '#346524', '#d04648', '#757161',
@@ -869,7 +869,7 @@ function drawGear() {
   g.fillStyle = PAL[0]; g.fillRect(mx - 2, my - 2, MENU.w + 4, MENU.h + 4);
   g.fillStyle = PAL[2]; g.fillRect(mx, my, MENU.w, MENU.h);
   g.font = 'bold 16px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.fillStyle = PAL[15]; g.fillText('Steuerung', mx + MENU.w / 2, my + 22);
+  g.fillStyle = PAL[15]; g.fillText('Menü', mx + MENU.w / 2, my + 22);
   OPTS.forEach(([id, label], i) => {
     const [x, y, w, h] = optBox(i), on = ctrl === id;
     g.fillStyle = on ? PAL[14] : PAL[3]; g.fillRect(x, y, w, h);

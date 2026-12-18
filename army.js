@@ -27,7 +27,7 @@ HOOKS.box.push((x0, y0, x1, y1) => {         // PC: Rahmen ziehen
   return true;
 });
 HOOKS.down.push((sx, sy) => {                // Handy: Knopf „Armee“ wählt alle Soldaten
-  if (panelOn() || !allies.some(isArmy) || !inBox(sx, sy, armyBtn())) return false;
+  if (panelOn() || !heroView() || !allies.some(isArmy) || !inBox(sx, sy, armyBtn())) return false;
   pick = { units: allies.filter(isArmy) }; buildMenu = false;
   return true;
 });
@@ -124,7 +124,7 @@ HOOKS.ui.push(() => {
   for (const b of foeStructs) if (b.hp < b.maxHp) { const [sx, sy] = toScreen(b.x, b.y, 40), w = 28, f = b.hp / b.maxHp;
     g.fillStyle = PAL[0]; g.fillRect(sx - w / 2 - 1, sy - 1, w + 2, 5); g.fillStyle = PAL[1]; g.fillRect(sx - w / 2, sy, w, 3); g.fillStyle = PAL[6]; g.fillRect(sx - w / 2, sy, w * f, 3); }
   if (dragBox) { const [a, b, c, d] = dragBox; g.strokeStyle = PAL[14]; g.lineWidth = 1; g.strokeRect(Math.min(a, c) + 0.5, Math.min(b, d) + 0.5, Math.abs(c - a), Math.abs(d - b)); }
-  if (!panelOn() && allies.some(isArmy)) {    // Knopf „Armee“ neben Held / Talente / Log
+  if (!panelOn() && heroView() && allies.some(isArmy)) {    // Knopf „Armee“ neben Held / Talente / Log
     const [x, y, w, h] = armyBtn(), n = allies.filter(isArmy).length;
     g.fillStyle = PAL[0]; g.fillRect(x - 1, y - 1, w + 2, h + 2); g.fillStyle = PAL[8]; g.fillRect(x, y, w, h);
     g.fillStyle = PAL[15]; g.font = '12px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('Armee ' + n, x + w / 2, y + h / 2 + 1);

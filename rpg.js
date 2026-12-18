@@ -30,6 +30,7 @@ const CLASSES = {
     R: { name: 'Meteor', short: 'Meteor', type: 'rain', dmg: 1.4, r: 36, time: 1.5, tick: 0.3, delay: 0.6, cd: 35, mana: 50, lvl: 6 } } },
 };
 const skillsOf = h => CLASSES[h.cls].skills;
+const heroView = () => following();               // herangezoomt = Held-Ansicht, herausgezoomt = Strategie (ZA1)
 const mod = (h, k) => (h.mods && h.mods[k]) || 0;    // Boni aus Rasse und Talenten (E2, E3)
 hero.cls = 'warrior'; hero2.cls = 'hunter';
 // Werte eines Helden aus Klasse, Level, Ausrüstung und Boni neu berechnen. Leben bleibt anteilig.
@@ -201,6 +202,7 @@ function rpgDown(sx, sy) {
   if (charDown(sx, sy)) return true;                // Editor / Knöpfe Held, Talente (char.js)
   if (shopOpen) { shopTap(sx, sy); return true; }   // offener Laden schluckt alle Tipps
   if (questDown(sx, sy)) return true;               // Quest-Fenster / Quest-Anzeige
+  if (!heroView()) return false;                    // herausgezoomt: Strategie-Leiste (econ.js)
   const s = slotAt(sx, sy);
   if (s >= 0) { useItem(sel, s); return true; }
   const i = btnAt(sx, sy);
@@ -286,7 +288,7 @@ function drawItems() {
     g.fillStyle = PAL[14]; g.beginPath(); g.arc(W / 2 - 30, 20, 6, 0, 7); g.fill();
     g.fillText(gold, W / 2 + 6, 21);
   }
-  for (let i = 0; i < INV; i++) {
+  if (heroView()) for (let i = 0; i < INV; i++) {   // Inventar nur in der Held-Ansicht (ZA1)
     const [x, y] = slotPos(i);
     g.fillStyle = PAL[0]; g.fillRect(x - 1, y - 1, SLOT + 2, SLOT + 2);
     g.fillStyle = PAL[2]; g.fillRect(x, y, SLOT, SLOT);
@@ -348,7 +350,7 @@ function loadGame() {
 }
 // Löscht alle Spielstände (Held und Kapitel); die Steuerungs-Wahl bleibt.
 function resetSave() {
-  saveGame = saveQuest = () => {};             // nichts mehr schreiben, bevor die Seite neu lädt
+  for (const n of ['saveGame', 'saveQuest', 'saveChar', 'saveEcon', 'saveArmy']) if (typeof window[n] === 'function') window[n] = () => {};   // nichts mehr schreiben, bevor die Seite neu lädt
   for (const k of Object.keys(localStorage)) if (k.startsWith('fantasy-')) localStorage.removeItem(k);
   location.reload();
 }
@@ -396,7 +398,7 @@ function drawRpg() {
     g.fillStyle = PAL[0]; g.fillRect(x - 1, y, w + 2, Math.max(2, bh >> 1) + 1);
     g.fillStyle = PAL[8]; g.fillRect(x, y, Math.round(w * h.mana / h.maxMana), Math.max(2, bh >> 1));
   }
-  drawSkills();
+  if (heroView()) drawSkills();                     // Held-Leiste nur herangezoomt (ZA1)
   drawItems();
   heroes.forEach((h, i) => {
     const [x, y] = slot(i), sz = BAR.size;
