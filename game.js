@@ -1,7 +1,7 @@
 // Fantasy – Stufe 1. Reines JS + Canvas, kein Build.
 'use strict';
 
-const VERSION = 'v0.32';
+const VERSION = 'v0.33';
 
 // DawnBringer 16 (freie Palette). Index -> Farbe.
 const PAL = ['#140c1c', '#442434', '#30346d', '#4e4a4e', '#854c30', '#346524', '#d04648', '#757161',
@@ -725,12 +725,14 @@ const gearPos = () => [W - GEAR - 8, 8];
 const mutePos = () => [W - GEAR - 8, 16 + GEAR];          // Ton-Knopf unter dem Zahnrad
 const inMute = (sx, sy) => { const [x, y] = mutePos(); return sx >= x && sx < x + GEAR && sy >= y && sy < y + GEAR; };
 const inGear = (sx, sy) => { const [x, y] = gearPos(); return sx >= x && sx < x + GEAR && sy >= y && sy < y + GEAR; };
-const MENU = { w: 220, h: 132 };
+const MENU = { w: 220, h: 180 };
 const menuBox = () => [(W - MENU.w) / 2, (H - MENU.h) / 2];
 const OPTS = [['tap', 'Tippen'], ['joy', 'Joystick']];
 const optBox = i => { const [x, y] = menuBox(); return [x + 16, y + 44 + i * 40, MENU.w - 32, 32]; };
+let delAsk = false;        // „Spielstand löschen“ braucht zwei Tipps
 // Gibt true zurück, wenn der Tipp vom Menü verbraucht wurde.
 function uiHit(sx, sy) {
+  if (!menuOpen) delAsk = false;
   if (!menuOpen && inMute(sx, sy)) { muted = !muted; return true; }
   if (inGear(sx, sy)) { menuOpen = !menuOpen; return true; }
   if (!menuOpen) return false;
@@ -738,6 +740,8 @@ function uiHit(sx, sy) {
     const [x, y, w, h] = optBox(i);
     if (sx >= x && sx < x + w && sy >= y && sy < y + h) { ctrl = id; localStorage.setItem('ctrl', id); }
   });
+  const [x, y, w, h] = optBox(2);
+  if (sx >= x && sx < x + w && sy >= y + 8 && sy < y + h + 8) { if (delAsk) resetSave(); delAsk = true; } else delAsk = false;
   return true;                               // offenes Menü schluckt alle Tipps
 }
 function drawMute() {
@@ -783,6 +787,10 @@ function drawGear() {
     g.fillStyle = on ? PAL[0] : PAL[15]; g.font = '15px monospace';
     g.fillText((on ? '● ' : '○ ') + label, x + w / 2, y + h / 2 + 1);
   });
+  const [bx, by, bw, bh] = optBox(2);
+  g.fillStyle = delAsk ? PAL[6] : PAL[1]; g.fillRect(bx, by + 8, bw, bh);
+  g.fillStyle = PAL[15]; g.font = '14px monospace';
+  g.fillText(delAsk ? 'Wirklich löschen?' : 'Spielstand löschen', bx + bw / 2, by + 8 + bh / 2 + 1);
 }
 function barHit(sx, sy) {
   const i = barIndex(sx, sy);

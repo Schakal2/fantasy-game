@@ -335,7 +335,7 @@ Als Spieler will ich, dass mein Fortschritt bleibt, damit ich später weiterspie
 - [ ] Level, Erfahrung, Gold und Inventar bleiben nach Neuladen
 - [ ] Im Zahnrad-Menü: „Spielstand löschen“
 
-Status: offen
+Status: in Arbeit (gebaut, wartet auf Test)
 
 ---
 

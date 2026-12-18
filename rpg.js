@@ -249,11 +249,35 @@ function shopTap(sx, sy) {
   if (give(sel, SHOP[i])) { gold -= it.price; sfx('win'); }
 }
 
+// ---------- Speichern (P1) ----------
+// Gespeichert werden Level, Erfahrung, Inventar je Held und das Gold (alle 2 s und beim Verlassen).
+const SAVE_KEY = 'fantasy-save-1';
+let saveT = 0;
+function saveGame() {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify({ v: 1, gold, heroes: heroes.map(h => ({ lvl: h.lvl, xp: h.xp, inv: h.inv })) })); } catch (e) {}
+}
+function loadGame() {
+  let d = null;
+  try { d = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch (e) {}
+  if (!d || d.v !== 1) return;
+  gold = d.gold | 0;
+  d.heroes.forEach((o, i) => {
+    const h = heroes[i]; if (!h) return;
+    h.lvl = Math.min(LVL_MAX, Math.max(1, o.lvl | 0)); h.xp = o.xp | 0;
+    h.inv = (o.inv || []).filter(id => ITEMS[id]).slice(0, INV);
+    heroStats(h); h.hp = h.maxHp; h.mana = h.maxMana;
+  });
+}
+function resetSave() { localStorage.removeItem(SAVE_KEY); window.removeEventListener('pagehide', saveGame); location.reload(); }
+loadGame();
+window.addEventListener('pagehide', saveGame);
+
 // ---------- Haken für game.js ----------
 function updateRpg(dt) {
   for (const h of heroes) { h.lvlFx = Math.max(0, (h.lvlFx || 0) - dt); updateSkills(h, dt); }
   for (let i = rings.length - 1; i >= 0; i--) if ((rings[i].t -= dt) <= 0) rings.splice(i, 1);
   updateLoot(dt);
+  if ((saveT -= dt) <= 0) { saveT = 2; saveGame(); }
   if (sel.wantShop && sel.tx === null) { sel.wantShop = false; if (dist(sel, merchant) <= SHOP_R + 8) shopOpen = true; }
   if (shopOpen && dist(sel, merchant) > SHOP_R + 20) shopOpen = false;
 }
