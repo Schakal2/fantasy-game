@@ -22,7 +22,7 @@ Individualisierung wie WoW + Mechanik wie LoL. Keine gekauften Skins: Aussehen u
 Techniken aus der Recherche (`ANALYSE.md`, Rohdaten lokal in `research/`): Sprites als Code-Daten, feste Palette + Farbtausch, Karte aus Seed, Karte als `Uint8Array`, Pointer Events, Effekte per Code.
 **Fremder Code:** erlaubt, wenn die Lizenz es erlaubt (MIT, BSD, CC0). Quelle + Lizenz stehen in `CREDITS.md`. Keine Grafiken/Sounds aus kommerziellen Spielen.
 
-**Reihenfolge:** G0.1 → K1 → H1 → S1 → K2 → K3 → H2 → H3 → Z1–Z3 → C1–C4 → V1–V2 → A1–A2.
+**Reihenfolge:** G0.1 → K1 → H1 → S1 → K2 → K3 → H2 → H3 → Z1–Z3 → S2 → S3 → C1–C4 → V1–V2 → A1–A2.
 
 **Größe (geschätzt, nicht gemessen):** Stufe 1 ≈ 20–45 KB.
 *(Umgestellt 2026-12-18: H1 und S1 vor K2/K3, weil Kamera-Folgen und Hindernisse nur mit laufendem Held prüfbar sind.)* Sicherheit < 100 KB: 90 %. Gemessen wird nach jedem Push.
@@ -135,6 +135,25 @@ Als Spieler will ich zwei Helden an verschiedenen Orten haben, damit ich dort we
 
 Status: getestet (TP2, OK von Julian am 2026-12-18)
 
+### S2 Daumen-Joystick (Handy)
+Als Spieler will ich den Daumen gedrückt halten und ziehen, damit mein Held in diese Richtung läuft, solange ich halte.
+- [ ] Gedrückt halten → an der Berührungsstelle erscheint ein Joystick-Kreis
+- [ ] Ziehen → Held läuft in Daumenrichtung (Vektor vom Berührungspunkt zum Daumen)
+- [ ] Je weiter der Daumen weg ist, desto schneller (bis volles Tempo am Kreisrand)
+- [ ] Loslassen → Held bleibt stehen, Kreis verschwindet
+- [ ] Nur in der Nah-Ansicht; herausgezoomt verschiebt Wischen weiter die Karte
+- [ ] Wasser/Fels blockieren wie beim Tippen
+
+Status: offen
+
+### S3 Einstellungen: Steuerung wählen
+Als Spieler will ich in den Einstellungen wählen, wie ich steuere, damit es zu meiner Spielweise passt.
+- [ ] Zahnrad-Knopf in der Ecke öffnet Einstellungen
+- [ ] Auswahl „Tippen“ (zum Punkt laufen) oder „Joystick“ (S2)
+- [ ] Wahl gilt sofort; Zahnrad erneut → schließen
+
+Status: offen
+
 ---
 
 ## Epic 4 – Kampf
@@ -211,7 +230,7 @@ Status: offen
 ## Testpakete (je ≤ 10 Min, Details in TESTS.md)
 - **TP1:** G0.1, K1, H1, S1, K2, K3
 - **TP2:** H2, H3, Z1, Z2, Z3
-- **TP3:** C1–C4
+- **TP3:** S2, S3, C1–C4
 - **TP4:** V1, V2, A1, A2
 
 ---
