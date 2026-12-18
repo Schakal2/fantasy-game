@@ -130,7 +130,7 @@ function initGL(canvas) {
 }
 
 // ---------- Welt-Mesh aus der Karte (KA2: in Stücken, je zwei Detailstufen) ----------
-const PIX = 320;              // Auflösung der 3D-Welt (kurze Seite)
+let PIX = 320;                // Auflösung der 3D-Welt (kurze Seite)
 const WATER_H = -4;            // Wasser liegt tiefer als Land
 const CH = 24;                 // Kantenlänge eines Kartenstücks in Kacheln
 function buildWorld() {
@@ -238,7 +238,7 @@ function unitMesh(m, u, tc) {
   else if (foe && Math.hypot(foe.x - u.x, foe.y - u.y) <= u.st.range + 1) want = Math.atan2(foe.y - u.y, foe.x - u.x);
   let d = want - (u.rd ?? want); d = Math.atan2(Math.sin(d), Math.cos(d));
   u.rd = u.spin > 0 ? (u.rd ?? 0) + 0.6 : (u.rd ?? want) + d * 0.25;   // Wirbelwind: dreht sich schnell
-  const M = u.model || MODEL[u.kind || 'hero'], S = M.s, ca = Math.cos(u.rd), sa = Math.sin(u.rd);
+  const M = u.model || MODEL[u.kind || 'hero'], S = M.s * USC, ca = Math.cos(u.rd), sa = Math.sin(u.rd);
   const lunge = u.swing > 0 ? 2.5 : 0;
   const col = c => u.flash > 0 ? 15 : u.frozen > 0 ? 13 : c === 'X' ? tc[0] : c === 'Y' ? tc[1] : c;   // Treffer: alles weiß
   const SW = S * (M.wide || 1), SY = S * (M.sy || 1);                                  // Rasse: breiter / größer

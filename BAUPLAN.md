@@ -688,6 +688,18 @@ Als Spieler will ich merken, wenn meine Basis oder meine Arbeiter angegriffen we
 
 Status: in Arbeit (gebaut, wartet auf Test)
 
+## Epic 22 – Proportionen
+*Freigegeben von Julian am 2026-12-18 („Ja, bau die LoL-Proportionen mit Schalter“). Anlass: jetzt Warcraft-3-Proportionen (große Figuren, kleine Gebäude, nahe Kamera).*
+
+### PR1 LoL-Proportionen mit Schalter
+Als Spieler will ich zwischen Warcraft-3- und LoL-Proportionen wechseln, damit ich vergleichen kann, was sich auf dem Handy besser anfühlt.
+- [ ] Zahnrad-Menü: Knopf „Proportionen: WC3 / LoL“, wird gespeichert
+- [ ] LoL: Figuren kleiner (×0,7), mehr Umgebung im Bild (13 statt 10 Felder), Gebäude wirken dadurch größer
+- [ ] LoL: feinere 3D-Auflösung, damit kleine Figuren lesbar bleiben; Lebensbalken und Markierungen passen sich an
+- [ ] Bildrate im Test-Browser bleibt ≥ 55 FPS
+
+Status: in Arbeit (gebaut, wartet auf Test)
+
 *Entscheidungen beim Bauen (Epics 17–20, von mir, begründet):*
 - *Armee-Rasse = Rasse von Held 1 (eine Basis, eine Rasse – einfacher). Gegner bleibt die Orkhorde.*
 - *Minikarte antippen: herausgezoomt springt die Kamera, nah läuft der Held (raus = überblicken, nah = handeln).*
@@ -718,6 +730,7 @@ Bauplan-OK von Julian am 2026-12-18. Status je Story steht unten nach dem Bauen.
 - **TP13:** WK1–WK4
 - **TP14:** RA1–RA5
 - **TP15:** AW1
+- **TP16:** PR1
 
 ---
 

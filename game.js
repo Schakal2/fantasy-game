@@ -1,7 +1,7 @@
 // Fantasy – Stufe 1. Reines JS + Canvas, kein Build.
 'use strict';
 
-const VERSION = 'v0.57';
+const VERSION = 'v0.58';
 
 // DawnBringer 16 (freie Palette). Index -> Farbe.
 const PAL = ['#140c1c', '#442434', '#30346d', '#4e4a4e', '#854c30', '#346524', '#d04648', '#757161',
@@ -368,7 +368,8 @@ function drawHpBar(u) {
 // ---------- Kamera ----------
 // Zoom = CSS-Pixel pro Welt-Pixel. Hineingezoomt folgt die Kamera dem gewählten Held,
 // herausgezoomt (Strategie-Ansicht) steht sie frei und lässt sich verschieben.
-const VIEW_TILES = 10;   // Standard-Zoom: so viele Kacheln auf der kurzen Bildschirmseite
+let USC = 1;           // PR1: Größe der Figuren (LoL-Proportionen 0,7)
+let VIEW_TILES = 10;   // Standard-Zoom: so viele Kacheln auf der kurzen Bildschirmseite
 let sel = hero;          // gewählter Held
 const cam = { x: hero.x, y: hero.y, zoom: 1, fly: 0 };   // fly > 0: Kamera fliegt gerade zum Held
 const zDef = () => Math.min(W, H) / (VIEW_TILES * T);

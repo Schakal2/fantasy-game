@@ -306,7 +306,7 @@ function questMesh(m) { for (const n of NPCS) unitMesh(m, n, [9, 1]); poolMesh(m
 function drawQuest() {
   g.setTransform(DPR, 0, 0, DPR, 0, 0);
   if (R3) for (const n of NPCS) {             // Name und ! / ? über den Figuren
-    const [sx, sy] = toScreen(n.x, n.y, 30), q = cur();
+    const [sx, sy] = toScreen(n.x, n.y, 30 * USC), q = cur();
     const mark = q && Q.st === 'avail' && q.giver === n ? '!' : q && Q.st === 'ready' && q.back === n ? '?' : '';
     g.textAlign = 'center'; g.textBaseline = 'middle';
     g.font = '11px monospace'; g.fillStyle = PAL[0]; g.fillText(n.name, sx + 1, sy + 1); g.fillStyle = PAL[15]; g.fillText(n.name, sx, sy);

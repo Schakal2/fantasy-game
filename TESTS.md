@@ -290,3 +290,10 @@ Tipp: Einen Arbeiter nahe an Wölfe schicken (z. B. Holz am Waldrand) – oder a
 - [ ] 15.3 Arbeiter in der Nähe laufen zum Haupthaus und arbeiten nach ein paar Sekunden von selbst weiter
 - [ ] 15.4 Knopf antippen → Kamera springt hin, beide Helden und die Armee laufen zum Angreifer
 - [ ] 15.5 Wird nur der Held im Kampf getroffen, kommt **keine** Warnung
+
+## TP16 – Proportionen (ca. 3 Min)
+Stories: PR1 · Erwartete Version: **v0.58** oder höher
+- [ ] 16.1 Zahnrad → „Proportionen: WC3“ antippen → wird „LoL“: Figuren kleiner, mehr Umgebung im Bild, Gebäude wirken größer
+- [ ] 16.2 In LoL kämpfen und Truppen antippen: Alles bleibt gut treffbar, Lebensbalken sitzen über den Köpfen
+- [ ] 16.3 Neu laden → die Wahl bleibt; nochmal antippen → zurück zu WC3
+- [ ] 16.4 Gefühl: Welche Proportion willst du behalten?

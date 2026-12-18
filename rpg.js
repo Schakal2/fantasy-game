@@ -295,7 +295,7 @@ function drawItems() {
     if (h.inv[i]) drawIcon(h.inv[i], x, y, SLOT);
   }
   if (R3) {                                         // Name über dem Händler
-    const [sx, sy] = toScreen(merchant.x, merchant.y, 30);
+    const [sx, sy] = toScreen(merchant.x, merchant.y, 30 * USC);
     g.font = '11px monospace'; g.fillStyle = PAL[0]; g.fillText('Händler', sx + 1, sy + 1); g.fillStyle = PAL[14]; g.fillText('Händler', sx, sy);
   }
 }
