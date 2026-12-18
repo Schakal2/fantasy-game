@@ -281,3 +281,12 @@ Tipp: Die Rasse von **Held 1** bestimmt die Armee. Im Editor (Knopf „Held“) 
 - [ ] 14.6 (RA5) Herausgezoomt: Die Strategie-Leiste hat rechts einen 6. Knopf mit der Spezialfähigkeit (Banner / Schildwall / Waldtarnung / Blutrausch). Danach zählt die Abklingzeit
 - [ ] 14.7 (RA5) Haupthaus, Kaserne und Bauernhof haben die Farben der Rasse (Mensch rot, Zwerg grau, Elf grün/weiß, Ork braun)
 - [ ] 14.8 (RA5) `…/fantasy-game/tools/armysim.html` öffnen → Tabelle Rasse gegen Rasse (Ziel: alle Werte 40–60 %)
+
+## TP15 – Angriffs-Warnung (ca. 5 Min)
+Stories: AW1 · Erwartete Version: **v0.57** oder höher
+Tipp: Einen Arbeiter nahe an Wölfe schicken (z. B. Holz am Waldrand) – oder auf eine Ork-Angriffswelle warten.
+- [ ] 15.1 Gegner trifft einen Arbeiter oder ein Gebäude → Warnton, roter Rand, „Angriff!“ über dem Ziel
+- [ ] 15.2 Oben erscheint der rote Knopf „⚔ Zum Angriff“; der Ort pulsiert rot. Ist der Ort nicht im Bild, zeigt ein roter Pfeil dorthin
+- [ ] 15.3 Arbeiter in der Nähe laufen zum Haupthaus und arbeiten nach ein paar Sekunden von selbst weiter
+- [ ] 15.4 Knopf antippen → Kamera springt hin, beide Helden und die Armee laufen zum Angreifer
+- [ ] 15.5 Wird nur der Held im Kampf getroffen, kommt **keine** Warnung

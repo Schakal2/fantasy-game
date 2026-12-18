@@ -676,6 +676,18 @@ Als Handy-Spieler will ich herausgezoomt mehrere Truppen leicht auswählen, dami
 
 Status: in Arbeit (gebaut, wartet auf Test)
 
+## Epic 21 – Angriffs-Warnung
+*Freigegeben von Julian am 2026-12-18 („Jo“). Anlass: Beim Bauen merkt man nicht, dass und wo man angegriffen wird.*
+
+### AW1 Angriffs-Warnung
+Als Spieler will ich merken, wenn meine Basis oder meine Arbeiter angegriffen werden, damit ich schnell reagieren kann.
+- [ ] Warnton und roter Rand am Bildschirm, wenn Gegner Gebäude oder Arbeiter treffen
+- [ ] Knopf „⚔ Zum Angriff“ springt mit der Kamera hin
+- [ ] Antippen schickt Helden und Armee zum Angreifer
+- [ ] Angegriffene Arbeiter fliehen zum Haupthaus und arbeiten danach weiter
+
+Status: in Arbeit (gebaut, wartet auf Test)
+
 *Entscheidungen beim Bauen (Epics 17–20, von mir, begründet):*
 - *Armee-Rasse = Rasse von Held 1 (eine Basis, eine Rasse – einfacher). Gegner bleibt die Orkhorde.*
 - *Minikarte antippen: herausgezoomt springt die Kamera, nah läuft der Held (raus = überblicken, nah = handeln).*
@@ -705,6 +717,7 @@ Bauplan-OK von Julian am 2026-12-18. Status je Story steht unten nach dem Bauen.
 - **TP12:** KA1, KA2, HA1
 - **TP13:** WK1–WK4
 - **TP14:** RA1–RA5
+- **TP15:** AW1
 
 ---
 
