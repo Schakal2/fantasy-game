@@ -202,3 +202,45 @@ Tipp: Für einen frischen Start einmal „Spielstand löschen“ (Zahnrad) – d
 - [ ] 8.10 (E5) Ab Level 5 ist Gold wählbar; nach Kapitel 1 Weiß und Grukks Helm (rot mit Hörnern)
 
 **Bekannte Grenzen (kein Fehler):** Das kleine Porträt oben links zeigt nur die Farbe, nicht Rasse und Kopf. Ein Klassenwechsel setzt die Talente zurück.
+
+## TP9 – Größere Welt und Kapitel 2 (ca. 10 Min)
+Stories: WE1–WE5 · Erwartete Version: **v0.52** oder höher
+Tipp: Kapitel 2 startet erst nach Kapitel 1. Wer nicht alles spielen will: Kapitel 1 einmal durchspielen oder einen alten Spielstand nutzen.
+- [ ] 9.1 (WE1) Ganz herauszoomen: Die Welt ist doppelt so breit; links Wald, rechts Sumpf (braun-grün, tote Bäume, Tümpel)
+- [ ] 9.2 (WE1) Die Minikarte zeigt beide Gebiete; das Spiel läuft flüssig
+- [ ] 9.3 (WE2) Ein Fluss trennt die Gebiete; nur über die helle Furt (Mitte) kommt man hinüber
+- [ ] 9.4 (WE2) Beim Überqueren erscheint „Sumpf von Morrak · Level 5–10“ (zurück: „Wald von Elderhain · Level 1–5“)
+- [ ] 9.5 (WE3) Hinter der Furt liegt ein zweites Lagerfeuer; wer im Sumpf stirbt, steht dort wieder auf
+- [ ] 9.6 (WE3) Moorspinne (schnell, giftig: Leben sinkt noch ein paar Sekunden), Moorleiche (zäh), Sumpfgolem (groß, sehr stark)
+- [ ] 9.7 (WE4) Nach Kapitel 1 schickt der Hauptmann über die Furt zu Jägerin Ilsa → Spinnen, Knochenstaub
+- [ ] 9.8 (WE4) Moorhexe Vesra (roter Punkt): grüner Ring warnt, dann liegt ein Giftkreis am Boden – rausgehen; Sieg → „Kapitel 2 abgeschlossen“
+- [ ] 9.9 (WE5) Knopf „Log“: alle bisherigen Quests, Antippen zeigt die Geschichte
+
+## TP10 – Balancing und Wirtschaft (ca. 10 Min)
+Stories: BA1–BA3, WI1–WI3
+- [ ] 10.1 (BA1) Zahnrad → „Werte“: drei Seiten Klassen, Fähigkeiten, Gegner
+- [ ] 10.2 (BA2) Beim Kämpfen steht neben dem Porträt „… SpS“ (Schaden pro Sekunde)
+- [ ] 10.3 (BA3) `…/fantasy-game/tools/balance.html` öffnen → Tabellen erscheinen nach ein paar Sekunden; Ergebnis steht auch in `BALANCE.md`
+- [ ] 10.4 (WI1) Oben: Gold, Holz, Nahrung, Einheiten (z. B. 2/5)
+- [ ] 10.5 (WI2) Südlich vom Lager steht ein Haupthaus mit zwei Arbeitern; Goldmine (grauer Fels mit Gold) in der Nähe
+- [ ] 10.6 (WI2) Arbeiter antippen → Wald antippen: fällt Holz und bringt es zum Haupthaus; Goldmine antippen: Gold
+- [ ] 10.7 (WI2) Haupthaus antippen → „Arbeiter“ (50 Nahrung) → nach 10 s neuer Arbeiter
+- [ ] 10.8 (WI3) Arbeiter → „Bauen“ → Bauernhof → Karte antippen (gelber Rahmen = passt, rot = blockiert) → „Hier bauen“ → Gerüst wächst
+- [ ] 10.9 (WI3) Turm schießt auf Gegner in der Nähe; Bauernhof erhöht Nahrung und Einheiten-Grenze
+- [ ] 10.10 (WI3) Neu laden → Gebäude, Arbeiter und Vorräte sind noch da
+
+## TP11 – Armeen, Ansichten, Teilen (ca. 10 Min)
+Stories: AR1–AR3, ZA1–ZA2, RW1–RW2
+- [ ] 11.1 (AR1) Kaserne bauen → antippen → Fußsoldat / Bogenschütze ausbilden
+- [ ] 11.2 (AR2) Handy: Knopf „Armee“ (über dem Inventar) wählt alle Soldaten · PC: mit der linken Maustaste einen Rahmen ziehen
+- [ ] 11.3 (AR2) Boden antippen → Gruppe läuft in Formation; Gegner antippen → alle greifen an
+- [ ] 11.4 (AR3) Ork-Festung oben rechts im Sumpf (lila Punkt auf der Minikarte): Orkhalle und Kriegslager
+- [ ] 11.5 (AR3) Nach Kapitel 1: Die Orks sammeln sich und greifen alle paar Minuten an („Die Orks greifen an!“)
+- [ ] 11.6 (AR3) Orkhalle zerstören → „Sieg!“; nach Neuladen bleibt sie zerstört
+- [ ] 11.7 (ZA1) Herausgezoomt: unten Strategie-Leiste (Haupthaus, Arbeiter, Bauen, Kaserne, Armee) statt Fähigkeiten und Inventar
+- [ ] 11.8 (ZA2) Zahnrad → „Spielstand kopieren“ → am PC „Spielstand einfügen“ → gleicher Stand
+- [ ] 11.9 (RW1) Zahnrad → „Teilen“ → Teilen-Menü des Handys (sonst „Link kopiert“)
+- [ ] 11.10 (RW2) Browser-Menü → „Zum Startbildschirm hinzufügen“ → startet wie eine App; einmal geladen auch im Flugmodus
+
+**Geänderte Bedienung (kein Fehler):** Am PC schiebt die linke Maustaste die Karte nicht mehr (sie zieht jetzt den Auswahlrahmen). Karte schieben: mittlere Maustaste, Pfeiltasten oder Minikarte.
+**Bekannte Grenzen:** Ohne WebGL (alte Geräte) fehlen Gebäude und Arbeiter in der Ansicht.
