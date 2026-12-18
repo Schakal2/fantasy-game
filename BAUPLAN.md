@@ -799,62 +799,63 @@ Als Spieler mit Elfen will ich Haupthaus und Kaserne als echte Häuser sehen, da
 
 Status: in Arbeit (gebaut, wartet auf Test)
 
-## Epic 26 – Look wie Warcraft 3
-Julian am 2026-12-18: „Den look geiler machen wäre cool“. Gewählt: Schatten + Licht, lebendige Welt, Pixel-Texturen, Kampf-Effekte, Animation; Vorbild Warcraft 3. Animationen per Code statt fremder Dateien (billiger in Bytes, passt zu den per Code gebauten Figuren).
-Vorgeschlagene Reihenfolge: LK1 → LK2 → LK3 → LK4 → LK5 → LK6 (größter Effekt zuerst).
+## Epic 26 – Neue Grafik (mindestens Counter-Strike 1.6)
+Julian am 2026-12-18: „Den look geiler machen“, dann: „Ich will keinen pixellook. Ich will mindestens counter strike“. Entschieden von Julian: Niveau **CS 1.6**, Vorbild Warcraft 3; **Mischung**: Figuren und Gebäude als kostenlose CC0-Modelle, Welt per Code; **Größe egal** (1-MB-Grenze fällt); **three.js erlaubt** (MIT, eine Datei, kein Build-Schritt).
+Recherche (gemessen): Quaternius-Pakete, Lizenz CC0, als Kopie auf GitHub erreichbar (chibifire-stages/quaternius-stage, Format .usda; J-Ponzo/gltf-universal-animation-library, Format glTF). Die .usda-Dateien muss ich einmalig in .glb umwandeln (Werkzeug: Blender als Python-Paket „bpy“).
+Reihenfolge: NG1 → NG2 → NG3 → NG4 → NG5 → NG6.
 
-### LK1 Schatten
-Als Spieler will ich Schatten unter Figuren, Bäumen und Häusern, damit alles auf dem Boden steht statt zu schweben.
-- [ ] Weicher dunkler Schatten unter jeder Figur, jedem Baum, Gebäude und Turm, leicht zur Sonne versetzt
-- [ ] Schatten wandert mit der Figur, kein Flackern
-- [ ] Handy: weiter 60 FPS (gemessen)
-
-Status: offen
-
-### LK2 Licht wie Warcraft 3
-Als Spieler will ich warmes Sonnenlicht mit weichen Übergängen, damit die Welt plastisch und satt aussieht.
-- [ ] Licht im Shader: Sonnenseite warm, Schattenseite kühl-bläulich, weiche statt drei harter Stufen
-- [ ] Sattere Farben, leichter Dunst in der Ferne (herausgezoomt)
-- [ ] Pixel-Look bleibt (niedrige Auflösung, scharf hochskaliert)
+### NG1 Umstieg auf three.js
+Als Spieler will ich ein scharfes Bild mit echtem Licht und Schatten, damit das Spiel nicht mehr nach Pixel-Grafik aussieht.
+- [ ] Volle Bildschirm-Auflösung statt 320 Pixel hochskaliert (kein Pixel-Look)
+- [ ] Sonne mit echten Schatten (Figuren, Bäume, Häuser werfen Schatten), weiches Licht, freie Farben statt 16er-Palette
+- [ ] Alles Bisherige läuft weiter: Kamera, Zoom, Tippen, Minikarte, Schlacht; ohne WebGL weiter die 2D-Ansicht
+- [ ] Übergang: bisherige Code-Modelle werden zuerst unverändert in three.js gezeigt, dann Schritt für Schritt ersetzt (NG3/NG4)
+- [ ] Handy: mindestens 30 FPS, Ziel 60 (gemessen)
 
 Status: offen
 
-### LK3 Lebendige Welt
-Als Spieler will ich, dass sich die Welt bewegt, damit sie lebendig wirkt.
-- [ ] Wasser mit Wellen, Glitzern und hellem Schaum am Ufer
-- [ ] Bäume und Gras wiegen sich leicht im Wind
-- [ ] Rauch und Funken am Lagerfeuer; fliegende Blätter im Wald, Glühwürmchen in der Nähe von Wasser
+### NG2 Welt per Code mit Texturen
+Als Spieler will ich eine Welt mit scharfen Oberflächen, damit sie wie ein echtes 3D-Spiel aussieht.
+- [ ] Texturen per Code erzeugt: Gras, Erde, Fels, Sand, Schnee, Holz, Stein (scharf, Stil CS 1.6)
+- [ ] Weiche Übergänge zwischen Gelände-Arten, Hügel statt Stufen wo es passt
+- [ ] Wasser mit Wellen, Spiegelung des Himmels und Schaum am Ufer; Himmel mit Farbverlauf und Dunst in der Ferne
+- [ ] Bäume, Felsen, Gras detaillierter, wiegen sich im Wind
 
 Status: offen
 
-### LK4 Figuren-Animation per Code
-Als Spieler will ich, dass Figuren richtig laufen, zuschlagen und fallen, damit Kämpfe lebendig aussehen.
-- [ ] Laufen: Beine und Arme schwingen gegengleich, Körper wippt
-- [ ] Angriff: Ausholen und Zuschlagen (Nahkampf), Bogen spannen (Fernkampf), Arme heben beim Zaubern
-- [ ] Stehen: leichtes Atmen; Sterben: Figur kippt um und versinkt
-- [ ] Gilt für Helden, Truppen, Gegner und Tiere
+### NG3 Figuren als CC0-Modelle mit Animation
+Als Spieler will ich echte Figuren mit Lauf-, Angriffs- und Sterbe-Animation, damit Kämpfe nach Warcraft 3 aussehen.
+- [ ] Helden je Rasse und Klasse, Truppen je Rasse, Orks, Häuptlinge, Bosse und Tiere als Modelle (Quaternius, CC0)
+- [ ] Animationen: Stehen, Laufen, Angriff, Zaubern, Treffer, Sterben – passend zum Spielgeschehen
+- [ ] Sichtbare Ausrüstung bleibt (Rüstung, Waffe, Helm/Haare, Farbe)
+- [ ] Quelle und Lizenz in CREDITS.md
 
 Status: offen
 
-### LK5 Kampf-Effekte
+### NG4 Gebäude als CC0-Modelle
+Als Spieler will ich richtige Gebäude, damit Basis und Städte wie in einem Strategiespiel aussehen.
+- [ ] Haupthaus (3 Stufen), Bauernhof, Kaserne, Turm, Schmiede, Lager, Truhe aus „Ultimate Fantasy RTS“ / „Medieval Village“ (CC0)
+- [ ] Feindliche Städte und Ork-Festung mit eigenen Modellen; Baustelle und Ruine sichtbar
+- [ ] Quelle und Lizenz in CREDITS.md
+
+Status: offen
+
+### NG5 Kampf-Effekte
 Als Spieler will ich sehen und spüren, wenn etwas trifft, damit Kämpfe Wucht haben.
-- [ ] Funken bei Treffern, kurzes Aufblitzen des Getroffenen
-- [ ] Staub beim Laufen und beim Sturm-Angriff
-- [ ] Fähigkeiten leuchten (Lichtschein, Ringe); starke Treffer: kurzes Bildschirmwackeln
+- [ ] Funken und Aufblitzen bei Treffern, Staub beim Laufen und Sturm-Angriff
+- [ ] Fähigkeiten leuchten (Licht, Ringe, Partikel); harte Treffer: kurzes Bildschirmwackeln
 - [ ] Schadenszahlen hüpfen hoch und werden kleiner
 
 Status: offen
 
-### LK6 Pixel-Texturen
-Als Spieler will ich gemusterte Oberflächen, damit Boden, Fels und Häuser nicht einfarbig wirken.
-- [ ] Gras, Erde, Fels, Sand, Holz, Dachziegel und Mauerwerk mit Pixel-Muster (Stil Doom/Wolfenstein)
-- [ ] Muster werden per Code erzeugt (keine Bilddateien)
-- [ ] Herausgezoomt kein Flimmern; Handy weiter 60 FPS
+### NG6 Lebendige Welt
+Als Spieler will ich, dass sich die Welt bewegt, damit sie lebendig wirkt.
+- [ ] Rauch und Funken am Lagerfeuer, fliegende Blätter im Wald, Glühwürmchen am Wasser
+- [ ] Fackeln und Feuer werfen echtes Licht
 
 Status: offen
 
-*Geschätzt (vor dem Bauen):* zusammen +15–30 KB roh (60 %), bleibt weit unter 1 MB (95 %). Bildrate auf dem Handy: Risiko bei LK6 und LK3 (Wind), Ziel 60 FPS, wird gemessen (Sicherheit 60 %).
-*Offene Entscheidung:* weiches Licht (LK2) braucht mehr Farbtöne als die 16 der Palette, siehe Frage an Julian.
+*Geschätzt (vor dem Bauen):* three.js ca. 0,7 MB (gzip ca. 0,18 MB, 85 %); Modelle zusammen 5–15 MB (50 %). Bildrate auf dem Handy ist das größte Risiko (Schatten, viele Figuren in der Schlacht): Ziel 60, Untergrenze 30 FPS (Sicherheit 60 %). Aufwand: NG1 ist der größte Umbau seit Stufe 1b.
 
 *Entscheidungen beim Bauen (Epics 23–24, von mir, begründet):*
 - *Ausrüstungsreihe steht direkt über „Held / Talente / Log“ statt in einem eigenen Fenster – auf dem Handy mit einem Tipp erreichbar.*
