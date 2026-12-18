@@ -59,7 +59,7 @@ Als Spieler will ich eine Karte, die größer als der Bildschirm ist und mitscro
 - [ ] Beim Laufen bleibt der Held etwa mittig
 - [ ] Am Kartenrand stoppt die Kamera, kein schwarzer Bereich
 
-Status: offen
+Status: in Arbeit (gebaut, wartet auf Test)
 
 ### K3 Hindernisse
 Als Spieler will ich, dass Wasser und Fels nicht begehbar sind, damit die Karte eine Form hat.

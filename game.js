@@ -1,7 +1,7 @@
 // Fantasy – Stufe 1. Reines JS + Canvas, kein Build.
 'use strict';
 
-const VERSION = 'v0.4';
+const VERSION = 'v0.5';
 
 // DawnBringer 16 (freie Palette). Index -> Farbe.
 const PAL = ['#140c1c', '#442434', '#30346d', '#4e4a4e', '#854c30', '#346524', '#d04648', '#757161',
@@ -168,6 +168,19 @@ function drawUnit(u) {
 
 // ---------- Kamera ----------
 const cam = { x: hero.x, y: hero.y, zoom: 2 };   // Mittelpunkt in Welt-Pixeln, Zoom = CSS-Pixel pro Welt-Pixel
+const VIEW_TILES = 10;   // so viele Kacheln passen auf die kurze Bildschirmseite
+function fitZoom() { cam.zoom = Math.min(W, H) / (VIEW_TILES * T); }
+fitZoom();
+window.addEventListener('resize', fitZoom);
+
+// Kamera folgt dem Held weich und bleibt in der Karte (kein schwarzer Rand).
+function updateCam(dt) {
+  const k = 1 - Math.exp(-8 * dt);
+  cam.x += (hero.x - cam.x) * k; cam.y += (hero.y - 8 - cam.y) * k;
+  const hw = W / 2 / cam.zoom, hh = H / 2 / cam.zoom;
+  cam.x = MW * T <= hw * 2 ? MW * T / 2 : Math.max(hw, Math.min(MW * T - hw, cam.x));
+  cam.y = MH * T <= hh * 2 ? MH * T / 2 : Math.max(hh, Math.min(MH * T - hh, cam.y));
+}
 
 function draw() {
   g.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -201,6 +214,7 @@ function frame(now) {
 }
 function update(dt) {
   moveUnit(hero, dt);
+  updateCam(dt);
   if (marker) marker.t -= dt;
 }
 
