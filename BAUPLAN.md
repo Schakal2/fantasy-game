@@ -702,6 +702,81 @@ Status: getestet (OK von Julian am 2026-12-18: „Fürs Handy ist WC3 schon bess
 
 *Entscheidung (Julian): WC3 bleibt Standard, der Schalter bleibt.*
 
+## Epic 23 – Truhe und Ausrüstung
+*Wunsch (Julian, 2026-12-18): Truhe wie in Minecraft, Kettenhemden ablegen, Ausrüstung auswählen. Antwort auf „Plätze wie WoW / 6 Plätze wie LoL / nur Truhe“: „Alles“. Von mir zusammengeführt: feste Plätze wie WoW, jedes Teil wirkt nur einmal (wie LoL), Truhe zum Ablegen, Sets zum Wechseln.*
+
+### TR1 Ausrüstungsplätze
+Als Spieler will ich feste Plätze für meine Ausrüstung, damit ich auswähle, was ich trage.
+- [ ] Plätze: Waffe, Rüstung, Schuhe, Schmuck – nur angelegte Teile wirken (heute wirkt alles im Inventar, auch doppelt)
+- [ ] Rucksack mit 6 Plätzen für Tränke und Ersatzteile; Teil antippen = anlegen/tauschen
+- [ ] Fenster „Ausrüstung“ (Knopf „Held“) zeigt die Plätze und die Werte
+
+Status: offen
+
+### TR2 Truhe
+Als Spieler will ich eine Truhe im Lager, damit ich Sachen ablegen und später holen kann.
+- [ ] Truhe im Lager (und in der Basis baubar), 24 Plätze, gemeinsam für beide Helden
+- [ ] In der Nähe der Truhe: Fenster mit Rucksack ↔ Truhe, antippen verschiebt
+- [ ] Inhalt wird gespeichert
+
+Status: offen
+
+### TR3 Ausrüstungs-Sets
+Als Spieler will ich bis zu 3 Sets speichern, damit ich schnell zwischen Ausrüstungen wechsle.
+- [ ] An der Truhe: „Set 1–3 speichern“ und „anlegen“ (holt die Teile aus Rucksack/Truhe)
+
+Status: offen
+
+## Epic 24 – Schlacht: eine Stadt angreifen (LoL-Modus)
+*Wunsch (Julian, 2026-12-18): Es soll sich mehr wie LoL anfühlen. Gewählt: Lanes + Vasallen-Wellen, Fähigkeiten zielen, Gegner-Helden (Bots), „eine Partie wäre eine Stadt angreifen“, Rückruf.*
+*Vorschläge von mir (bitte bestätigen): Die Schlacht ist eine eigene Karte (hochkant: deine Basis unten, Ork-Stadt oben), Start über das Lager. Jede Partie beginnt bei Level 1 mit 0 Gold (fair wie LoL); Weltausrüstung zählt dort nicht. Sieg bringt eine Belohnung in die Truhe.*
+
+### ZF1 Fähigkeiten zielen
+Als Spieler will ich Q/W/E mit dem Daumen zielen, damit Kämpfe Können brauchen.
+- [ ] Knopf ziehen = Richtung zeigen, loslassen = auslösen; kurz tippen = wie bisher automatisch aufs nächste Ziel
+- [ ] Geschosse fliegen gerade und treffen nur, was im Weg ist (man kann ausweichen)
+- [ ] PC: Maus zeigt die Richtung
+
+Status: offen
+
+### LM1 Schlacht-Karte
+Als Spieler will ich eine Karte mit 3 Wegen, damit eine Partie wie in LoL abläuft.
+- [ ] 3 Wege (links, Mitte, rechts) mit Wald dazwischen, je Weg 2 Türme pro Seite
+- [ ] Ziel: Haupthaus der Ork-Stadt zerstören; verlieren, wenn das eigene fällt
+- [ ] Start und Rückkehr über ein Portal im Lager; Ergebnisbild am Ende
+
+Status: offen
+
+### LM2 Vasallen-Wellen und Last Hit
+Als Spieler will ich Wellen kleiner Soldaten auf beiden Seiten, damit die Partie einen Rhythmus hat.
+- [ ] Alle 30 s läuft auf jedem Weg eine Welle (3 Nahkämpfer, 2 Fernkämpfer) je Seite
+- [ ] Türme schießen zuerst auf Vasallen, auf Helden nur, wenn diese einen Helden angreifen
+- [ ] Gold nur für den letzten Schlag; Erfahrung für alles in der Nähe
+
+Status: offen
+
+### LM3 Gegner-Helden
+Als Spieler will ich gegnerische Helden, damit ich gegen ebenbürtige Gegner kämpfe.
+- [ ] 2 Ork-Helden mit Q/W/E, Level und Items nach denselben Regeln
+- [ ] Bot-Verhalten: Weg halten, Vasallen schlagen, angreifen wenn stark, fliehen bei wenig Leben, Rückruf
+- [ ] Gefallene Helden kommen nach einer Wartezeit zurück (länger mit höherem Level)
+
+Status: offen
+
+### LM4 Rückruf und Laden
+Als Spieler will ich mich zur Basis zurückrufen, damit ich heilen und einkaufen kann.
+- [ ] Knopf „Rückruf“: 4 s stillhalten, dann in der Basis; Treffer bricht ab
+- [ ] In der Basis: schnelles Heilen und Laden mit Schlacht-Gegenständen
+- [ ] Level 1–13 innerhalb einer Partie
+
+Status: offen
+
+### LM5 Belohnung
+Als Spieler will ich für einen Sieg etwas bekommen, damit sich die Schlacht in der Welt lohnt.
+- [ ] Sieg: Gold und ein Gegenstand landen in der Truhe; Ergebnis mit Dauer, Kills, Gold
+
+Status: offen
+
 *Entscheidungen beim Bauen (Epics 17–20, von mir, begründet):*
 - *Armee-Rasse = Rasse von Held 1 (eine Basis, eine Rasse – einfacher). Gegner bleibt die Orkhorde.*
 - *Minikarte antippen: herausgezoomt springt die Kamera, nah läuft der Held (raus = überblicken, nah = handeln).*
@@ -733,6 +808,9 @@ Bauplan-OK von Julian am 2026-12-18. Status je Story steht unten nach dem Bauen.
 - **TP14:** RA1–RA5
 - **TP15:** AW1
 - **TP16:** PR1
+- **TP17:** TR1–TR3
+- **TP18:** ZF1
+- **TP19:** LM1–LM5
 
 ---
 
