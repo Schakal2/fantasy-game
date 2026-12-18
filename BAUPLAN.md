@@ -50,7 +50,7 @@ Als Spieler will ich eine Karte aus Gras, Wald, Wasser und Fels sehen, damit ich
 - [ ] Pixel scharf, nicht verschwommen
 - [ ] Karte ist fest (beim Neuladen gleich)
 
-Status: offen
+Status: in Arbeit (gebaut, wartet auf Test)
 
 ### K2 Kamera folgt dem Held
 Als Spieler will ich eine Karte, die größer als der Bildschirm ist und mitscrollt, damit es etwas zu erkunden gibt.

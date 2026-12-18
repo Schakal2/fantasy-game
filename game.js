@@ -1,7 +1,7 @@
 // Fantasy – Stufe 1. Reines JS + Canvas, kein Build.
 'use strict';
 
-const VERSION = 'v0.1';
+const VERSION = 'v0.2';
 
 // DawnBringer 16 (freie Palette). Index -> Farbe.
 const PAL = ['#140c1c', '#442434', '#30346d', '#4e4a4e', '#854c30', '#346524', '#d04648', '#757161',
@@ -25,10 +25,101 @@ resize();
 for (const e of ['touchmove', 'gesturestart', 'contextmenu'])
   document.addEventListener(e, ev => ev.preventDefault(), { passive: false });
 
+// ---------- Zufall mit Seed (gleiche Zahl -> gleiche Karte) ----------
+const SEED = 1337;
+function hash2(x, y, s) {
+  let h = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263) ^ Math.imul(s | 0, 1274126177);
+  h = Math.imul(h ^ (h >>> 13), 1103515245);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+const smooth = t => t * t * (3 - 2 * t);
+function noise(x, y, s) {
+  const xi = Math.floor(x), yi = Math.floor(y), fx = smooth(x - xi), fy = smooth(y - yi);
+  const a = hash2(xi, yi, s), b = hash2(xi + 1, yi, s), c = hash2(xi, yi + 1, s), d = hash2(xi + 1, yi + 1, s);
+  return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy;
+}
+function fbm(x, y, s) { return noise(x, y, s) * 0.6 + noise(x * 2, y * 2, s + 1) * 0.3 + noise(x * 4, y * 4, s + 2) * 0.1; }
+
+// ---------- Karte ----------
+const T = 16;                 // Kachelgröße in Welt-Pixeln
+const MW = 48, MH = 48;       // Kartengröße in Kacheln
+const GRASS = 0, FOREST = 1, WATER = 2, ROCK = 3;
+const map = new Uint8Array(MW * MH);
+
+function genMap() {
+  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
+    // Rand etwas absenken, damit die Karte von Wasser umgeben ist.
+    const ex = Math.min(x, MW - 1 - x) / 6, ey = Math.min(y, MH - 1 - y) / 6;
+    const edge = Math.min(1, ex, ey);
+    const h = fbm(x / 9, y / 9, SEED) * (0.55 + 0.45 * edge);
+    const m = fbm(x / 6, y / 6, SEED + 99);
+    let t = GRASS;
+    if (h < 0.32) t = WATER;
+    else if (h > 0.62) t = ROCK;
+    else if (m > 0.55) t = FOREST;
+    map[y * MW + x] = t;
+  }
+}
+
+// Kachelbilder per Code: 4 Typen x 3 Varianten, je 16x16, einmal beim Start gemalt.
+const VAR = 3;
+function makeTile(type, v) {
+  const c = document.createElement('canvas'); c.width = c.height = T;
+  const q = c.getContext('2d');
+  const px = (x, y, i) => { q.fillStyle = PAL[i]; q.fillRect(x, y, 1, 1); };
+  const r = (x, y, k = 0) => hash2(x + v * 31, y + type * 17, SEED + k);
+  const base = [11, 5, 2, 3][type];
+  q.fillStyle = PAL[base]; q.fillRect(0, 0, T, T);
+  for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) {
+    const n = r(x, y);
+    if (type === GRASS) { if (n < 0.08) px(x, y, 5); else if (n > 0.97) px(x, y, 14); }
+    if (type === WATER) { if ((x + y * 3 + v * 5) % 11 === 0 && n < 0.5) { px(x, y, 8); px((x + 1) % T, y, 8); } }
+    if (type === ROCK) { if (n < 0.2) px(x, y, 7); }
+    if (type === FOREST) { if (n < 0.1) px(x, y, 0); }
+  }
+  // Runde Form mit Umriss und Licht von links oben: Baumkrone oder Felsbrocken.
+  const blob = (cx, cy, rr, lit, mid, dark) => {
+    for (let y = -rr; y <= rr; y++) for (let x = -rr; x <= rr; x++) {
+      const d = x * x + y * y;
+      if (d > rr * rr + rr) continue;
+      const rim = d > (rr - 1) * (rr - 1) + rr - 1 && x + y > -1;
+      px(cx + x, cy + y, rim ? 0 : x + y < -rr / 2 ? lit : x + y > rr / 2 ? dark : mid);
+    }
+  };
+  if (type === FOREST) {        // zwei Bäume pro Kachel
+    for (const [cx, cy] of [[4 + v, 5], [11 - v, 10]]) {
+      px(cx, cy + 4, 4); px(cx, cy + 5, 4);                 // Stamm
+      blob(cx, cy, 4, 11, 5, 0);
+    }
+  }
+  if (type === ROCK) blob(8, 8, 6, 10, 7, 3);   // ein großer Felsbrocken
+  return c;
+}
+const tiles = [];
+let mapImg = null;            // ganze Karte einmal vorgerendert
+function buildMap() {
+  genMap();
+  for (let t = 0; t < 4; t++) { tiles[t] = []; for (let v = 0; v < VAR; v++) tiles[t][v] = makeTile(t, v); }
+  mapImg = document.createElement('canvas'); mapImg.width = MW * T; mapImg.height = MH * T;
+  const q = mapImg.getContext('2d');
+  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++)
+    q.drawImage(tiles[map[y * MW + x]][(hash2(x, y, SEED + 7) * VAR) | 0], x * T, y * T);
+}
+buildMap();
+
+// ---------- Kamera ----------
+const cam = { x: MW * T / 2, y: MH * T / 2, zoom: 2 };   // Mittelpunkt in Welt-Pixeln, Zoom = CSS-Pixel pro Welt-Pixel
+
 function draw() {
   g.setTransform(DPR, 0, 0, DPR, 0, 0);
   g.fillStyle = PAL[0];
   g.fillRect(0, 0, W, H);
+  // Welt-Transformation: auf ganze Gerätepixel runden, sonst flimmern die Kachelkanten.
+  const s = cam.zoom * DPR;
+  const ox = Math.round(W * DPR / 2 - cam.x * s), oy = Math.round(H * DPR / 2 - cam.y * s);
+  g.setTransform(s, 0, 0, s, ox, oy);
+  g.imageSmoothingEnabled = false;
+  g.drawImage(mapImg, 0, 0);
   drawVersion();
 }
 
