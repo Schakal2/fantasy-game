@@ -184,6 +184,7 @@ Als Spieler will ich, dass der Ork zurückschlägt, wenn ich nah bin, damit der 
 Status: getestet (TP3, OK von Julian am 2026-12-18)
 
 ### C4 Sieg und Niederlage
+*(Ab Stufe 2 ersetzt durch G2: Wiederbelebung im Lager, dauerhafte Welt.)*
 Als Spieler will ich sehen, wer gewonnen hat, und neu starten können, damit eine Runde ein Ende hat.
 - [ ] Ork bei 0 → verschwindet, Text „Sieg“
 - [ ] Held bei 0 → Text „Niederlage“
@@ -294,7 +295,7 @@ Als Spieler will ich verschiedene Gegner fest in der Welt finden, damit es etwas
 - [ ] Gegner greift an, wenn man nahe kommt, verfolgt und kehrt zu weit weg zurück (heilt sich dabei)
 - [ ] Besiegte Gegner tauchen nach 30 s wieder auf
 
-Status: offen
+Status: in Arbeit (gebaut, wartet auf Test)
 
 ### G2 Lager und Wiederbelebung
 Als Spieler will ich nach dem Tod im Lager wiederbelebt werden, damit die Welt weiterläuft.
@@ -302,7 +303,7 @@ Als Spieler will ich nach dem Tod im Lager wiederbelebt werden, damit die Welt w
 - [ ] Held bei 0 Leben: fällt um, nach 5 s steht er im Lager mit vollem Leben
 - [ ] Im Lager heilt man schnell
 
-Status: offen
+Status: in Arbeit (gebaut, wartet auf Test)
 
 ### L1 Erfahrung und Level
 Als Spieler will ich durch Kämpfe stärker werden, damit sich Fortschritt lohnt.

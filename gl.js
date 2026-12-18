@@ -168,8 +168,11 @@ function buildWorld() {
 // ---------- Figuren aus Klötzen ----------
 // Lokale Achsen: x = vorwärts, y = oben, z = seitwärts. Drehung um die Hochachse = Blickrichtung.
 const MODEL = {
-  hero: { s: 1.25, skin: 12, hat: 10, body: 'X', legs: 'Y', arms: 'X', blade: 15, grip: 9, hp: 21 },
-  orc:  { s: 1.45, skin: 11, hat: null, body: 4, legs: 1, arms: 11, blade: 10, grip: 4, hp: 24 },
+  hero:   { s: 1.25, skin: 12, hat: 10, body: 'X', legs: 'Y', arms: 'X', blade: 15, grip: 9, weapon: 'sword', hp: 24 },
+  orc:    { s: 1.45, skin: 11, hat: null, body: 4, legs: 1, arms: 11, blade: 10, grip: 4, weapon: 'axe', tusks: 1, hp: 26 },
+  goblin: { s: 1.0, skin: 11, hat: 5, body: 1, legs: 4, arms: 11, blade: 4, grip: 4, weapon: 'bow', hp: 21 },
+  troll:  { s: 2.0, skin: 13, hat: null, body: 8, legs: 2, arms: 13, blade: 4, grip: 4, weapon: 'club', tusks: 1, hp: 36 },
+  wolf:   { s: 1.1, fur: 7, dark: 3, hp: 16 },
 };
 function unitMesh(m, u, tc) {
   // Blickrichtung weich nachführen: Laufrichtung, sonst Richtung zum Ziel / Angreifer.
@@ -180,7 +183,7 @@ function unitMesh(m, u, tc) {
   else if (foe && Math.hypot(foe.x - u.x, foe.y - u.y) <= u.st.range + 1) want = Math.atan2(foe.y - u.y, foe.x - u.x);
   let d = want - (u.rd ?? want); d = Math.atan2(Math.sin(d), Math.cos(d));
   u.rd = (u.rd ?? want) + d * 0.25;
-  const M = MODEL[u.enemy ? 'orc' : 'hero'], S = M.s, ca = Math.cos(u.rd), sa = Math.sin(u.rd);
+  const M = MODEL[u.kind || 'hero'], S = M.s, ca = Math.cos(u.rd), sa = Math.sin(u.rd);
   const lunge = u.swing > 0 ? 2.5 : 0;
   const col = c => u.flash > 0 ? 15 : c === 'X' ? tc[0] : c === 'Y' ? tc[1] : c;   // Treffer: alles weiß
   const place = q => { const x = (q[0] + lunge) * S, z = q[2] * S; return [u.x + x * ca - z * sa, q[1] * S, u.y + x * sa + z * ca]; };
@@ -190,6 +193,16 @@ function unitMesh(m, u, tc) {
   for (let i = 0; i < 8; i++) { const a = -i * Math.PI / 4; sh.push([u.x + Math.cos(a) * 3.2 * S, 0.1, u.y + Math.sin(a) * 2.4 * S]); }
   for (let i = 1; i < 7; i++) m.tri(sh[0], sh[i], sh[i + 1], 0, true);
   const step = u.moving ? Math.sin(u.anim * 12) * 0.6 : 0;
+  if (u.kind === 'wolf') {                                                    // Wolf: vier Beine, Schnauze, Schwanz
+    for (const [lx, lz, k] of [[3, 1, 1], [3, -2, -1], [-3, 1, -1], [-3, -2, 1]]) m.tbox(lx - 0.8, 0, lz, lx + 0.8, 4, lz + 1, col(M.dark), rot(lx, 4, step * k));
+    m.tbox(-4.5, 3.5, -2, 4.5, 7.5, 2, col(M.fur), place);
+    m.tbox(3.5, 5.5, -1.8, 7.5, 9.5, 1.8, col(M.fur), place);
+    m.tbox(7.5, 5.5, -1, 10, 7.5, 1, col(M.dark), place);
+    m.tbox(4.5, 9.5, -1.6, 5.5, 11, -0.6, col(M.dark), place); m.tbox(4.5, 9.5, 0.6, 5.5, 11, 1.6, col(M.dark), place);
+    m.tbox(6.8, 8, -1.2, 7.6, 8.8, -0.4, col(6), place); m.tbox(6.8, 8, 0.4, 7.6, 8.8, 1.2, col(6), place);   // rote Augen
+    m.tbox(-7.5, 5.5, -0.6, -4.5, 7, 0.6, col(M.fur), rot(-4.5, 6.5, 0.4 + step * 0.3));
+    return;
+  }
   m.tbox(-1, 0, 0.4, 1, 5, 2.4, col(M.legs), rot(0, 5, step));             // Beine
   m.tbox(-1, 0, -2.4, 1, 5, -0.4, col(M.legs), rot(0, 5, -step));
   m.tbox(-1.6, 5, -3, 1.6, 11, 3, col(M.body), place);                       // Körper
@@ -198,11 +211,31 @@ function unitMesh(m, u, tc) {
   m.tbox(2, 13, -1.2, 2.2, 14, -0.4, col(0), place);                         // Augen
   m.tbox(2, 13, 0.4, 2.2, 14, 1.2, col(0), place);
   if (M.hat !== null) m.tbox(-2.3, 14, -2.3, 2.3, 16.5, 2.3, col(M.hat), place);   // Helm
-  if (u.enemy) { m.tbox(1.6, 11, -1.4, 2.6, 12, -0.8, col(15), place); m.tbox(1.6, 11, 0.8, 2.6, 12, 1.4, col(15), place); }   // Hauer
+  if (M.tusks) { m.tbox(1.6, 11, -1.4, 2.6, 12, -0.8, col(15), place); m.tbox(1.6, 11, 0.8, 2.6, 12, 1.4, col(15), place); }   // Hauer
   const arm = u.swing > 0 ? 1.4 : 0.3 + step * 0.5;                         // Schwertarm schwingt beim Schlag nach vorn
   m.tbox(-1, 6, -4.4, 1, 11, -3, col(M.arms), rot(0, 10.5, -step * 0.8));    // linker Arm
   m.tbox(-1, 6, 3, 1, 11, 4.4, col(M.arms), rot(0, 10.5, arm));              // rechter Arm
   m.tbox(-0.5, 6, 3.3, 0.5, 8, 4.1, col(M.grip), rot(0, 10.5, arm));         // Griff
-  if (u.enemy) m.tbox(-0.3, 1, 3.3, 0.5, 8, 4.1, col(M.grip), rot(0, 10.5, arm)), m.tbox(-2.5, 0, 3.2, 1.5, 3, 4.2, col(M.blade), rot(0, 10.5, arm));  // Axt
-  else m.tbox(-0.4, -2, 3.4, 0.4, 6, 4, col(M.blade), rot(0, 10.5, arm));    // Klinge
+  const w = rot(0, 10.5, arm);
+  if (M.weapon === 'axe') m.tbox(-0.3, 1, 3.3, 0.5, 8, 4.1, col(M.grip), w), m.tbox(-2.5, 0, 3.2, 1.5, 3, 4.2, col(M.blade), w);
+  if (M.weapon === 'sword') m.tbox(-0.4, -2, 3.4, 0.4, 6, 4, col(M.blade), w);
+  if (M.weapon === 'club') m.tbox(-1, -1, 3, 1.4, 8, 4.6, col(M.blade), w);
+  if (M.weapon === 'bow') m.tbox(1, 2, 3.4, 1.8, 12, 4.2, col(M.blade), rot(0, 10.5, 1.2)), m.tbox(1.8, 6, 3.6, 2.2, 8, 4, col(15), rot(0, 10.5, 1.2));
+}
+// Lagerfeuer: Holzscheite und flackernde Flamme (t = Zeit in s).
+function campMesh(m, x, z, t) {
+  m.tbox(-5, 0, -1, 5, 2, 1, 4, q => [x + q[0] * 0.7 - q[2] * 0.7, q[1], z + q[0] * 0.7 + q[2] * 0.7]);
+  m.tbox(-5, 0, -1, 5, 2, 1, 4, q => [x + q[0] * 0.7 + q[2] * 0.7, q[1], z - q[0] * 0.7 + q[2] * 0.7]);
+  for (let i = 0; i < 6; i++) {                                     // Steinkreis
+    const a = i * Math.PI / 3;
+    m.box(x + Math.cos(a) * 7 - 1.5, 0, z + Math.sin(a) * 7 - 1.5, x + Math.cos(a) * 7 + 1.5, 2, z + Math.sin(a) * 7 + 1.5, 3);
+  }
+  const f = 1 + 0.25 * Math.sin(t * 13) + 0.15 * Math.sin(t * 7.3);
+  m.cone(x, z, 3.5, 1.5, 1.5 + 8 * f, 5, t * 2, 9);
+  m.cone(x, z, 2, 2, 2 + 11 * f, 4, -t * 3, 14);
+}
+// Pfeil (kurzer Stab in Flugrichtung).
+function arrowMesh(m, a) {
+  const d = Math.atan2(a.t.y - a.y, a.t.x - a.x), c = Math.cos(d), s = Math.sin(d);
+  m.tbox(-3, -0.4, -0.4, 3, 0.4, 0.4, 15, q => [a.x + q[0] * c - q[2] * s, a.h + q[1], a.y + q[0] * s + q[2] * c]);
 }

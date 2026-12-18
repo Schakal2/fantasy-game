@@ -1,7 +1,7 @@
 // Fantasy – Stufe 1. Reines JS + Canvas, kein Build.
 'use strict';
 
-const VERSION = 'v0.28';
+const VERSION = 'v0.29';
 
 // DawnBringer 16 (freie Palette). Index -> Farbe.
 const PAL = ['#140c1c', '#442434', '#30346d', '#4e4a4e', '#854c30', '#346524', '#d04648', '#757161',
@@ -161,9 +161,18 @@ function whiteOf(img) {
 // ---------- Werte-Tabelle (alle Spielwerte an einer Stelle, später offen fürs Balancing) ----------
 const STATS = {
   // hp = Leben, speed = Welt-Pixel/s, dmg = Schaden pro Schlag, range = Reichweite (Welt-Pixel), cd = Sekunden zwischen Schlägen
-  hero: { hp: 100, speed: 48, dmg: 10, range: 16, cd: 1.0 },
-  orc:  { hp: 150, speed: 0,  dmg: 12, range: 16, cd: 1.0 },   // allein verliert ein Held, zu zweit gewinnt man knapp
+  // xp = Erfahrung beim Besiegen, gold = Beute
+  hero:   { hp: 100, speed: 48, dmg: 10, range: 16, cd: 1.0 },
+  wolf:   { hp: 60,  speed: 58, dmg: 6,  range: 14, cd: 0.8, xp: 15, gold: 2 },    // schnell, schwach
+  goblin: { hp: 50,  speed: 40, dmg: 8,  range: 64, cd: 1.4, xp: 20, gold: 4 },    // Schütze: Pfeile aus Entfernung
+  orc:    { hp: 150, speed: 40, dmg: 12, range: 16, cd: 1.0, xp: 40, gold: 8 },    // allein auf Level 1 kaum zu schaffen
+  troll:  { hp: 320, speed: 32, dmg: 20, range: 18, cd: 1.6, xp: 90, gold: 15 },   // stark, langsam
 };
+const AGGRO = 48;          // Gegner greift an, wenn ein Held so nah kommt (Welt-Pixel)
+const LEASH = 128;         // so weit verfolgt er, dann kehrt er heim und heilt sich
+const RESPAWN = 30;        // Sekunden bis besiegte Gegner wieder auftauchen
+const HERO_RESPAWN = 5;    // Sekunden bis ein gefallener Held im Lager aufsteht
+const CAMP_R = 40;         // Radius des Lagers (schnelles Heilen)
 
 // ---------- Held ----------
 const walkable = t => t === GRASS || t === FOREST;
@@ -208,13 +217,36 @@ const SPR_ORC = [
   '...0XX0..0XX0...',
   '...0000..0000...',
 ];
-function makeOrc(tx, ty) {
-  const [x, y] = findTile(GRASS, tx, ty), st = STATS.orc, img = makeSprite(SPR_ORC, 11, 1);
-  return { x, y, home: [x, y], tx: null, ty: null, speed: st.speed, hp: st.hp, maxHp: st.hp, st, target: null, cool: 0, swing: 0, face: -1, anim: 0, img: [img, img], enemy: true };
+const SPR_COL = { wolf: [7, 3], goblin: [11, 5], orc: [11, 1], troll: [13, 8] };   // 2D-Ansicht: Farbtausch des Ork-Bildes
+const spriteCache = {};
+function makeEnemy(kind, x, y) {
+  const st = STATS[kind], img = spriteCache[kind] || (spriteCache[kind] = makeSprite(SPR_ORC, ...SPR_COL[kind]));
+  return { kind, x, y, home: [x, y], tx: null, ty: null, speed: st.speed, hp: st.hp, maxHp: st.hp, st, target: null, cool: 0, swing: 0, face: -1, anim: 0, img: [img, img], enemy: true };
 }
-// Fester Platz: ein paar Kacheln rechts unterhalb vom roten Held, nach kurzem Laufen sichtbar.
-const orc = makeOrc((MW >> 1) + 6, (MH >> 1) + 4);
+// Lager (Start): Lagerfeuer beim roten Held. Hier steht man nach dem Tod wieder auf.
+const CAMP = [hero.x + 12, hero.y - 6];
+// Fester Ork: ein paar Kacheln rechts unterhalb vom Lager (bekannt aus Stufe 1).
+const orc = makeEnemy('orc', ...findTile(GRASS, (MW >> 1) + 6, (MH >> 1) + 4));
 const enemies = [orc];
+// Gegner-Lager per Seed: je weiter vom Lager, desto stärker (wie Gebiete nach Level in WoW).
+(function placeCamps() {
+  const camps = [[orc.x, orc.y]], far = (x, y, d) => camps.every(([a, b]) => Math.hypot(a - x, b - y) > d * T);
+  for (let k = 0; k < 400 && camps.length < 10; k++) {
+    const tx = (hash2(k, 1, SEED + 40) * MW) | 0, ty = (hash2(k, 2, SEED + 40) * MH) | 0;
+    if (map[ty * MW + tx] !== GRASS) continue;
+    const x = tx * T + 8, y = ty * T + 8, d = Math.hypot(x - CAMP[0], y - CAMP[1]) / T;
+    if (d < 7 || !far(x, y, 6)) continue;
+    camps.push([x, y]);
+    const r = hash2(k, 3, SEED + 40);
+    const group = d < 12 ? ['wolf', 'wolf', 'wolf'].slice(0, 2 + (r > 0.5))
+                : d < 18 ? (r > 0.5 ? ['goblin', 'goblin'] : ['wolf', 'goblin'])
+                : d < 24 ? ['orc', 'goblin'].slice(0, 1 + (r > 0.4)) : ['troll'];
+    group.forEach((kind, i) => {
+      const [ex, ey] = findTile(GRASS, tx + [0, 1, -1][i], ty + [0, 1, 1][i]);
+      enemies.push(makeEnemy(kind, ex, ey));
+    });
+  }
+})();
 
 function drawUnit(u) {
   // Schatten, dann Figur mit Füßen auf (x, y).
@@ -293,29 +325,31 @@ function draw() {
   g.drawImage(mapImg, 0, 0);
   drawMarker();
   drawSelection();
-  for (const u of [...heroes, ...enemies.filter(e => e.hp > 0)].sort((a, b) => a.y - b.y)) drawUnit(u);   // besiegter Ork verschwindet
+  for (const u of alive().sort((a, b) => a.y - b.y)) drawUnit(u);   // Besiegte verschwinden
   drawUI();
 }
+const alive = () => [...heroes, ...enemies].filter(u => u.hp > 0);
 function drawUI() {
   drawBar();
   drawMute();
   drawGear();
   drawFloats();
   drawJoy();
-  drawEnd();
   drawVersion();
 }
 // 3D: Welt per WebGL, darüber diese Leinwand durchsichtig für Figuren (vorerst 2D-Bilder), Balken, Knöpfe.
 function draw3d() {
   const m = new Mesh();
-  for (const u of [...heroes, ...enemies.filter(e => e.hp > 0)]) unitMesh(m, u, u.tc || [9, 1]);   // besiegter Ork verschwindet
+  for (const u of alive()) unitMesh(m, u, u.tc || [9, 1]);   // Besiegte verschwinden
+  campMesh(m, CAMP[0], CAMP[1], performance.now() / 1000);
+  for (const a of shots) arrowMesh(m, a);
   R3.draw(m);
   g.setTransform(DPR, 0, 0, DPR, 0, 0);
   g.clearRect(0, 0, W, H);
   g.imageSmoothingEnabled = false;
   drawGroundRing(marker && marker.t > 0 ? marker : null);
   drawGroundRing({ x: sel.x, y: sel.y, sel: true });
-  for (const u of [...heroes, ...enemies.filter(e => e.hp > 0)]) drawHpBar3d(u);
+  for (const u of alive()) drawHpBar3d(u);
   drawUI();
 }
 // Ring flach auf dem Boden (Auswahl gelb, Tipp-Markierung gelb/rot und wachsend).
@@ -328,7 +362,7 @@ function drawGroundRing(m) {
   g.stroke(); g.globalAlpha = 1;
 }
 function drawHpBar3d(u) {
-  const [sx, sy, k] = toScreen(u.x, u.y, u.enemy ? 26 : 24), w = Math.round(14 * k), h = Math.max(2, Math.round(2 * k));
+  const [sx, sy, k] = toScreen(u.x, u.y, MODEL[u.kind || 'hero'].hp), w = Math.round(14 * k), h = Math.max(2, Math.round(2 * k));
   const x = Math.round(sx - w / 2), y = Math.round(sy), f = Math.max(0, u.hp / u.maxHp);
   const [lo, hi, miss] = u.enemy ? [6, 9, 1] : [11, 14, 6];
   g.fillStyle = PAL[0]; g.fillRect(x - 1, y - 1, w + 2, h + 2);
@@ -352,45 +386,15 @@ function frame(now) {
   draw();
   requestAnimationFrame(frame);
 }
-// ---------- Rundenende ----------
-let over = null;          // null = Runde läuft, 'win' = Sieg, 'lose' = Niederlage
-function checkEnd() {
-  if (over) return;
-  if (enemies.every(e => e.hp <= 0)) over = 'win';
-  else if (heroes.some(h => h.hp <= 0)) over = 'lose';
-  if (over) sfx(over);
-  if (over) { joy = null; for (const h of heroes) { h.tx = h.ty = h.target = null; h.jx = h.jy = 0; } }
-}
-// Neustart: alle Figuren zurück an ihren Startplatz, volles Leben.
-function restart() {
-  for (const u of [...heroes, ...enemies]) {
-    [u.x, u.y] = u.home; u.pathKey = null; u.hp = u.maxHp; u.flash = 0; u.tx = u.ty = u.target = null; u.cool = u.swing = 0; u.jx = u.jy = 0;
-  }
-  over = null; marker = null; cam.fly = 1.2;
-}
-function drawEnd() {
-  if (!over) return;
-  g.setTransform(DPR, 0, 0, DPR, 0, 0);
-  g.fillStyle = 'rgba(20,12,28,.55)'; g.fillRect(0, 0, W, H);
-  g.textAlign = 'center'; g.textBaseline = 'middle';
-  const big = Math.round(Math.min(W, H) / 7);
-  g.font = 'bold ' + big + 'px monospace';
-  const txt = over === 'win' ? 'Sieg' : 'Niederlage';
-  g.fillStyle = PAL[0]; g.fillText(txt, W / 2 + 3, H / 2 + 3);
-  g.fillStyle = PAL[over === 'win' ? 14 : 6]; g.fillText(txt, W / 2, H / 2);
-  g.font = '16px monospace'; g.fillStyle = PAL[15];
-  g.fillText('Tippen für Neustart', W / 2, H / 2 + big);
-}
-
 function update(dt) {
   updateMusic();
   updateFx(dt);
-  checkEnd();
-  if (over) { updateCam(dt); return; }   // Spiel steht, bis neu gestartet wird
   updateJoy();
-  for (const h of heroes) fight(h, dt);
+  for (const h of heroes) life(h, dt);
+  for (const h of heroes) if (h.hp > 0) fight(h, dt);
   for (const e of enemies) guard(e, dt);
-  for (const h of heroes) moveUnit(h, dt);
+  for (const u of [...heroes, ...enemies]) if (u.hp > 0) moveUnit(u, dt);
+  updateShots(dt);
   updateCam(dt);
   if (marker) marker.t -= dt;
 }
@@ -409,20 +413,60 @@ function fight(u, dt) {
   if (d > u.st.range) { u.tx = t.x; u.ty = t.y; return; }
   u.tx = u.ty = null;
   u.face = t.x < u.x ? -1 : 1;
-  if (u.cool <= 0) { hit(t, u.st.dmg); u.cool = u.st.cd; u.swing = 0.12; }
+  if (u.cool <= 0) { hit(t, u.st.dmg, u); u.cool = u.st.cd; u.swing = 0.12; }
 }
 
-// Ork bleibt stehen und schlägt den nächsten Held, der in Reichweite kommt. Weglaufen beendet den Schaden.
+// Gegner: greift an, wer nahe kommt (oder ihn schlägt), verfolgt bis LEASH und kehrt dann heim (heilt sich dabei).
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 function guard(e, dt) {
   e.cool -= dt; e.swing -= dt;
-  if (e.hp <= 0) return;
-  let best = null, bd = e.st.range;
-  for (const h of heroes) { const d = Math.hypot(h.x - e.x, h.y - e.y); if (h.hp > 0 && d <= bd) { best = h; bd = d; } }
-  if (!best) return;
-  e.face = best.x < e.x ? -1 : 1;
-  if (e.cool <= 0) { hit(best, e.st.dmg); e.cool = e.st.cd; e.swing = 0.12; }
+  if (e.hp <= 0) { if ((e.respawn -= dt) <= 0) respawnEnemy(e); return; }
+  const hd = Math.hypot(e.x - e.home[0], e.y - e.home[1]);
+  if (e.back) {
+    e.hp = Math.min(e.maxHp, e.hp + e.maxHp * 0.5 * dt);
+    if (hd < 4) { e.back = false; e.tx = e.ty = null; } else { e.tx = e.home[0]; e.ty = e.home[1]; }
+    return;
+  }
+  if (hd > LEASH) { e.back = true; e.target = null; return; }
+  let t = e.target && e.target.hp > 0 ? e.target : null, bd = AGGRO;
+  if (!t) for (const h of heroes) { const d = dist(h, e); if (h.hp > 0 && d <= bd) { t = h; bd = d; } }
+  e.target = t;
+  if (!t) { if (hd > 4) e.back = true; return; }
+  if (dist(t, e) > e.st.range) { e.tx = t.x; e.ty = t.y; return; }
+  e.tx = e.ty = null;
+  e.face = t.x < e.x ? -1 : 1;
+  if (e.cool <= 0) {
+    e.cool = e.st.cd; e.swing = 0.12;
+    if (e.st.range > 30) shots.push({ x: e.x, y: e.y, h: 10, t, dmg: e.st.dmg, src: e });   // Schütze: Pfeil
+    else hit(t, e.st.dmg, e);
+  }
 }
-
+function respawnEnemy(e) {
+  [e.x, e.y] = e.home; e.hp = e.maxHp; e.back = false; e.target = null; e.tx = e.ty = null; e.pathKey = null; e.flash = 0;
+}
+// Pfeile fliegen zum Ziel und treffen dort.
+const shots = [];
+function updateShots(dt) {
+  for (let i = shots.length - 1; i >= 0; i--) {
+    const a = shots[i], d = dist(a, a.t), st = 150 * dt;
+    if (a.t.hp <= 0) { shots.splice(i, 1); continue; }
+    if (d <= st) { hit(a.t, a.dmg, a.src); shots.splice(i, 1); continue; }
+    a.x += (a.t.x - a.x) / d * st; a.y += (a.t.y - a.y) / d * st;
+  }
+}
+// Held: gefallen -> nach HERO_RESPAWN s im Lager. Im Lager schnell heilen.
+function life(h, dt) {
+  if (h.hp <= 0) {
+    if ((h.dead -= dt) <= 0) {
+      [h.x, h.y] = [CAMP[0] - 10 + 20 * heroes.indexOf(h), CAMP[1] + 12]; h.hp = h.maxHp; h.pathKey = null; h.flash = 0;
+      if (h === sel) cam.fly = 1.2;
+    }
+    return;
+  }
+  if (Math.hypot(h.x - CAMP[0], h.y - CAMP[1]) < CAMP_R) h.hp = Math.min(h.maxHp, h.hp + 15 * dt);
+}
+// Platzhalter für Erfahrung/Beute (L1, I1).
+function onKill(e, src) {}
 // ---------- Ton (ZzFX, MIT, siehe CREDITS.md) ----------
 // Handys erlauben Ton erst nach einer Berührung: beim ersten Tipp den Audio-Kontext wecken.
 const SFX = {
@@ -453,10 +497,17 @@ function updateMusic() {
 }
 // ---------- Treffer-Effekte ----------
 const floats = [];        // aufsteigende Schadenszahlen {x, y, t, txt, c}
-function hit(t, dmg) {
+function hit(t, dmg, src) {
+  if (t.hp <= 0) return;
   t.hp = Math.max(0, t.hp - dmg);
   t.flash = 0.1;
   sfx(t.enemy ? 'swing' : 'hurt');
+  if (t.enemy && src && !t.back) t.target = t.target || src;      // Gegner wehrt sich gegen den Angreifer
+  if (t.hp === 0) {
+    t.tx = t.ty = null; t.target = null; t.jx = t.jy = 0;
+    if (t.enemy) { t.respawn = RESPAWN; onKill(t, src); }
+    else { t.dead = HERO_RESPAWN; sfx('lose'); }
+  }
   floats.push({ x: t.x, y: t.y, h: 20, t: 0.8, txt: '-' + dmg, c: t.enemy ? 15 : 6 });   // Gegner: weiß, eigener Held: rot
 }
 function updateFx(dt) {
@@ -561,6 +612,7 @@ const toWorld = (sx, sy) => R3 ? R3.toWorld(sx, sy) : [cam.x + (sx - W / 2) / ca
 // Weltpunkt (Höhe h) -> Bildschirm [sx, sy, Pixel pro Welt-Pixel].
 const toScreen = (wx, wy, h = 0) => R3 ? R3.project(wx, wy, h) : [W / 2 + (wx - cam.x) * cam.zoom, H / 2 + (wy - h - cam.y) * cam.zoom, cam.zoom];
 function command(sx, sy) {
+  if (sel.hp <= 0) return;                    // gefallener Held wartet aufs Wiederbeleben
   const [wx, wy] = toWorld(sx, sy);
   const foe = enemyAt(wx, wy);
   if (foe) { sel.target = foe; marker = { x: foe.x, y: foe.y, t: 0.6, foe: true }; return; }   // Gegner: angreifen
@@ -569,7 +621,7 @@ function command(sx, sy) {
   marker = { x: wx, y: wy, t: 0.6 };
 }
 // Gegner unter einem Weltpunkt (großzügig, damit der Finger trifft).
-const enemyAt = (wx, wy) => enemies.find(u => u.hp > 0 && Math.abs(wx - u.x) < 10 && wy > u.y - 18 && wy < u.y + 4);
+const enemyAt = (wx, wy) => enemies.find(u => u.hp > 0 && Math.abs(wx - u.x) < 10 && wy > u.y - (u.kind === 'troll' ? 28 : 18) && wy < u.y + 4);
 // Steuerung auf dem Handy: 'tap' = zum Punkt laufen, 'joy' = Daumen-Joystick (gespeichert).
 let ctrl = localStorage.getItem('ctrl') || 'tap';
 // Joystick: Kreis an der Berührungsstelle; Abstand Daumen–Mitte bestimmt das Tempo.
@@ -599,14 +651,14 @@ let pinch = null;         // {d, zoom} beim Start des Zwei-Finger-Zooms
 cv.addEventListener('pointerdown', e => {
   cv.setPointerCapture(e.pointerId);
   unlockAudio();
-  if (e.pointerType === 'mouse' && e.button === 2) { if (over) return; if (!inUI(e.clientX, e.clientY)) command(e.clientX, e.clientY); return; }
+  if (e.pointerType === 'mouse' && e.button === 2) { if (!inUI(e.clientX, e.clientY)) command(e.clientX, e.clientY); return; }
   ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, time: performance.now(), moved: false });
   if (ptrs.size === 2) {
     const [a, b] = [...ptrs.values()];
     pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, zoom: cam.zoom };
     for (const p of ptrs.values()) p.moved = true;    // kein Tippen mehr aus diesen Fingern
     joy = null;                                       // zweiter Finger: Zoom statt Joystick
-  } else if (!over && ptrs.size === 1 && e.pointerType !== 'mouse' && ctrl === 'joy' && following() && !inUI(e.clientX, e.clientY)) {
+  } else if (ptrs.size === 1 && e.pointerType !== 'mouse' && ctrl === 'joy' && following() && !inUI(e.clientX, e.clientY)) {
     joy = { id: e.pointerId, ox: e.clientX, oy: e.clientY, x: e.clientX, y: e.clientY };
   }
 });
@@ -631,7 +683,6 @@ function endPtr(e) {
   if (ptrs.size < 2) pinch = null;
   if (joy && joy.id === e.pointerId) { joy = null; if (p.moved) return; }   // ohne Ziehen war es ein Tipp (z. B. auf den Ork)
   if (e.type !== 'pointerup' || p.moved || performance.now() - p.time > 500) return;
-  if (over) { if (!inGear(e.clientX, e.clientY) && !inMute(e.clientX, e.clientY) && !menuOpen) restart(); else uiHit(e.clientX, e.clientY); return; }
   if (uiHit(e.clientX, e.clientY)) return;                          // Zahnrad / Menü
   if (barHit(e.clientX, e.clientY)) return;                         // Heldenleiste
   if (e.pointerType === 'mouse') leftClick(e.clientX, e.clientY);   // Linksklick: auswählen
@@ -747,6 +798,11 @@ function drawBar() {
     const f = Math.max(0, h.hp / h.maxHp);                                                 // Mini-Lebensbalken
     g.fillStyle = PAL[6]; g.fillRect(x, y + sz - 4, sz, 4);
     g.fillStyle = PAL[11]; g.fillRect(x, y + sz - 4, Math.round(sz * f), 4);
+    if (h.hp <= 0) {                                                                         // gefallen: Sekunden bis Wiederbelebung
+      g.fillStyle = 'rgba(20,12,28,.7)'; g.fillRect(x, y, sz, sz);
+      g.fillStyle = PAL[15]; g.font = 'bold 18px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(Math.ceil(h.dead), x + sz / 2, y + sz / 2);
+    }
   });
 }
 // Gelber Ring unter dem gewählten Held.
