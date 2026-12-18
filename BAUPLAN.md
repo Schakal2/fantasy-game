@@ -792,6 +792,13 @@ Als Spieler will ich, dass der Held auf dem Handy dorthin läuft, wo ich tippe, 
 
 Status: in Arbeit (gebaut, wartet auf Test)
 
+### FX2 Elfen-Gebäude nicht platt
+Als Spieler mit Elfen will ich Haupthaus und Kaserne als echte Häuser sehen, damit das Lager nicht gestaucht wirkt.
+- [ ] Elfen-Dach (Sechseck) ist nicht breiter als das Haus, die weißen Wände sind sichtbar
+- [ ] Elfen-Dach in Türkis statt Grasgrün (hob sich nicht vom Boden ab)
+
+Status: in Arbeit (gebaut, wartet auf Test)
+
 *Entscheidungen beim Bauen (Epics 23–24, von mir, begründet):*
 - *Ausrüstungsreihe steht direkt über „Held / Talente / Log“ statt in einem eigenen Fenster – auf dem Handy mit einem Tipp erreichbar.*
 - *Alter Spielstand: je Platz wird das erste Teil angelegt, der Rest liegt im Rucksack; was nicht passt, kommt in die Truhe.*
@@ -835,7 +842,7 @@ Bauplan-OK von Julian am 2026-12-18. Status je Story steht unten nach dem Bauen.
 - **TP17:** TR1–TR3
 - **TP18:** ZF1
 - **TP19:** LM1–LM5
-- **TP20:** FX1
+- **TP20:** FX1, FX2
 
 ---
 

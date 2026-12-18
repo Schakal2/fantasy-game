@@ -108,7 +108,7 @@ HOOKS.ui.push(() => {                         // Schildwall / Tarnung: Ring um d
 });
 
 // ---------- Aussehen: Gebäude je Rasse (RA5) ----------
-const RACE_LOOK = { human: { wall: 12, roof: 6 }, dwarf: { wall: 7, roof: 3 }, elf: { wall: 15, roof: 5 }, orc: { wall: 4, roof: 1 } };
+const RACE_LOOK = { human: { wall: 12, roof: 6 }, dwarf: { wall: 7, roof: 3 }, elf: { wall: 15, roof: 13 }, orc: { wall: 4, roof: 1 } };
 const raceLook = () => RACE_LOOK[armyRace()];
 
 // ---------- Strategie-Leiste: Knopf für die Spezialfähigkeit ----------
