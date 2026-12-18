@@ -138,3 +138,28 @@ Erwartete Version unten rechts: **v0.27**
 - [ ] 5.11 Mausrad zoomt, Rechtsklick läuft, Linksklick auf Blau wählt ihn
 
 **Bekannte Grenzen (kein Fehler):** Figuren verdecken sich mit Bäumen richtig, Balken und Ringe liegen aber immer obenauf. Keine Wegsuche (Held bleibt vor Felsen stehen). Ohne WebGL (sehr alte Geräte) kommt automatisch die alte 2D-Ansicht.
+
+## TP6 – Held wie LoL (ca. 10 Min)
+Stories: W1, G1, G2, L1, F1, I1, P1
+URL: https://schakal2.github.io/fantasy-game/
+Erwartete Version unten in der Mitte: **v0.33**
+Steuerung **Tippen**. Am besten zuerst im Zahnrad „Spielstand löschen“ (2× tippen).
+
+**Auf dem Handy**
+- [ ] 6.1 (G2) Neben dem roten Held brennt ein Lagerfeuer, links daneben steht der „Händler“
+- [ ] 6.2 (W1) Hinter einen Felsblock tippen → Held läuft außen herum statt stehen zu bleiben
+- [ ] 6.3 (G1) Herumlaufen: es gibt Lager mit Wölfen (grau, nah), Goblins (klein, Bogen, schießen weiße Pfeile), Orks und ganz weit weg Trolle (groß, blau)
+- [ ] 6.4 (G1) Wolf greift an, wenn man nahe kommt; weit weglaufen → er gibt auf und läuft heim
+- [ ] 6.5 (L1) Wolf besiegen → „+15 EP“ und „+2 Gold“; der lila Balken neben dem Porträt wächst; nach ein paar Kills „Level 2!“ mit Lichtsäule, Zahl am Porträt steigt
+- [ ] 6.6 (F1) Knöpfe unten rechts: am Gegner **Q** (großer Schaden), **W** (grüne Zahl, heilt), **E** aus Entfernung (Held springt hin); Knopf zeigt danach Sekunden; blauer Manabalken sinkt
+- [ ] 6.7 (F1) **R** zeigt „Lv6“ und geht erst ab Level 6 (Held dreht sich, Schaden rundum)
+- [ ] 6.8 (G2) Von einem Ork besiegen lassen → Held verschwindet, Porträt zählt 5…1, dann steht er am Lagerfeuer; dort heilt er schnell
+- [ ] 6.9 (I1) Manchmal bleibt eine Truhe liegen → drüberlaufen → Gegenstand unten links im Inventar; Heiltrank antippen → Leben steigt
+- [ ] 6.10 (I1) Händler antippen → Held läuft hin, Laden öffnet sich; mit genug Gold etwas kaufen (z. B. Stiefel → Held läuft schneller); „Schließen“
+- [ ] 6.11 (P1) Seite neu laden → Level, Gold und Inventar sind noch da
+- [ ] 6.12 Zweiten Held (Blau) per Porträt wählen → eigene Knöpfe/Inventar, kämpft mit
+
+**Am PC (optional, 1 Min)**
+- [ ] 6.13 Tasten Q W E R lösen die Fähigkeiten aus; Linksklick auf den Händler öffnet den Laden (wenn nah)
+
+**Bekannte Grenzen (kein Fehler):** In der 2D-Notlösung (ohne WebGL) fehlen Lagerfeuer, Händler, Truhen und Pfeile als Bild. Gegner-Bilder in 2D sind umgefärbte Orks. Beute ist zufällig (25 % pro Gegner). Werte stehen in `STATS`, `SKILLS`, `ITEMS`, `LVL_XP` – Balancing kommt in Stufe 2c.
