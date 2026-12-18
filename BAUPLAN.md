@@ -431,7 +431,7 @@ Als Spieler will ich eine größere Welt entdecken, damit es nach Kapitel 1 weit
 - [ ] Übersicht (ganz herausgezoomt) zeigt die ganze Welt; die Minikarte zeigt beide Gebiete
 - [ ] Bildrate gemessen und genannt (Ziel ≥ 30 FPS)
 
-Status: offen
+Status: in Arbeit (gebaut, wartet auf Test)
 
 ### WE2 Übergang zwischen Gebieten
 Als Spieler will ich merken, wenn ich ein neues Gebiet betrete, damit die Welt Orte hat.

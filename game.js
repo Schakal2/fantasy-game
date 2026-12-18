@@ -1,7 +1,7 @@
 // Fantasy – Stufe 1. Reines JS + Canvas, kein Build.
 'use strict';
 
-const VERSION = 'v0.42';
+const VERSION = 'v0.43';
 
 // DawnBringer 16 (freie Palette). Index -> Farbe.
 const PAL = ['#140c1c', '#442434', '#30346d', '#4e4a4e', '#854c30', '#346524', '#d04648', '#757161',
@@ -44,12 +44,14 @@ function fbm(x, y, s) { return noise(x, y, s) * 0.6 + noise(x * 2, y * 2, s + 1)
 
 // ---------- Karte ----------
 const T = 16;                 // Kachelgröße in Welt-Pixeln
-const MW = 48, MH = 48;       // Kartengröße in Kacheln
-const GRASS = 0, FOREST = 1, WATER = 2, ROCK = 3;
+const MW = 96, MH = 48;       // Weltgröße in Kacheln (WE1): Westen Wald, Osten Sumpf
+const FW = 48;                // Breite des Waldes (Kapitel 1); dahinter Fluss und Sumpf
+const GRASS = 0, FOREST = 1, WATER = 2, ROCK = 3, SWAMP = 4, DEAD = 5, FORD = 6;   // DEAD = tote Bäume, FORD = Furt
+const TOP = [11, 5, 2, 7, 5, 3, 8];   // Grundfarbe je Kachelart (Minikarte, 3D-Boden)
 const map = new Uint8Array(MW * MH);
 
 function genMap() {
-  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
+  for (let y = 0; y < MH; y++) for (let x = 0; x < FW; x++) {
     // Rand etwas absenken, damit die Karte von Wasser umgeben ist.
     const ex = Math.min(x, MW - 1 - x) / 6, ey = Math.min(y, MH - 1 - y) / 6;
     const edge = Math.min(1, ex, ey);
@@ -61,7 +63,28 @@ function genMap() {
     else if (m > 0.55) t = FOREST;
     map[y * MW + x] = t;
   }
+  // Sumpf (WE3): eigene Höhenkarte; der Rand zum Wald ist Wasser → Fluss zwischen den Gebieten.
+  for (let y = 0; y < MH; y++) for (let x = FW; x < MW; x++) {
+    const ex = Math.min(x - FW, MW - 1 - x) / 6, ey = Math.min(y, MH - 1 - y) / 6;
+    const h = fbm(x / 8, y / 8, SEED + 500) * (0.55 + 0.45 * Math.min(1, ex, ey)), m = fbm(x / 5, y / 5, SEED + 599);
+    map[y * MW + x] = h < 0.34 ? WATER : h > 0.66 ? ROCK : m > 0.56 ? DEAD : SWAMP;
+  }
+  for (let y = 0; y < MH; y++) for (const x of [FW - 1, FW, FW + 1]) map[y * MW + x] = WATER;   // Fluss: durchgehend 3 Kacheln breit
+  // Furt (WE2): die Zeile nahe der Mitte mit dem kürzesten Wasserweg, 2 Kacheln breit.
+  let best = null;
+  for (let y = 14; y < MH - 14; y++) {
+    let a = FW - 1; while (a > 0 && map[y * MW + a] === WATER) a--;
+    let b = FW; while (b < MW - 1 && map[y * MW + b] === WATER) b++;
+    if (map[y * MW + a] !== WATER && map[(y + 1) * MW + a] !== WATER && map[y * MW + b] !== WATER && map[(y + 1) * MW + b] !== WATER && (!best || b - a < best[2] - best[1])) best = [y, a, b];
+  }
+  const [fy, fa, fb] = best;
+  for (const y of [fy, fy + 1]) for (let x = fa; x <= fb; x++) {
+    const i = y * MW + x;
+    if (map[i] === WATER) map[i] = FORD; else if (map[i] === ROCK) map[i] = x < FW ? GRASS : SWAMP;
+  }
+  FORD_AT = [(fa + fb) / 2 * T + 8, (fy + 1) * T];
 }
+let FORD_AT = null;           // Mitte der Furt (Welt-px)
 
 // Kachelbilder per Code: 4 Typen x 3 Varianten, je 16x16, einmal beim Start gemalt.
 const VAR = 3;
@@ -70,7 +93,7 @@ function makeTile(type, v) {
   const q = c.getContext('2d');
   const px = (x, y, i) => { q.fillStyle = PAL[i]; q.fillRect(x, y, 1, 1); };
   const r = (x, y, k = 0) => hash2(x + v * 31, y + type * 17, SEED + k);
-  const base = [11, 5, 2, 3][type];
+  const base = [11, 5, 2, 3, 5, 5, 8][type];
   q.fillStyle = PAL[base]; q.fillRect(0, 0, T, T);
   for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) {
     const n = r(x, y);
@@ -78,6 +101,8 @@ function makeTile(type, v) {
     if (type === WATER) { if ((x + y * 3 + v * 5) % 11 === 0 && n < 0.5) { px(x, y, 8); px((x + 1) % T, y, 8); } }
     if (type === ROCK) { if (n < 0.2) px(x, y, 7); }
     if (type === FOREST) { if (n < 0.1) px(x, y, 0); }
+    if (type === SWAMP || type === DEAD) { if (n < 0.12) px(x, y, 4); else if (n > 0.95) px(x, y, 1); }
+    if (type === FORD) { if (n < 0.15) px(x, y, 13); }
   }
   // Runde Form mit Umriss und Licht von links oben: Baumkrone oder Felsbrocken.
   const blob = (cx, cy, rr, lit, mid, dark) => {
@@ -95,13 +120,17 @@ function makeTile(type, v) {
     }
   }
   if (type === ROCK) blob(8, 8, 6, 10, 7, 3);   // ein großer Felsbrocken
+  if (type === DEAD) {          // toter Baum: Stamm und zwei kahle Äste
+    for (let y = 3; y < 14; y++) px(7 + v % 2, y, 4);
+    for (let i = 0; i < 4; i++) { px(6 - i, 7 - i, 4); px(9 + i, 5 - i, 4); }
+  }
   return c;
 }
 const tiles = [];
 let mapImg = null;            // ganze Karte einmal vorgerendert
 function buildMap() {
   genMap();
-  for (let t = 0; t < 4; t++) { tiles[t] = []; for (let v = 0; v < VAR; v++) tiles[t][v] = makeTile(t, v); }
+  for (let t = 0; t < TOP.length; t++) { tiles[t] = []; for (let v = 0; v < VAR; v++) tiles[t][v] = makeTile(t, v); }
   mapImg = document.createElement('canvas'); mapImg.width = MW * T; mapImg.height = MH * T;
   const q = mapImg.getContext('2d');
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++)
@@ -175,7 +204,7 @@ const HERO_RESPAWN = 5;    // Sekunden bis ein gefallener Held im Lager aufsteht
 const CAMP_R = 40;         // Radius des Lagers (schnelles Heilen)
 
 // ---------- Held ----------
-const walkable = t => t === GRASS || t === FOREST;
+const walkable = t => t !== WATER && t !== ROCK;
 const tileAt = (wx, wy) => {
   const tx = Math.floor(wx / T), ty = Math.floor(wy / T);
   return tx < 0 || ty < 0 || tx >= MW || ty >= MH ? WATER : map[ty * MW + tx];
@@ -194,7 +223,7 @@ function makeHero(type, tx, ty, X, Y) {
   return { x, y, home: [x, y], tx: null, ty: null, speed: st.speed, hp: st.hp, maxHp: st.hp, st, target: null, cool: 0, swing: 0,
            face: 1, anim: 0, tc: [X, Y], img: [makeSprite(SPR_HERO, X, Y), makeSprite(SPR_HERO_STEP, X, Y)] };   // x/y = Fußpunkt, tx/ty = Laufziel
 }
-const hero = makeHero(GRASS, MW >> 1, MH >> 1, 6, 1);   // Rot, Kartenmitte
+const hero = makeHero(GRASS, FW >> 1, MH >> 1, 6, 1);   // Rot, Mitte des Waldes
 const hero2 = makeHero(FOREST, 8, 10, 8, 2);            // Blau, im Wald oben links
 const heroes = [hero, hero2];
 
@@ -226,13 +255,13 @@ function makeEnemy(kind, x, y) {
 // Lager (Start): Lagerfeuer beim roten Held. Hier steht man nach dem Tod wieder auf.
 const CAMP = [hero.x + 12, hero.y - 6];
 // Fester Ork: ein paar Kacheln rechts unterhalb vom Lager (bekannt aus Stufe 1).
-const orc = makeEnemy('orc', ...findTile(GRASS, (MW >> 1) + 6, (MH >> 1) + 4));
+const orc = makeEnemy('orc', ...findTile(GRASS, (FW >> 1) + 6, (MH >> 1) + 4));
 const enemies = [orc];
 // Gegner-Lager per Seed: je weiter vom Lager, desto stärker (wie Gebiete nach Level in WoW).
 (function placeCamps() {
   const camps = [[orc.x, orc.y]], far = (x, y, d) => camps.every(([a, b]) => Math.hypot(a - x, b - y) > d * T);
   for (let k = 0; k < 400 && camps.length < 10; k++) {
-    const tx = (hash2(k, 1, SEED + 40) * MW) | 0, ty = (hash2(k, 2, SEED + 40) * MH) | 0;
+    const tx = (hash2(k, 1, SEED + 40) * FW) | 0, ty = (hash2(k, 2, SEED + 40) * MH) | 0;
     if (map[ty * MW + tx] !== GRASS) continue;
     const x = tx * T + 8, y = ty * T + 8, d = Math.hypot(x - CAMP[0], y - CAMP[1]) / T;
     if (d < 7 || !far(x, y, 6)) continue;

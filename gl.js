@@ -129,7 +129,7 @@ function buildWorld() {
     const t = map[y * MW + x];
     if (t === WATER) continue;
     const x0 = x * T, x1 = x0 + T, z0 = y * T, z1 = z0 + T;
-    const top = [11, 5, 2, 7][t];
+    const top = TOP[t];
     m.quad([x0, 0, z0], [x0, 0, z1], [x1, 0, z1], [x1, 0, z0], top, true);
     // Sprenkel (4x4 Teilfelder), damit Gras nicht glatt wirkt.
     if (t === GRASS) for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) {
@@ -137,6 +137,13 @@ function buildWorld() {
       if (n > 0.1 && n < 0.985) continue;
       const a = x0 + i * 4, b = z0 + j * 4;
       m.quad([a, 0.05, b], [a, 0.05, b + 4], [a + 4, 0.05, b + 4], [a + 4, 0.05, b], n < 0.1 ? 5 : 14, true);
+    }
+    // Sumpf: brauner Schlamm und lila Moos; Furt: helle Wellen.
+    if (t === SWAMP || t === DEAD || t === FORD) for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) {
+      const n = hash2(x * 4 + i, y * 4 + j, SEED + 4);
+      if (t === FORD ? n > 0.2 : n > 0.18 && n < 0.94) continue;
+      const a = x0 + i * 4, b = z0 + j * 4;
+      m.quad([a, 0.05, b], [a, 0.05, b + 4], [a + 4, 0.05, b + 4], [a + 4, 0.05, b], t === FORD ? 13 : n < 0.18 ? 4 : 1, true);
     }
     // Ufer: senkrechte Kante zum Wasser.
     if (isWater(x, y + 1)) m.quad([x0, 0, z1], [x0, WATER_H, z1], [x1, WATER_H, z1], [x1, 0, z1], 4, false);
@@ -155,6 +162,12 @@ function buildWorld() {
         m.cone(cx, cz, 6 * s, 4 * s, 15 * s, 5, w, 5);                        // Krone unten
         m.cone(cx, cz, 4.5 * s, 10 * s, 21 * s, 5, w + 0.6, 5);               // Krone oben
       }
+    }
+    if (t === DEAD) {                                                        // toter Baum: Stamm + zwei schräge Äste
+      const cx = x0 + 6 + r(7) * 4, cz = z0 + 6 + r(15) * 4, s = 0.8 + 0.5 * r(16), a = r(17) * 3;
+      m.box(cx - 0.8, 0, cz - 0.8, cx + 0.8, 13 * s, cz + 0.8, 4);
+      m.tbox(-0.5, 0, -0.5, 0.5, 6 * s, 0.5, 4, q => { const c = Math.cos(a), sn = Math.sin(a), yy = q[1] * 0.8 + 7 * s, xx = q[0] + q[1] * 0.6; return [cx + xx * c - q[2] * sn, yy, cz + xx * sn + q[2] * c]; });
+      m.tbox(-0.5, 0, -0.5, 0.5, 5 * s, 0.5, 3, q => { const c = Math.cos(a + 2.5), sn = Math.sin(a + 2.5), yy = q[1] * 0.8 + 9 * s, xx = q[0] + q[1] * 0.6; return [cx + xx * c - q[2] * sn, yy, cz + xx * sn + q[2] * c]; });
     }
     if (t === ROCK) {
       const h = 6 + r(8) * 8;

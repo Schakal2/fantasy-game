@@ -80,7 +80,7 @@ const BOSS_POS = (() => {
   while (todo.length) {
     const c = todo.shift(), cx = c % MW, cy = c / MW | 0;
     const d = Math.hypot(cx * T + 8 - CAMP[0], cy * T + 8 - CAMP[1]);
-    if (map[c] === GRASS && d > bd && walkT(cx + 1, cy) && walkT(cx - 1, cy)) { bd = d; best = c; }
+    if (map[c] === GRASS && cx < FW && d > bd && walkT(cx + 1, cy) && walkT(cx - 1, cy)) { bd = d; best = c; }
     for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
       const n = (cy + dy) * MW + cx + dx;
       if (walkT(cx + dx, cy + dy) && !seen[n]) { seen[n] = 1; todo.push(n); }
@@ -215,10 +215,11 @@ const mmPos = () => [W - 8 - MM, 16 + 2 * GEAR + 8];    // unter Zahnrad und Ton
 const mmImg = (() => {                                  // Kachelfarben einmal vorgemalt
   const c = document.createElement('canvas'); c.width = MW; c.height = MH;
   const q = c.getContext('2d');
-  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { q.fillStyle = PAL[[11, 5, 2, 7][map[y * MW + x]]]; q.fillRect(x, y, 1, 1); }
+  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { q.fillStyle = PAL[TOP[map[y * MW + x]]]; q.fillRect(x, y, 1, 1); }
   return c;
 })();
-const inMinimap = (sx, sy) => { const [x, y] = mmPos(); return sx >= x && sx < x + MM && sy >= y && sy < y + MM; };
+const MMH = MM * MH / MW;                               // Höhe der Minikarte (Welt ist breiter als hoch)
+const inMinimap = (sx, sy) => { const [x, y] = mmPos(); return sx >= x && sx < x + MM && sy >= y && sy < y + MMH; };
 function questTarget() {
   const q = cur();
   if (!q) return null;
@@ -228,12 +229,12 @@ function questTarget() {
 }
 function drawMinimap() {
   const [x, y] = mmPos(), k = MM / (MW * T), blink = (performance.now() / 300 | 0) % 2;
-  g.fillStyle = PAL[0]; g.fillRect(x - 2, y - 2, MM + 4, MM + 4);
-  g.imageSmoothingEnabled = false; g.drawImage(mmImg, x, y, MM, MM);
+  g.fillStyle = PAL[0]; g.fillRect(x - 2, y - 2, MM + 4, MMH + 4);
+  g.imageSmoothingEnabled = false; g.drawImage(mmImg, x, y, MM, MMH);
   const dot = (wx, wy, c, s) => { g.fillStyle = PAL[c]; g.fillRect(Math.round(x + wx * k - s / 2), Math.round(y + wy * k - s / 2), s, s); };
   // Sichtbereich der Kamera (Ecken des Bildschirms auf dem Boden)
   g.globalAlpha = 0.6; g.strokeStyle = PAL[15]; g.lineWidth = 1; g.beginPath();
-  [[0, 0], [W, 0], [W, H], [0, H]].forEach(([sx, sy], i) => { const [wx, wy] = toWorld(sx, sy); const px = Math.max(x, Math.min(x + MM, x + wx * k)), py = Math.max(y, Math.min(y + MM, y + wy * k)); i ? g.lineTo(px, py) : g.moveTo(px, py); });
+  [[0, 0], [W, 0], [W, H], [0, H]].forEach(([sx, sy], i) => { const [wx, wy] = toWorld(sx, sy); const px = Math.max(x, Math.min(x + MM, x + wx * k)), py = Math.max(y, Math.min(y + MMH, y + wy * k)); i ? g.lineTo(px, py) : g.moveTo(px, py); });
   g.closePath(); g.stroke(); g.globalAlpha = 1;
   dot(CAMP[0], CAMP[1], 9, 5);
   for (const e of enemies) if (e.hp > 0) dot(e.x, e.y, 6, e === boss ? 6 : 2);
