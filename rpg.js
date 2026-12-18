@@ -8,7 +8,7 @@ const LVL_MAX = 15;                                               // Levelgrenze
 const PER_LVL = { hp: 20, dmg: 2, mana: 10 };                     // Zuwachs pro Level
 const MANA = 60, MANA_REGEN = 4;                                  // Grund-Mana, Aufladen pro Sekunde
 const XP_R = 160;                                                 // Helden in diesem Umkreis bekommen Erfahrung
-const bonus = (h, k) => (h.inv || []).reduce((n, id) => n + (ITEMS[id][k] || 0), 0);   // Ausrüstung im Inventar
+const bonus = (h, k) => Object.values(h.eq || {}).reduce((n, id) => n + ((id && ITEMS[id][k]) || 0), 0);   // nur angelegte Ausrüstung wirkt, jedes Teil einmal (TR1)
 // ---------- Klassen (E1): Grundwerte und Fähigkeiten Q W E R ----------
 // hp/dmg/mana = Grundwerte, range = Reichweite, cd = Sekunden zwischen Angriffen, shot = Farbe der Geschosse.
 // Fähigkeiten: dmg = Vielfaches des Schadens, cd = Abklingzeit (s), mana = Kosten, lvl = ab Level, type = Art.
@@ -205,6 +205,8 @@ function rpgDown(sx, sy) {
   if (!heroView()) return false;                    // herausgezoomt: Strategie-Leiste (econ.js)
   const s = slotAt(sx, sy);
   if (s >= 0) { useItem(sel, s); return true; }
+  const e = eqAt(sx, sy);
+  if (e >= 0) { unequip(sel, EQ[e]); return true; }
   const i = btnAt(sx, sy);
   if (i < 0) return false;
   cast(KEYS[i]);
@@ -212,32 +214,41 @@ function rpgDown(sx, sy) {
 }
 
 // ---------- Gold, Beute, Inventar, Händler (I1) ----------
-// Ausrüstung wirkt, solange sie im Inventar liegt. Tränke: antippen = trinken.
+// TR1: Ausrüstung wirkt nur angelegt (ein Teil je Platz). Rucksack: Tränke antippen = trinken, Ausrüstung antippen = anlegen.
 const ITEMS = {
   potion: { name: 'Heiltrank',   info: '+60 Leben',  price: 25,  use: { hp: 60 },   c: 6 },
   ether:  { name: 'Manatrank',   info: '+50 Mana',   price: 20,  use: { mana: 50 }, c: 8 },
-  sword:  { name: 'Langschwert', info: '+6 Schaden', price: 120, dmg: 6,   c: 10 },
-  armor:  { name: 'Kettenhemd',  info: '+40 Leben',  price: 120, hp: 40,   c: 7 },
-  boots:  { name: 'Stiefel',     info: '+12 Tempo',  price: 80,  speed: 12, c: 4 },
-  ring:   { name: 'Manaring',    info: '+30 Mana',   price: 90,  mana: 30, c: 14 },
+  sword:  { name: 'Langschwert', info: '+6 Schaden', price: 120, dmg: 6,   c: 10, slot: 'weapon' },
+  armor:  { name: 'Kettenhemd',  info: '+40 Leben',  price: 120, hp: 40,   c: 7, slot: 'armor' },
+  boots:  { name: 'Stiefel',     info: '+12 Tempo',  price: 80,  speed: 12, c: 4, slot: 'boots' },
+  ring:   { name: 'Manaring',    info: '+30 Mana',   price: 90,  mana: 30, c: 14, slot: 'ring' },
 };
 const DROP = 0.25;                                   // Chance auf eine Truhe pro besiegtem Gegner
 const DROPS = ['potion', 'potion', 'ether', 'sword', 'armor', 'boots', 'ring'];
 const LOOT_TIME = 120;                               // Sekunden, bis eine Truhe verschwindet
-const INV = 6;                                       // Plätze pro Held
+const INV = 6;                                       // Rucksack-Plätze pro Held
+const EQ = ['weapon', 'armor', 'boots', 'ring'];    // Ausrüstungsplätze (TR1)
+const EQ_NAME = { weapon: 'Waffe', armor: 'Rüstung', boots: 'Schuhe', ring: 'Schmuck' };
 let gold = 0;
 const loot = [];                                     // Truhen am Boden {x, y, id, t}
-for (const h of heroes) h.inv = [];
+for (const h of heroes) { h.inv = []; h.eq = {}; }
 function give(h, id) {
-  if (h.inv.length >= INV) { say(h, 'Inventar voll'); return false; }
-  h.inv.push(id); heroStats(h);
+  const sl = ITEMS[id].slot;
+  if (sl && !h.eq[sl]) h.eq[sl] = id;                // freier Platz: gleich anlegen
+  else if (h.inv.length >= INV) { say(h, 'Rucksack voll'); return false; }
+  else h.inv.push(id);
+  heroStats(h);
   floats.push({ x: h.x, y: h.y, h: 30, t: 1.2, txt: ITEMS[id].name, c: 14 });
   return true;
 }
 function useItem(h, i) {
   const it = ITEMS[h.inv[i]];
   if (!it) return;
-  if (!it.use) return say(h, it.name + ' ' + it.info);       // Ausrüstung: nur Hinweis
+  if (!it.use) {                                    // Ausrüstung: anlegen, Getragenes kommt in den Rucksack
+    const old = h.eq[it.slot]; h.eq[it.slot] = h.inv[i];
+    if (old) h.inv[i] = old; else h.inv.splice(i, 1);
+    heroStats(h); floats.push({ x: h.x, y: h.y, h: 26, t: 0.9, txt: it.name + ' angelegt', c: 14 }); return;
+  }
   if (h.hp <= 0) return;
   if (it.use.hp) h.hp = Math.min(h.maxHp, h.hp + it.use.hp);
   if (it.use.mana) h.mana = Math.min(h.maxMana, h.mana + it.use.mana);
@@ -269,6 +280,13 @@ function rpgCommand(wx, wy) {
 const SLOT = 34;
 const slotPos = i => [8 + (i % 3) * (SLOT + 4), H - 8 - (2 - (i / 3 | 0)) * (SLOT + 4)];
 const slotAt = (sx, sy) => { for (let i = 0; i < INV; i++) { const [x, y] = slotPos(i); if (sx >= x && sx < x + SLOT && sy >= y && sy < y + SLOT) return i; } return -1; };
+const eqPos = i => { const [x, y] = slotPos(0); return [8 + i * (SLOT + 4), y - 34 - SLOT - 8]; };   // Ausrüstungsreihe über den Knöpfen Held/Talente
+const eqAt = (sx, sy) => EQ.findIndex((k, i) => { const [x, y] = eqPos(i); return sx >= x && sx < x + SLOT && sy >= y && sy < y + SLOT; });
+function unequip(h, sl) {                           // Angelegtes antippen: zurück in den Rucksack
+  if (!h.eq[sl]) return;
+  if (h.inv.length >= INV) return say(h, 'Rucksack voll');
+  h.inv.push(h.eq[sl]); h.eq[sl] = null; heroStats(h);
+}
 function drawIcon(id, x, y, s) {                    // kleine Symbole per Code
   const it = ITEMS[id], c = x + s / 2, m = y + s / 2;
   g.fillStyle = PAL[it.c]; g.strokeStyle = PAL[it.c]; g.lineWidth = 3;
@@ -294,6 +312,14 @@ function drawItems() {
     g.fillStyle = PAL[2]; g.fillRect(x, y, SLOT, SLOT);
     if (h.inv[i]) drawIcon(h.inv[i], x, y, SLOT);
   }
+  g.globalAlpha = 1;
+  if (heroView()) EQ.forEach((k, i) => {            // angelegte Ausrüstung (goldener Rahmen)
+    const [x, y] = eqPos(i);
+    g.fillStyle = PAL[14]; g.fillRect(x - 1, y - 1, SLOT + 2, SLOT + 2);
+    g.fillStyle = PAL[2]; g.fillRect(x, y, SLOT, SLOT);
+    if (h.eq[k]) drawIcon(h.eq[k], x, y, SLOT);
+    else { g.fillStyle = PAL[10]; g.font = '9px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(EQ_NAME[k], x + SLOT / 2, y + SLOT / 2); }
+  });
   if (R3) {                                         // Name über dem Händler
     const [sx, sy] = toScreen(merchant.x, merchant.y, 30 * USC);
     g.font = '11px monospace'; g.fillStyle = PAL[0]; g.fillText('Händler', sx + 1, sy + 1); g.fillStyle = PAL[14]; g.fillText('Händler', sx, sy);
@@ -333,7 +359,7 @@ function shopTap(sx, sy) {
 const SAVE_KEY = 'fantasy-save-1';
 let saveT = 0;
 function saveGame() {
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify({ v: 1, gold, heroes: heroes.map(h => ({ lvl: h.lvl, xp: h.xp, inv: h.inv, cls: h.cls })) })); } catch (e) {}
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify({ v: 1, gold, heroes: heroes.map(h => ({ lvl: h.lvl, xp: h.xp, inv: h.inv, eq: h.eq, cls: h.cls })) })); } catch (e) {}
 }
 function loadGame() {
   let d = null;
@@ -344,13 +370,17 @@ function loadGame() {
     const h = heroes[i]; if (!h) return;
     h.lvl = Math.min(LVL_MAX, Math.max(1, o.lvl | 0)); h.xp = o.xp | 0;
     if (CLASSES[o.cls]) h.cls = o.cls;
-    h.inv = (o.inv || []).filter(id => ITEMS[id]).slice(0, INV);
+    h.inv = (o.inv || []).filter(id => ITEMS[id]);
+    h.eq = {};
+    for (const k of EQ) if (o.eq && ITEMS[o.eq[k]] && ITEMS[o.eq[k]].slot === k) h.eq[k] = o.eq[k];
+    if (!o.eq) for (let j = 0; j < h.inv.length; j++) { const sl = ITEMS[h.inv[j]].slot; if (sl && !h.eq[sl]) { h.eq[sl] = h.inv[j]; h.inv.splice(j--, 1); } }   // alter Spielstand: je Platz das erste Teil anlegen
+    h.over = h.inv.splice(INV);                     // mehr als 6 übrig: kommt in die Truhe (gear.js)
     heroStats(h); h.hp = h.maxHp; h.mana = h.maxMana;
   });
 }
 // Löscht alle Spielstände (Held und Kapitel); die Steuerungs-Wahl bleibt.
 function resetSave() {
-  for (const n of ['saveGame', 'saveQuest', 'saveChar', 'saveEcon', 'saveArmy']) if (typeof window[n] === 'function') window[n] = () => {};   // nichts mehr schreiben, bevor die Seite neu lädt
+  for (const n of ['saveGame', 'saveQuest', 'saveChar', 'saveEcon', 'saveArmy', 'saveGear']) if (typeof window[n] === 'function') window[n] = () => {};   // nichts mehr schreiben, bevor die Seite neu lädt
   for (const k of Object.keys(localStorage)) if (k.startsWith('fantasy-')) localStorage.removeItem(k);
   location.reload();
 }

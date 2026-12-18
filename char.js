@@ -83,7 +83,7 @@ function lookModel(h) {
   return Object.assign({}, MODEL.hero, {
     s: R.s, sy: R.sy, wide: R.wide, skin: R.skin, hairC: R.hair, head: L.head, hat: null,
     beard: L.beard || R.beard, ears: R.ears, tusks: R.tusks, weapon: CLASSES[h.cls].weapon, hp: Math.round(24 * R.sy) + 1,
-    shoulders: h.inv && h.inv.includes('armor'), boots: h.inv && h.inv.includes('boots'), glow: h.inv && h.inv.includes('sword'),   // E4
+    shoulders: !!(h.eq && h.eq.armor), boots: !!(h.eq && h.eq.boots), glow: !!(h.eq && h.eq.weapon),   // E4
   });
 }
 

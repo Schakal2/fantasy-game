@@ -711,7 +711,7 @@ Als Spieler will ich feste Plätze für meine Ausrüstung, damit ich auswähle, 
 - [ ] Rucksack mit 6 Plätzen für Tränke und Ersatzteile; Teil antippen = anlegen/tauschen
 - [ ] Fenster „Ausrüstung“ (Knopf „Held“) zeigt die Plätze und die Werte
 
-Status: offen
+Status: in Arbeit (gebaut, wartet auf Test)
 
 ### TR2 Truhe
 Als Spieler will ich eine Truhe im Lager, damit ich Sachen ablegen und später holen kann.
@@ -719,13 +719,13 @@ Als Spieler will ich eine Truhe im Lager, damit ich Sachen ablegen und später h
 - [ ] In der Nähe der Truhe: Fenster mit Rucksack ↔ Truhe, antippen verschiebt
 - [ ] Inhalt wird gespeichert
 
-Status: offen
+Status: in Arbeit (gebaut, wartet auf Test)
 
 ### TR3 Ausrüstungs-Sets
 Als Spieler will ich bis zu 3 Sets speichern, damit ich schnell zwischen Ausrüstungen wechsle.
 - [ ] An der Truhe: „Set 1–3 speichern“ und „anlegen“ (holt die Teile aus Rucksack/Truhe)
 
-Status: offen
+Status: in Arbeit (gebaut, wartet auf Test)
 
 ## Epic 24 – Schlacht: eine Stadt angreifen (LoL-Gefühl in der Welt)
 *Wunsch (Julian, 2026-12-18): mehr LoL-Gefühl – Vasallen-Wellen, Zielen, Gegner-Helden, Rückruf; eine Schlacht = eine andere Stadt angreifen. Korrekturen: keine eigene Karte und kein Portal („Portal wäre für Raids cool“); Level, Talente und Ausrüstung bleiben (nichts fängt bei 0 an).*

@@ -297,3 +297,12 @@ Stories: PR1 · Erwartete Version: **v0.58** oder höher
 - [ ] 16.2 In LoL kämpfen und Truppen antippen: Alles bleibt gut treffbar, Lebensbalken sitzen über den Köpfen
 - [ ] 16.3 Neu laden → die Wahl bleibt; nochmal antippen → zurück zu WC3
 - [ ] 16.4 Gefühl: Welche Proportion willst du behalten?
+
+## TP17 – Truhe und Ausrüstung (ca. 6 Min)
+Stories: TR1–TR3 · Erwartete Version: **v0.59** oder höher
+- [ ] 17.1 (TR1) Über „Held / Talente / Log“ gibt es eine Reihe mit goldenem Rahmen: Waffe, Rüstung, Schuhe, Schmuck. Dein alter Spielstand: je Platz ist das erste Teil angelegt, doppelte Kettenhemden liegen im Rucksack
+- [ ] 17.2 (TR1) Kettenhemd im Rucksack zählt nicht mehr (Leben zählt nur einmal). Teil im Rucksack antippen = anlegen (Getragenes kommt in den Rucksack); Angelegtes antippen = in den Rucksack
+- [ ] 17.3 (TR2) Im Lager südwestlich vom Feuer steht eine „Truhe“ (auch neben dem Haupthaus). Antippen → Held läuft hin, Fenster geht auf
+- [ ] 17.4 (TR2) „Alles ablegen“ legt Ersatz-Ausrüstung in die Truhe, Tränke bleiben. Truhe antippen holt in den Rucksack
+- [ ] 17.5 (TR3) „Set 1 speichern“, andere Teile anlegen, „Set 1 anlegen“ → alte Teile kommen zurück (aus Rucksack oder Truhe)
+- [ ] 17.6 Neu laden → Truhe, Sets und Angelegtes sind noch so; Held 2 hat eigene Sets, teilt aber die Truhe
