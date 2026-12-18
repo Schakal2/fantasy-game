@@ -27,6 +27,9 @@ const QUESTS = [
   { title: 'Botschaft an den Späher', giver: captain, back: scout, type: 'bring', need: 1, label: 'Zum Späher',
     text: 'Unser Späher Rokk beobachtet die Orks. Bringt ihm diese Botschaft. Er steht dort, wo die Minikarte den gelben Punkt zeigt.',
     done: 'Eine Botschaft vom Hauptmann? Gut. Ich habe schlimme Neuigkeiten …', xp: 120, gold: 10 },
+  { title: 'Der Orkhäuptling', giver: scout, back: captain, type: 'kill', kind: 'chief', need: 1, label: 'Grukk',
+    text: 'Der Orkhäuptling Grukk sammelt die Stämme, ganz weit draußen (roter Punkt auf der Minikarte). Besiegt ihn! Vorsicht: Bevor er stampft, erscheint ein roter Ring – raus da! Kehrt danach zum Hauptmann zurück.',
+    done: 'Grukk ist gefallen! Das Lager ist sicher. Ihr seid wahre Helden.', xp: 300, gold: 100, reward: 'sword', last: true, onAccept: () => spawnBoss() },
 ];
 const Q = { i: 0, st: 'avail', prog: 0 };    // aktuelle Quest, Zustand: avail / active / ready / done
 const cur = () => QUESTS[Q.i];
@@ -59,10 +62,54 @@ function turnIn() {
 function questKill(e) {
   const q = cur();
   if (!q || Q.st !== 'active' || e.kind !== q.kind) return;
+  if (e.kind === 'chief') { e.respawn = Infinity; bossDead = true; }   // Boss kommt nicht wieder
   if (q.type === 'collect' && Math.random() > q.chance) return;
   Q.prog++;
   floats.push({ x: e.x, y: e.y, h: 40, t: 1.4, txt: q.label + ' ' + Q.prog + '/' + q.need, c: 14 });
   if (Q.prog >= q.need) { Q.st = 'ready'; sfx('win'); }
+}
+
+// ---------- Kapitel-Boss (B1) ----------
+STATS.chief = { hp: 900, speed: 36, dmg: 25, range: 20, cd: 1.3, xp: 0, gold: 50 };   // Erfahrung gibt es über die Quest
+SPR_COL.chief = [11, 6];
+const SLAM = { every: 6, warn: 1, r: 32, dmg: 30 };     // alle 6 s stampfen, 1 s Vorwarnung, Ring-Radius, Schaden
+// Bossplatz: die vom Lager am weitesten entfernte erreichbare Graskachel.
+const BOSS_POS = (() => {
+  const seen = new Uint8Array(MW * MH), s = tileKey(CAMP[0], CAMP[1]), todo = [s]; seen[s] = 1;
+  let best = s, bd = 0;
+  while (todo.length) {
+    const c = todo.shift(), cx = c % MW, cy = c / MW | 0;
+    const d = Math.hypot(cx * T + 8 - CAMP[0], cy * T + 8 - CAMP[1]);
+    if (map[c] === GRASS && d > bd && walkT(cx + 1, cy) && walkT(cx - 1, cy)) { bd = d; best = c; }
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const n = (cy + dy) * MW + cx + dx;
+      if (walkT(cx + dx, cy + dy) && !seen[n]) { seen[n] = 1; todo.push(n); }
+    }
+  }
+  return [(best % MW) * T + 8, (best / MW | 0) * T + 8];
+})();
+let boss = null, bossDead = false;
+function spawnBoss() {
+  if (boss || bossDead) return;
+  boss = makeEnemy('chief', ...BOSS_POS); boss.name = 'Grukk';
+  enemies.push(boss);
+}
+function updateBoss(dt) {
+  const b = boss;
+  if (!b || b.hp <= 0) return;
+  if (!b.target && !b.warn) { b.slamT = SLAM.every; return; }
+  b.slamT = (b.slamT ?? SLAM.every) - dt;
+  if (!b.warn && b.slamT <= SLAM.warn) {               // Vorwarnung: roter Ring, Boss bleibt stehen
+    b.warn = [b.x, b.y]; b.speed = 0;
+    rings.push({ x: b.x, y: b.y, r: SLAM.r, t: SLAM.warn, c: 6 });
+    rings.push({ x: b.x, y: b.y, r: SLAM.r * 0.6, t: SLAM.warn, c: 9 });
+  }
+  if (b.slamT <= 0) {                                  // Stampfen: Schaden im Ring
+    for (const h of heroes) if (h.hp > 0 && Math.hypot(h.x - b.warn[0], h.y - b.warn[1]) <= SLAM.r) hit(h, SLAM.dmg, b);
+    rings.push({ x: b.warn[0], y: b.warn[1], r: SLAM.r + 6, t: 0.3, c: 15 });
+    b.slamT = SLAM.every; b.warn = null; b.speed = b.st.speed; b.swing = 0.3;
+    sfx('lose');
+  }
 }
 
 // ---------- Fenster ----------
@@ -137,6 +184,7 @@ function questDown(sx, sy) {
 function updateQuest(dt) {
   if (sel.wantNpc && sel.tx === null) { const n = sel.wantNpc; sel.wantNpc = null; if (dist(sel, n) <= NPC_R + 8) talk(n); }
   banner = Math.max(0, banner - dt);
+  updateBoss(dt);
 }
 function questMesh(m) { for (const n of NPCS) unitMesh(m, n, [9, 1]); }
 function drawQuest() {

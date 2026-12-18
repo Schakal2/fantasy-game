@@ -363,7 +363,7 @@ Als Spieler will ich am Ende des Kapitels einen starken Boss besiegen, damit das
 - [ ] Er stampft alle paar Sekunden: roter Ring warnt 1 s vorher, wer drinsteht, nimmt Schaden (ausweichen!)
 - [ ] Nach dem Sieg: zurück zum Hauptmann → „Kapitel 1 abgeschlossen“
 
-Status: offen
+Status: in Arbeit (gebaut, wartet auf Test)
 
 ### M1 Minikarte
 Als Spieler will ich eine kleine Karte sehen, damit ich mich zurechtfinde.

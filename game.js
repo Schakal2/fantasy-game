@@ -1,7 +1,7 @@
 // Fantasy – Stufe 1. Reines JS + Canvas, kein Build.
 'use strict';
 
-const VERSION = 'v0.34';
+const VERSION = 'v0.35';
 
 // DawnBringer 16 (freie Palette). Index -> Farbe.
 const PAL = ['#140c1c', '#442434', '#30346d', '#4e4a4e', '#854c30', '#346524', '#d04648', '#757161',
@@ -626,7 +626,7 @@ function command(sx, sy) {
   marker = { x: wx, y: wy, t: 0.6 };
 }
 // Gegner unter einem Weltpunkt (großzügig, damit der Finger trifft).
-const enemyAt = (wx, wy) => enemies.find(u => u.hp > 0 && Math.abs(wx - u.x) < 10 && wy > u.y - (u.kind === 'troll' ? 28 : 18) && wy < u.y + 4);
+const enemyAt = (wx, wy) => enemies.find(u => u.hp > 0 && Math.abs(wx - u.x) < 10 && wy > u.y - Math.max(18, MODEL[u.kind].hp - 6) && wy < u.y + 4);
 // Steuerung auf dem Handy: 'tap' = zum Punkt laufen, 'joy' = Daumen-Joystick (gespeichert).
 let ctrl = localStorage.getItem('ctrl') || 'tap';
 // Joystick: Kreis an der Berührungsstelle; Abstand Daumen–Mitte bestimmt das Tempo.
