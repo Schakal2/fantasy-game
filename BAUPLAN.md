@@ -66,7 +66,7 @@ Als Spieler will ich, dass Wasser und Fels nicht begehbar sind, damit die Karte 
 - [ ] Held läuft nicht über Wasser oder Fels
 - [ ] Held bleibt am Hindernis stehen statt zu zittern
 
-Status: offen
+Status: in Arbeit (gebaut, wartet auf Test)
 
 ---
 

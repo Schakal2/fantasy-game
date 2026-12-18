@@ -1,7 +1,7 @@
 // Fantasy – Stufe 1. Reines JS + Canvas, kein Build.
 'use strict';
 
-const VERSION = 'v0.5';
+const VERSION = 'v0.6';
 
 // DawnBringer 16 (freie Palette). Index -> Farbe.
 const PAL = ['#140c1c', '#442434', '#30346d', '#4e4a4e', '#854c30', '#346524', '#d04648', '#757161',
@@ -224,7 +224,10 @@ function moveUnit(u, dt) {
   const dx = u.tx - u.x, dy = u.ty - u.y, d = Math.hypot(dx, dy);
   const step = u.speed * dt;
   if (d <= step) { u.x = u.tx; u.y = u.ty; u.tx = u.ty = null; return; }
-  u.x += dx / d * step; u.y += dy / d * step;
+  const nx = u.x + dx / d * step, ny = u.y + dy / d * step;
+  // Wasser/Fels: stehen bleiben statt zittern (Ziel verwerfen). Füße links und rechts prüfen.
+  if (!walkable(tileAt(nx - 4, ny)) || !walkable(tileAt(nx + 4, ny))) { u.tx = u.ty = null; return; }
+  u.x = nx; u.y = ny;
 }
 
 // ---------- Eingabe (Pointer Events: Touch und Maus in einem Pfad) ----------
