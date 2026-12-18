@@ -15,7 +15,8 @@ function allyFight(u, dt) {
   u.tx = u.ty = null; u.face = t.x < u.x ? -1 : 1;
   if (u.cool <= 0) {
     u.cool = u.st.cd; u.swing = 0.15;
-    if (u.st.range > 30) shots.push({ x: u.x, y: u.y, h: 10, t, dmg: u.st.dmg, src: u }); else hit(t, u.st.dmg, u);
+    const dmg = Math.round(u.st.dmg * (1 + 0.15 * UPG.weapons));   // Schmiede: Waffen (WK4)
+    if (u.st.range > 30) shots.push({ x: u.x, y: u.y, h: 10, t, dmg, src: u }); else hit(t, dmg, u);
   }
 }
 

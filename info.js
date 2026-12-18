@@ -25,7 +25,7 @@ const ENEMY_NAMES = { wolf: 'Wolf', goblin: 'Goblin', orc: 'Ork', troll: 'Troll'
   frostwolf: 'Frostwolf', bergtroll: 'Bergtroll', steingolem: 'Steingolem', warg: 'Warg', orkkrieger: 'Ork-Krieger', orkschuetze: 'Ork-Schütze', chief: 'Grukk (Boss)', witch: 'Vesra (Boss)' };
 const TYPE_TXT = { strike: 'Schlag', heal: 'Heilung', dash: 'Ansturm', spin: 'Wirbel', blink: 'Sprung', rain: 'Fläche', nova: 'Frost' };
 let statWin = null;                         // {page}
-const STAT_PAGES = ['Klassen', 'Fähigkeiten', 'Gegner'];
+const STAT_PAGES = ['Klassen', 'Fähigk.', 'Gegner', 'Armee'];
 const pad = (v, n) => String(v).padStart(n);
 function statLines(page) {
   if (page === 0) return [' Klasse    Leben Schad. Reichw. Ang/s Mana', ...Object.values(CLASSES).map(c =>
@@ -41,12 +41,19 @@ function statLines(page) {
     out.push('', ' ×Sch. = Vielfaches des Grundschadens');
     return out;
   }
+  if (page === 3) {                          // Armee mit Schmiede-Stufen (WK4)
+    const wm = 1 + 0.15 * UPG.weapons, am = 1 - UPG.armor / 10;
+    return [' Einheit         Leben Schad. Reichw. Ang/s', ...unitsAt('barracks').concat(['worker']).map(k => { const U = UNITS[k], arm = k !== 'worker';
+      return (' ' + U.name).padEnd(16) + pad(U.hp, 6) + pad(arm ? Math.round(U.dmg * wm) : U.dmg, 7) + pad(U.range, 8) + pad((1 / U.cd).toFixed(2), 6); }),
+      '', ' Schmiede: Waffen ' + (['-', 'I', 'II', 'III'][UPG.weapons]) + ' (+' + UPG.weapons * 15 + ' % Schaden)', '           Rüstung ' + (['-', 'I', 'II', 'III'][UPG.armor]) + ' (−' + UPG.armor * 10 + ' % Schaden)',
+      ' Rasse der Armee: ' + RACES[armyRace()].name];
+  }
   return [' Gegner        Leben Schad. Reichw. Tempo  EP', ...Object.keys(ENEMY_NAMES).filter(k => STATS[k]).map(k => {
     const s = STATS[k]; return (' ' + ENEMY_NAMES[k]).padEnd(14) + pad(s.hp, 6) + pad(s.dmg, 7) + pad(s.range, 8) + pad(s.speed, 6) + pad(s.xp || '-', 5);
   }), '', ' Schaden pro Treffer. Reichweite, Tempo:', ' Welt-Pixel (1 Kachel = ' + T + ').'];
 }
 const statBox = () => { const w = Math.min(W - 8, 400), h = Math.min(H - 16, 420); return [(W - w) / 2, (H - h) / 2, w, h]; };
-const statTab = i => { const [x, y, w] = statBox(), tw = (w - 16) / 3; return [x + 8 + i * tw, y + 34, tw - 4, 26]; };
+const statTab = i => { const [x, y, w] = statBox(), tw = (w - 16) / STAT_PAGES.length; return [x + 8 + i * tw, y + 34, tw - 4, 26]; };
 HOOKS.top.push(() => {
   if (!statWin) return;
   g.setTransform(DPR, 0, 0, DPR, 0, 0);

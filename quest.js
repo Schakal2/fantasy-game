@@ -353,6 +353,7 @@ function drawMinimap() {
   [[0, 0], [W, 0], [W, H], [0, H]].forEach(([sx, sy], i) => { const [wx, wy] = toWorld(sx, sy); const px = Math.max(x, Math.min(x + MM, x + wx * k)), py = Math.max(y, Math.min(y + MMH, y + wy * k)); i ? g.lineTo(px, py) : g.moveTo(px, py); });
   g.closePath(); g.stroke(); g.globalAlpha = 1;
   for (const c of CAMPS) dot(c[0], c[1], 9, 5);
+  if (typeof nodes !== 'undefined') for (const n of nodes) dot(n.x, n.y, NODE_T[n.res].c, 3);   // Vorkommen (WK2)
   for (const b of structures) dot(b.x, b.y, 11, 4);                  // eigene Gebäude (econ.js)
   for (const b of foeStructs) dot(b.x, b.y, 1, 6);                   // Ork-Festung (army.js)
   for (const e of enemies) if (e.hp > 0) dot(e.x, e.y, 6, e === boss || e === witch ? 6 : 2);

@@ -1,7 +1,7 @@
 // Fantasy – Stufe 1. Reines JS + Canvas, kein Build.
 'use strict';
 
-const VERSION = 'v0.54';
+const VERSION = 'v0.55';
 
 // DawnBringer 16 (freie Palette). Index -> Farbe.
 const PAL = ['#140c1c', '#442434', '#30346d', '#4e4a4e', '#854c30', '#346524', '#d04648', '#757161',
@@ -111,6 +111,13 @@ function genMap() {
     for (const n of [c - MW, c + MW, cx > 0 ? c - 1 : -1, cx < MW - 1 ? c + 1 : -1]) if (n >= 0 && n < MW * MH && !seen[n] && wk(n)) { seen[n] = 1; q[qb++] = n; }
   }
   for (let i = 0; i < MW * MH; i++) if (wk(i) && !seen[i]) map[i] = ROCK;
+}
+// Kachel hat sich geändert (Baum gefällt): 3D-Kartenstück, 2D-Bild und Minikarte nachziehen.
+function retile(tx, ty, mesh = true) {
+  if (R3 && mesh) { const cx = Math.floor(tx / CH) * CH, cy = Math.floor(ty / CH) * CH, xb = Math.min(MW, cx + CH), yb = Math.min(MH, cy + CH);
+    R3.setChunk((cy / CH) * Math.ceil(MW / CH) + cx / CH, { hi: chunkMesh(cx, cy, xb, yb, true), lo: chunkMesh(cx, cy, xb, yb, false) }); }
+  else if (mapImg) mapImg.getContext('2d').drawImage(tiles[map[ty * MW + tx]][0], tx * T, ty * T);
+  if (typeof mmImg !== 'undefined') { const q = mmImg.getContext('2d'); q.fillStyle = PAL[TOP[map[ty * MW + tx]]]; q.fillRect(tx, ty, 1, 1); }
 }
 let PASSES = [];              // Mitte der Furten/Pässe zu Gebirge und Ödland (Welt-px): [Gebirge→Ödland, Sumpf→Ödland, Wald→Gebirge, Sumpf→Gebirge]
 let FORD_AT = null;           // Mitte der Furt (Welt-px)
@@ -416,6 +423,7 @@ function draw() {
   drawUI();
 }
 const alive = () => [...heroes, ...allies, ...enemies].filter(u => u.hp > 0);
+const UPG = { weapons: 0, armor: 0 };   // Schmiede-Stufen (WK4), gelten für alle eigenen Truppen
 function drawUI() {
   drawBar();
   drawRpg();
@@ -623,6 +631,7 @@ const floats = [];        // aufsteigende Schadenszahlen {x, y, t, txt, c}
 function hit(t, dmg, src, crit) {
   if (t.hp <= 0) return;
   if (!t.enemy && t.armor) dmg = Math.max(1, Math.round(dmg * (1 - t.armor / 100)));   // Rüstungs-Talente
+  if (t.ally && t.kind !== 'worker' && UPG.armor) dmg = Math.max(1, Math.round(dmg * (1 - UPG.armor / 10)));   // Schmiede: Rüstung
   if (t.enemy && src && src.leech) src.hp = Math.min(src.maxHp, src.hp + dmg * src.leech / 100);   // Lebensraub
   if (!t.enemy && src && src.st && src.st.poison) { t.poison = 4; t.poisonDmg = src.st.poison; }   // Gift (WE3)
   if (t.enemy && src && src.dlog) src.dlog.push([performance.now(), Math.min(dmg, t.hp)]);   // Kampf-Statistik (BA2)

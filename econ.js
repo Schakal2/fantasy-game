@@ -3,27 +3,39 @@
 'use strict';
 
 // ---------- Ressourcen (WI1) ----------
-const res = { wood: 100, food: 100 };
-const RES_NAME = { wood: 'Holz', food: 'Nahrung', gold: 'Gold' };
+const res = { wood: 100, food: 100, stone: 0, iron: 0 };   // Stein und Eisen (WK1)
+const RES_NAME = { wood: 'Holz', food: 'Nahrung', gold: 'Gold', stone: 'Stein', iron: 'Eisen' };
 const have = k => (k === 'gold' ? gold : res[k]);
 const canPay = c => Object.keys(c).every(k => have(k) >= c[k]);
 function pay(c) { for (const k in c) if (k === 'gold') gold -= c[k]; else res[k] -= c[k]; }
-const costText = c => Object.keys(c).map(k => c[k] + ' ' + RES_NAME[k]).join(' ');
+const RES_SHORT = { wood: 'H', food: 'N', gold: 'G', stone: 'St', iron: 'Ei' };
+const costText = (c, short) => Object.keys(c).map(k => c[k] + (short ? RES_SHORT[k] : ' ' + RES_NAME[k])).join(' ');
 
 // ---------- Gebäude und Einheiten (Werte) ----------
+// need = Stufe des Haupthauses (1 Haupthaus, 2 Festung, 3 Burg), ab der man es bauen kann (WK3).
 const BTYPES = {
-  hall:     { name: 'Haupthaus', w: 2, h: 2, hp: 1500, time: 30, cost: {} },
-  farm:     { name: 'Bauernhof', w: 2, h: 2, hp: 400, time: 15, cost: { wood: 60 }, info: '+1 Nahrung alle 2 s, +5 Einheiten' },
-  barracks: { name: 'Kaserne', w: 2, h: 2, hp: 800, time: 25, cost: { wood: 120, gold: 40 }, info: 'bildet Soldaten aus' },
-  tower:    { name: 'Turm', w: 1, h: 1, hp: 600, time: 20, cost: { wood: 80, gold: 60 }, info: 'schießt auf Gegner' },
+  hall:     { name: 'Haupthaus', w: 2, h: 2, hp: 1500, time: 40, cost: { wood: 300, stone: 150 }, info: 'Lager für Rohstoffe, bildet Arbeiter aus', need: 1 },
+  farm:     { name: 'Bauernhof', w: 2, h: 2, hp: 400, time: 15, cost: { wood: 60 }, info: '+1 Nahrung alle 2 s, +5 Einheiten', need: 1 },
+  barracks: { name: 'Kaserne', w: 2, h: 2, hp: 800, time: 25, cost: { wood: 120, gold: 40 }, info: 'bildet Soldaten aus', need: 1 },
+  tower:    { name: 'Turm', w: 1, h: 1, hp: 600, time: 20, cost: { wood: 60, stone: 60, gold: 40 }, info: 'schießt auf Gegner', need: 1 },
+  smith:    { name: 'Schmiede', w: 2, h: 2, hp: 700, time: 30, cost: { wood: 100, stone: 80 }, info: 'Waffen und Rüstung für alle Truppen', need: 2 },
 };
-const BUILDABLE = ['farm', 'barracks', 'tower'];
+const BUILDABLE = ['farm', 'barracks', 'tower', 'smith', 'hall'];
+// Haupthaus-Stufen (WK3)
+const HALL_LV = [null, { name: 'Haupthaus', hp: 1500 }, { name: 'Festung', hp: 2500, cost: { wood: 150, stone: 200, gold: 100 }, time: 45 },
+  { name: 'Burg', hp: 4000, cost: { stone: 300, iron: 150, gold: 200 }, time: 60 }];
+const TIER_NAME = ['', 'Haupthaus', 'Festung', 'Burg'];
+const tier = () => Math.max(0, ...structures.filter(b => b.type === 'hall' && b.built >= 1).map(b => b.lvl || 1));
+const needTxt = n => (tier() >= n ? '' : 'ab ' + TIER_NAME[n]);
+// Schmiede (WK4): je 3 Stufen; Waffen +15 % Schaden, Rüstung −10 % Schaden je Stufe (UPG in game.js)
+const SMITH = { weapons: { name: 'Waffen' }, armor: { name: 'Rüstung' } };
+const UPG_COST = [null, { cost: { gold: 100, stone: 50 }, time: 30, need: 2 }, { cost: { gold: 200, iron: 60 }, time: 45, need: 2 }, { cost: { gold: 300, iron: 150 }, time: 60, need: 3 }];
 // at = Gebäude, das die Einheit ausbildet.
 const UNITS = {
-  worker:  { name: 'Arbeiter', hp: 60, speed: 44, dmg: 3, range: 14, cd: 1.2, cost: { food: 50 }, time: 10, at: 'hall' },
+  worker:  { name: 'Arbeiter', hp: 60, speed: 44, dmg: 3, range: 14, cd: 1.2, cost: { food: 50 }, time: 10, at: 'hall', need: 1 },
   // Armee (AR1): Kaserne
-  soldier: { name: 'Fußsoldat', hp: 170, speed: 42, dmg: 11, range: 16, cd: 1.0, cost: { food: 60, gold: 20 }, time: 12, at: 'barracks' },
-  archer:  { name: 'Bogenschütze', hp: 90, speed: 44, dmg: 9, range: 60, cd: 1.3, cost: { food: 50, wood: 30 }, time: 12, at: 'barracks' },
+  soldier: { name: 'Fußsoldat', hp: 170, speed: 42, dmg: 11, range: 16, cd: 1.0, cost: { food: 60, gold: 20 }, time: 12, at: 'barracks', need: 1 },
+  archer:  { name: 'Bogenschütze', hp: 90, speed: 44, dmg: 9, range: 60, cd: 1.3, cost: { food: 50, wood: 30 }, time: 12, at: 'barracks', need: 1 },
 };
 const GATHER = { time: 4, carry: 10 };      // 4 s arbeiten, 10 tragen
 const TOWER = { range: 80, dmg: 12, cd: 1.2 };
@@ -56,7 +68,7 @@ function nearFree(x, y) {                    // nächster begehbarer Punkt (spir
 function makeBuilding(type, tx, ty, built = 1) {
   const B = BTYPES[type];
   const b = { type, tx, ty, w: B.w, h: B.h, x: (tx + B.w / 2) * T, y: (ty + B.h / 2) * T, r: B.w * T / 2,
-    hp: Math.max(1, Math.round(B.hp * (built >= 1 ? 1 : 0.1))), maxHp: B.hp, built, queue: [], cool: 0, building: true, st: { range: 0 }, face: 1 };
+    hp: Math.max(1, Math.round(B.hp * (built >= 1 ? 1 : 0.1))), maxHp: B.hp, built, queue: [], cool: 0, building: true, st: { range: 0 }, face: 1, lvl: 1 };
   b.onDeath = () => {                        // zerstört: Kacheln frei, verschwindet
     occupy(b, false); structures.splice(structures.indexOf(b), 1);
     if (pick && pick.b === b) pick = null;
@@ -72,7 +84,6 @@ function findSpot(type, x, y, from, to) {
     if (Math.max(Math.abs(dx), Math.abs(dy)) === r && placeOk(type, ctx + dx, cty + dy)) return [ctx + dx, cty + dy];
   return null;
 }
-// Goldmine: fest per Seed, 7–11 Kacheln vom Lager (unendlich ergiebig).
 // Bauplatz ohne Gegner im Umkreis von clear Kacheln (sonst laufen Arbeiter in den Ork), sonst irgendein freier.
 function safeSpot(type, x, y, from, to, clear) {
   for (let r = from; r <= to; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
@@ -81,11 +92,47 @@ function safeSpot(type, x, y, from, to, clear) {
   }
   return findSpot(type, x, y, from, to);
 }
-const MINE = (() => {
-  const [tx, ty] = safeSpot('hall', CAMP[0], CAMP[1], 7, 16, 9);
-  const m = { tx, ty, w: 2, h: 2, x: (tx + 1) * T, y: (ty + 1) * T, r: T, mine: true }; occupy(m, true); return m;
+// ---------- Vorkommen (WK1, WK2): Goldminen, Steinbrüche, Eisenadern – endlich, über die Karte verteilt ----------
+const NODE_T = { gold: { name: 'Goldmine', amount: 1500, c: 14 }, stone: { name: 'Steinbruch', amount: 1200, c: 10 }, iron: { name: 'Eisenader', amount: 1000, c: 9 } };
+const nodes = [];
+function makeNode(r, tx, ty) {
+  const n = { res: r, tx, ty, w: 2, h: 2, x: (tx + 1) * T, y: (ty + 1) * T, r: T, node: true, amount: NODE_T[r].amount };
+  occupy(n, true); nodes.push(n);
+  return n;
+}
+function removeNode(n) {
+  occupy(n, false); nodes.splice(nodes.indexOf(n), 1);
+  if (pick && pick.node === n) pick = null;
+  floats.push({ x: n.x, y: n.y, h: 24, t: 2, txt: NODE_T[n.res].name + ' erschöpft', c: 10 });
+}
+// Start: Goldmine und Steinbruch nah am Lager (ohne Gegner), dann per Seed verteilt: [Gebiet, Art, Anzahl, Mindestabstand zum Lager]
+(function placeNodes() {
+  makeNode('gold', ...safeSpot('hall', CAMP[0], CAMP[1], 7, 16, 9));
+  makeNode('stone', ...safeSpot('hall', CAMP[0] - 160, CAMP[1], 3, 16, 9));
+  const PLAN = [[0, 'gold', 3, 25], [0, 'stone', 1, 20], [0, 'iron', 1, 30], [1, 'gold', 3, 10], [1, 'stone', 1, 10],
+    [2, 'gold', 3, 8], [2, 'stone', 5, 8], [2, 'iron', 4, 8], [3, 'gold', 3, 8], [3, 'stone', 2, 8], [3, 'iron', 2, 8]];
+  PLAN.forEach(([z, r, cnt, dmin], pi) => {
+    const camp = CAMPS[[0, 1, 2, 3][z]], fl = FLOOR[z];
+    for (let k = 0, got = 0; k < 4000 && got < cnt; k++) {
+      const tx = (hash2(k, pi, SEED + 77) * MW) | 0, ty = (hash2(k, pi + 50, SEED + 77) * MH) | 0;
+      if (zoneT(tx, ty) !== z || map[ty * MW + tx] !== fl || !placeOk('hall', tx, ty)) continue;
+      const x = (tx + 1) * T, y = (ty + 1) * T;
+      if (Math.hypot(x - camp[0], y - camp[1]) < dmin * T || nodes.some(n => Math.hypot(n.x - x, n.y - y) < 14 * T)) continue;
+      makeNode(r, tx, ty); got++;
+    }
+  });
 })();
-
+const MINE = nodes[0];                       // Start-Goldmine (Name aus Stufe 3)
+const nodeAt = (wx, wy) => nodes.find(n => Math.abs(wx - n.x) < n.r + 4 && wy > n.y - n.r - 16 && wy < n.y + n.r + 4);
+// ---------- Bäume gehen aus (WK2): 6 Ladungen je Waldkachel, dann wird sie zu Boden ----------
+const WOOD_PER_TILE = 6;
+const woodCut = new Uint8Array(MW * MH);       // abgeholte Ladungen je Kachel
+const cutTiles = [];                           // gefällte Kacheln (für den Spielstand)
+function fellTile(i) {
+  const tx = i % MW, ty = i / MW | 0;
+  map[i] = FLOOR[zoneT(tx, ty)]; cutTiles.push(i);
+  retile(tx, ty);
+}
 // ---------- Einheiten ----------
 function makeAlly(kind, x, y) {
   const U = UNITS[kind];
@@ -113,32 +160,56 @@ function updateWorker(u, dt) {
     if (b.built >= 1) { u.job = null; sfx('win'); floats.push({ x: b.x, y: b.y, h: 30, t: 1.5, txt: B.name + ' fertig', c: 11 }); }
     return;
   }
-  // Sammeln: hin, arbeiten, zum Haupthaus tragen, zurück
+  // Sammeln: hin, arbeiten, zum Haupthaus tragen, zurück. Vorkommen und Bäume gehen aus (WK2).
   if (j.ph === 'go') {
-    if (Math.hypot(u.x - j.x, u.y - j.y) > (j.res === 'gold' ? MINE.r + 12 : 8)) return goTo(u, j.x, j.y);
+    if (j.node && !nodes.includes(j.node)) { u.job = null; return; }          // Vorkommen erschöpft
+    if (!j.node && !isTree(j.i)) { if (!nextTree(j)) { u.job = null; return; } }   // Baum schon gefällt: nächsten suchen
+    if (Math.hypot(u.x - j.x, u.y - j.y) > (j.node ? j.node.r + 12 : 8)) return goTo(u, j.x, j.y);
     u.tx = u.ty = null; j.ph = 'work'; j.w = GATHER.time;
   }
   if (j.ph === 'work') {
     if ((u.cool -= dt) <= 0) { u.cool = 0.7; u.swing = 0.25; }
-    if ((j.w -= dt) <= 0) { u.carry = { res: j.res, n: GATHER.carry }; j.ph = 'back'; }
+    if ((j.w -= dt) <= 0) {
+      let n = GATHER.carry;
+      if (j.node) {
+        if (!nodes.includes(j.node)) { u.job = null; return; }
+        n = Math.min(n, j.node.amount); j.node.amount -= n;
+        if (j.node.amount <= 0) removeNode(j.node);
+      } else {
+        if (!isTree(j.i)) { j.ph = 'go'; return; }
+        if (++woodCut[j.i] >= WOOD_PER_TILE) fellTile(j.i);
+      }
+      u.carry = { res: j.res, n }; j.ph = 'back';
+    }
     return;
   }
   const hall = hallNear(u);
   if (!hall) return;
   if (dist(u, hall) > hall.r + 12) return goTo(u, hall.x, hall.y + hall.r + 6);
   if (u.carry.res === 'gold') gold += u.carry.n; else res[u.carry.res] += u.carry.n;
-  floats.push({ x: u.x, y: u.y, h: 22, t: 1, txt: '+' + u.carry.n + ' ' + RES_NAME[u.carry.res], c: u.carry.res === 'gold' ? 14 : 9 });
+  floats.push({ x: u.x, y: u.y, h: 22, t: 1, txt: '+' + u.carry.n + ' ' + RES_NAME[u.carry.res], c: { gold: 14, wood: 9, stone: 10, iron: 9 }[u.carry.res] });
   u.carry = null; j.ph = 'go';
+  if (j.node && !nodes.includes(j.node)) u.job = null;                     // erschöpft: Arbeiter wird frei
+}
+const isTree = i => map[i] === FOREST || map[i] === DEAD;
+function nextTree(j) {                       // nächste Waldkachel im Umkreis von 8 Kacheln
+  const cx = j.i % MW, cy = j.i / MW | 0;
+  for (let r = 1; r <= 8; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+    if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+    const x = cx + dx, y = cy + dy;
+    if (x >= 0 && y >= 0 && x < MW && y < MH && isTree(y * MW + x)) { j.i = y * MW + x; j.x = x * T + 8; j.y = y * T + 8; return true; }
+  }
+  return false;
 }
 // Befehl an die Auswahl: Wald/Goldmine = sammeln, Baustelle = bauen, Gegner = angreifen, sonst laufen (Raster-Formation).
 function orderUnits(units, wx, wy) {
   const t = tileAt(wx, wy), foe = enemyAt(wx, wy), site = buildingAt(wx, wy);
-  const onMine = Math.abs(wx - MINE.x) < MINE.r + 4 && wy > MINE.y - MINE.r - 16 && wy < MINE.y + MINE.r + 4;
+  const nd = nodeAt(wx, wy);
   const n = units.length, cols = Math.ceil(Math.sqrt(n));
   units.forEach((u, i) => {
     u.target = null; u.job = null; u.carry = null;
-    if (u.kind === 'worker' && onMine) u.job = { t: 'gather', res: 'gold', x: MINE.x, y: MINE.y + MINE.r + 6, ph: 'go' };
-    else if (u.kind === 'worker' && (t === FOREST || t === DEAD)) u.job = { t: 'gather', res: 'wood', x: Math.floor(wx / T) * T + 8, y: Math.floor(wy / T) * T + 8, ph: 'go' };
+    if (u.kind === 'worker' && nd) u.job = { t: 'gather', res: nd.res, node: nd, x: nd.x + ((i % 3) - 1) * 8, y: nd.y + nd.r + 6, ph: 'go' };
+    else if (u.kind === 'worker' && (t === FOREST || t === DEAD)) u.job = { t: 'gather', res: 'wood', i: tileKey(wx, wy), x: Math.floor(wx / T) * T + 8, y: Math.floor(wy / T) * T + 8, ph: 'go' };
     else if (u.kind === 'worker' && site && site.built < 1) u.job = { t: 'build', b: site };
     else if (foe && u.kind !== 'worker') u.target = foe;
     else { const ox = (i % cols - (cols - 1) / 2) * 12, oy = ((i / cols | 0) - (Math.ceil(n / cols) - 1) / 2) * 12; u.tx = wx + ox; u.ty = wy + oy; u.pathKey = null; }
@@ -172,15 +243,18 @@ HOOKS.cmd.push((wx, wy) => {
   const u = allyAt(wx, wy), b = buildingAt(wx, wy);
   if (u) { tapUnit(u); return true; }
   if (pick && pick.units) { orderUnits(pick.units, wx, wy); return true; }
+  const nd = nodeAt(wx, wy);
+  if (nd) { pick = { node: nd }; return true; }   // Vorkommen antippen: zeigt, wie viel übrig ist (WK2)
   if (b) { pick = { b }; buildMenu = false; return true; }
   if (pick) { pick = null; return true; }    // Gebäude gewählt + Tipp daneben: nur abwählen
   return false;
 });
 HOOKS.left.push((wx, wy) => {               // PC: Linksklick wählt
   if (placing) { setPlacing(wx, wy); return true; }
-  const u = allyAt(wx, wy), b = buildingAt(wx, wy);
+  const u = allyAt(wx, wy), b = buildingAt(wx, wy), nd = nodeAt(wx, wy);
   if (u) { pick = { units: [u] }; buildMenu = false; return true; }
   if (b) { pick = { b }; buildMenu = false; return true; }
+  if (nd) { pick = { node: nd }; return true; }
   if (pick) pick = null;
   return false;
 });
@@ -196,6 +270,13 @@ HOOKS.update.push(dt => {
       const q = b.queue[0];
       if ((q.t -= dt) <= 0) { b.queue.shift(); const u = makeAlly(q.kind, ...nearFree(b.x, b.y + b.r + 8)); if (b.rally) { u.tx = b.rally[0]; u.ty = b.rally[1]; } sfx('win'); }
     }
+    if (b.up && (b.up.t -= dt) <= 0) {      // Haupthaus-Ausbau fertig (WK3)
+      const L = HALL_LV[++b.lvl]; b.hp += L.hp - b.maxHp; b.maxHp = L.hp; b.up = null; sfx('win');
+      showBanner(L.name + ' fertig', 'Neue Gebäude und Truppen freigeschaltet', 3);
+    }
+    if (b.res && (b.res.t -= dt) <= 0) {    // Forschung in der Schmiede fertig (WK4)
+      UPG[b.res.k]++; floats.push({ x: b.x, y: b.y, h: 30, t: 2, txt: SMITH[b.res.k].name + ' ' + 'I'.repeat(UPG[b.res.k]), c: 14 }); b.res = null; sfx('win');
+    }
     if (b.type === 'farm') foodAcc += 0.5 * dt;
     if (b.type === 'tower' && (b.cool -= dt) <= 0) {
       const e = enemies.filter(e => e.hp > 0 && dist(e, b) <= TOWER.range).sort((a, c) => dist(a, b) - dist(c, b))[0];
@@ -208,8 +289,18 @@ HOOKS.update.push(dt => {
 });
 function train(b, kind) {
   const U = UNITS[kind];
-  if (!canPay(U.cost) || popNow() >= popCap() || b.queue.length >= 5) { sfx('lose'); return; }
+  if (!canPay(U.cost) || popNow() >= popCap() || b.queue.length >= 5 || tier() < (U.need || 1)) { sfx('lose'); return; }
   pay(U.cost); b.queue.push({ kind, t: U.time, full: U.time });
+}
+function upgradeHall(b) {
+  const L = HALL_LV[b.lvl + 1];
+  if (!L || b.up || !canPay(L.cost)) { sfx('lose'); return; }
+  pay(L.cost); b.up = { t: L.time, full: L.time }; sfx('swing');
+}
+function research(b, k) {
+  const C = UPG_COST[UPG[k] + 1];
+  if (!C || b.res || structures.some(o => o.res && o.res.k === k) || !canPay(C.cost) || tier() < C.need) { sfx('lose'); return; }
+  pay(C.cost); b.res = { k, t: C.time, full: C.time }; sfx('swing');
 }
 function startBuild() {
   const B = BTYPES[placing.type];
@@ -231,10 +322,16 @@ function buildingMesh(m, b) {
     return;
   }
   if (b.type === 'hall') {
-    m.box(x0 + 2, 0, z0 + 2, x1 - 2, 13, z1 - 2, c(12));
-    m.cone(cx, cz, b.w * T * 0.72, 13, 28, 4, Math.PI / 4, c(6));
+    const L = b.lvl || 1, hh = 13 + (L - 1) * 4;
+    m.box(x0 + 2, 0, z0 + 2, x1 - 2, hh, z1 - 2, c(L > 1 ? 7 : 12));
+    m.cone(cx, cz, b.w * T * 0.72, hh, hh + 15, 4, Math.PI / 4, c(6));
     m.box(cx - 3, 0, z1 - 2.5, cx + 3, 8, z1 - 1.5, c(4));                   // Tür
-    m.box(x1 - 5, 13, z0 + 4, x1 - 4, 34, z0 + 5, c(4)); m.box(x1 - 4, 28, z0 + 4, x1 + 3, 33, z0 + 4.6, c(8));   // Fahne
+    m.box(x1 - 5, hh, z0 + 4, x1 - 4, hh + 21, z0 + 5, c(4)); m.box(x1 - 4, hh + 15, z0 + 4, x1 + 3, hh + 20, z0 + 4.6, c(8));   // Fahne
+    if (L >= 2) for (const [px, pz] of [[x0, z0], [x1 - 6, z0], [x0, z1 - 6], [x1 - 6, z1 - 6]]) {   // Festung: Ecktürme
+      m.box(px, 0, pz, px + 6, hh + 8, pz + 6, c(7)); m.cone(px + 3, pz + 3, 4.5, hh + 8, hh + 14, 4, Math.PI / 4, c(L >= 3 ? 14 : 6));
+    }
+    if (L >= 3) { m.box(x0 - 3, 0, z0 - 3, x1 + 3, 5, z0 - 1, c(10)); m.box(x0 - 3, 0, z0 - 3, x0 - 1, 5, z1 + 3, c(10)); m.box(x1 + 1, 0, z0 - 3, x1 + 3, 5, z1 + 3, c(10)); }   // Burg: Mauer
+    if (b.up) { const f = 1 - b.up.t / b.up.full; for (const [px, pz] of [[x0 - 1, z1 - 1], [x1 - 1, z1 - 1]]) m.box(px, 0, pz, px + 2, 6 + 24 * f, pz + 2, c(9)); }   // Gerüst beim Ausbau
   } else if (b.type === 'farm') {
     for (let i = 0; i < 5; i++) m.quad([x0 + 2 + i * 5.6, 0.3, z0 + 2], [x0 + 2 + i * 5.6, 0.3, z1 - 2], [x0 + 5 + i * 5.6, 0.3, z1 - 2], [x0 + 5 + i * 5.6, 0.3, z0 + 2], c(i % 2 ? 9 : 14), true);
     m.box(x0, 0, z0, x1, 2.5, z0 + 1, c(4)); m.box(x0, 0, z1 - 1, x1, 2.5, z1, c(4)); m.box(x0, 0, z0, x0 + 1, 2.5, z1, c(4)); m.box(x1 - 1, 0, z0, x1, 2.5, z1, c(4));
@@ -243,20 +340,26 @@ function buildingMesh(m, b) {
     m.box(x0 + 2, 0, z0 + 2, x1 - 2, 14, z1 - 2, c(7));
     m.cone(cx, cz, b.w * T * 0.72, 14, 25, 4, Math.PI / 4, c(1));
     m.box(cx - 4, 4, z1 - 2.6, cx + 4, 11, z1 - 1.6, c(6)); m.box(cx - 1, 5, z1 - 2.8, cx + 1, 10, z1 - 2.4, c(14));   // Wappen
+  } else if (b.type === 'smith') {         // Schmiede: Steinhaus, Esse mit Glut, Amboss
+    m.box(x0 + 2, 0, z0 + 2, x1 - 8, 11, z1 - 2, c(7));
+    m.cone(cx - 3, cz, 15, 11, 19, 4, Math.PI / 4, c(3));
+    m.box(x1 - 10, 0, z0 + 3, x1 - 3, 22, z0 + 10, c(3)); m.box(x1 - 9, 22, z0 + 4, x1 - 4, 23, z0 + 9, c((performance.now() / 250 | 0) % 2 ? 9 : 6));   // Esse
+    m.box(x1 - 9, 0, z1 - 9, x1 - 4, 3, z1 - 5, c(0)); m.box(x1 - 10, 3, z1 - 9, x1 - 3, 5, z1 - 5, c(10));                 // Amboss
   } else if (b.type === 'tower') {
     m.box(x0 + 3, 0, z0 + 3, x1 - 3, 28, z1 - 3, c(7));
     m.box(x0 + 1, 28, z0 + 1, x1 - 1, 31, z1 - 1, c(3));
     for (const [px, pz] of [[x0 + 1, z0 + 1], [x1 - 4, z0 + 1], [x0 + 1, z1 - 4], [x1 - 4, z1 - 4]]) m.box(px, 31, pz, px + 3, 35, pz + 3, c(7));
   }
 }
-function mineMesh(m) {
-  const x0 = MINE.tx * T, z0 = MINE.ty * T;
-  m.box(x0 + 2, 0, z0 + 3, x0 + 30, 9, z0 + 29, 3); m.box(x0 + 6, 9, z0 + 6, x0 + 24, 15, z0 + 24, 7);
-  m.box(x0 + 12, 0, z0 + 28.5, x0 + 20, 7, z0 + 29.5, 0);                     // Eingang
-  for (const [a, b2, h] of [[6, 8, 9], [20, 12, 15], [14, 20, 9], [24, 24, 6]]) m.box(x0 + a, h, z0 + b2, x0 + a + 3, h + 2.5, z0 + b2 + 3, 14);   // Goldbrocken
+// Vorkommen: Fels mit Brocken in der Farbe des Rohstoffs; je weniger übrig, desto flacher.
+function nodeMesh(m, n) {
+  const x0 = n.tx * T, z0 = n.ty * T, f = 0.5 + 0.5 * n.amount / NODE_T[n.res].amount, c = NODE_T[n.res].c, base = n.res === 'iron' ? 3 : n.res === 'stone' ? 7 : 3;
+  m.box(x0 + 2, 0, z0 + 3, x0 + 30, 9 * f, z0 + 29, base); m.box(x0 + 6, 9 * f, z0 + 6, x0 + 24, 15 * f, z0 + 24, n.res === 'stone' ? 10 : 7);
+  if (n.res === 'gold') m.box(x0 + 12, 0, z0 + 28.5, x0 + 20, 7 * f, z0 + 29.5, 0);   // Eingang
+  for (const [a, b2, h] of [[6, 8, 9], [20, 12, 15], [14, 20, 9], [24, 24, 6]]) m.box(x0 + a, h * f, z0 + b2, x0 + a + 3, h * f + 2.5, z0 + b2 + 3, c);
 }
 HOOKS.mesh.push(m => {
-  mineMesh(m);
+  for (const n of nodes) if (inView(n.x, n.y)) nodeMesh(m, n);
   for (const b of structures) buildingMesh(m, b);
   if (placing) {                             // Vorschau: grün passt, rot blockiert
     const B = BTYPES[placing.type], ok = placeOk(placing.type, placing.tx, placing.ty), x0 = placing.tx * T, z0 = placing.ty * T;
@@ -268,8 +371,8 @@ HOOKS.mesh.push(m => {
 
 // ---------- Anzeige: Ressourcen oben, Auswahl, Leiste unten ----------
 function drawRes() {                         // ersetzt die Gold-Anzeige (rpg.js)
-  const items = [[14, Math.floor(gold)], [4, Math.floor(res.wood)], [6, Math.floor(res.food)], [15, popNow() + '/' + popCap()]];
-  g.font = 'bold 13px monospace'; g.textBaseline = 'middle';
+  const items = [[14, Math.floor(gold)], [4, Math.floor(res.wood)], [6, Math.floor(res.food)], [10, Math.floor(res.stone)], [9, Math.floor(res.iron)], [15, popNow() + '/' + popCap()]];
+  g.font = 'bold ' + (W < 430 ? 12 : 13) + 'px monospace'; g.textBaseline = 'middle';
   const ws = items.map(([, v]) => g.measureText(String(v)).width + 22), tw = ws.reduce((a, b) => a + b, 0) + 8;
   let x = W / 2 - tw / 2;
   g.fillStyle = PAL[0]; g.fillRect(x, 8, tw, 24); x += 6;
@@ -277,6 +380,8 @@ function drawRes() {                         // ersetzt die Gold-Anzeige (rpg.js
     g.fillStyle = PAL[c];
     if (i === 0 || i === 2) { g.beginPath(); g.arc(x + 6, 20, 5, 0, 7); g.fill(); }
     else if (i === 1) { g.fillRect(x + 1, 16, 11, 8); g.fillStyle = PAL[9]; g.fillRect(x + 1, 18, 11, 2); }
+    else if (i === 3) { g.fillRect(x + 1, 15, 10, 10); g.fillStyle = PAL[7]; g.fillRect(x + 1, 21, 10, 4); }          // Stein
+    else if (i === 4) { g.fillStyle = PAL[3]; g.fillRect(x, 17, 12, 7); g.fillStyle = PAL[9]; g.fillRect(x + 2, 18, 3, 2); g.fillRect(x + 7, 21, 3, 2); }   // Eisenerz
     else { g.fillRect(x + 3, 13, 6, 5); g.fillRect(x + 1, 19, 10, 6); }
     g.fillStyle = PAL[15]; g.textAlign = 'left'; g.fillText(String(v), x + 16, 21);
     x += ws[i];
@@ -293,46 +398,74 @@ function ring(x, y, r, c) {
 }
 const PANEL_H = 112;
 const panelOn = () => !!(pick || placing);
+const roman = n => ['', 'I', 'II', 'III'][n];
+const lockBtn = (label, cost, need, ok, fn) => { const nt = needTxt(need || 1);   // gesperrt: Knopf zeigt, was fehlt (WK3)
+  return { label, sub: nt || costText(cost, true), ok: !nt && ok, fn }; };
+// Einheiten eines Gebäudes (RA5: Kaserne je nach Rasse)
+const unitsAt = type => Object.keys(UNITS).filter(k => UNITS[k].at === type && (!UNITS[k].race || UNITS[k].race === armyRace()));
+const armyRace = () => (hero.look && hero.look.race) || 'human';
 function panelSpec() {                        // {title, text, btns: [{label, sub, ok, fn}]}
   if (placing) {
     const B = BTYPES[placing.type], ok = placeOk(placing.type, placing.tx, placing.ty);
     return { title: 'Bauplatz: ' + B.name + (ok ? '' : ' – blockiert'), text: 'Karte antippen: Platz wählen (gelb = passt, rot = blockiert)',
       btns: [{ label: 'Hier bauen', ok: ok && canPay(B.cost), fn: startBuild }, { label: 'Abbrechen', ok: true, fn: () => { placing = null; } }] };
   }
+  if (pick.node) {
+    const n = pick.node, N = NODE_T[n.res];
+    return { title: N.name, text: 'Noch ' + n.amount + ' ' + RES_NAME[n.res] + ' von ' + N.amount + ' · Arbeiter wählen, dann antippen', btns: [{ label: '✕', ok: true, fn: () => { pick = null; } }] };
+  }
   if (pick.units) {
     const n = pick.units.length, workers = pick.units.filter(u => u.kind === 'worker');
-    if (buildMenu) return { title: 'Was bauen?', text: '',
-      btns: [...BUILDABLE.map(k => ({ label: BTYPES[k].name, sub: costText(BTYPES[k].cost), ok: canPay(BTYPES[k].cost),
-        fn: () => { placing = { type: k }; setPlacing(...toWorld(W / 2, H / 2)); buildMenu = false; } })), { label: 'Zurück', ok: true, fn: () => { buildMenu = false; } }] };
+    if (buildMenu) return { title: 'Was bauen?', text: 'G Gold · H Holz · St Stein · Ei Eisen',
+      btns: [...BUILDABLE.map(k => lockBtn(BTYPES[k].name, BTYPES[k].cost, BTYPES[k].need, canPay(BTYPES[k].cost),
+        () => { placing = { type: k }; setPlacing(...toWorld(W / 2, H / 2)); buildMenu = false; })), { label: 'Zurück', ok: true, fn: () => { buildMenu = false; } }] };
     const names = [...new Set(pick.units.map(u => UNITS[u.kind].name))].join(', ');
-    return { title: names + (n > 1 ? ' ×' + n : ''), text: workers.length ? 'Wald: Holz · Goldmine: Gold · Baustelle: bauen' : 'Einheit antippen: dazu/weg · 2× tippen: alle gleichen · Boden/Gegner: los',
+    return { title: names + (n > 1 ? ' ×' + n : ''), text: workers.length ? 'Wald: Holz · Mine: Gold · Steinbruch · Eisenader · Baustelle' : 'Einheit antippen: dazu/weg · 2× tippen: alle gleichen · Boden/Gegner: los',
       btns: [...(workers.length ? [{ label: 'Bauen', ok: true, fn: () => { buildMenu = true; } }] : []), { label: '✕ ' + n, sub: 'leeren', ok: true, fn: () => { pick = null; } }] };
   }
-  const b = pick.b, B = BTYPES[b.type];
+  const b = pick.b, B = BTYPES[b.type], name = b.type === 'hall' ? HALL_LV[b.lvl].name : B.name;
   const q = b.queue[0], qt = q ? ' · bildet aus: ' + UNITS[q.kind].name + ' ' + Math.ceil(q.t) + ' s' + (b.queue.length > 1 ? ' (+' + (b.queue.length - 1) + ')' : '') : '';
-  const btns = b.built < 1 ? [] : Object.keys(UNITS).filter(k => UNITS[k].at === b.type).map(k => ({ label: UNITS[k].name, sub: costText(UNITS[k].cost), ok: canPay(UNITS[k].cost) && popNow() < popCap(), fn: () => train(b, k) }));
-  return { title: B.name + ' ' + Math.ceil(b.hp) + '/' + b.maxHp, text: b.built < 1 ? 'Im Bau: ' + Math.floor(b.built * 100) + ' % – Arbeiter wählen, Baustelle antippen' : (B.info || 'Arbeiter ausbilden') + qt,
-    btns: [...btns, { label: 'Abwählen', ok: true, fn: () => { pick = null; } }] };
+  let btns = [], text = (B.info || '') + qt;
+  if (b.built >= 1) {
+    btns = unitsAt(b.type).map(k => lockBtn(UNITS[k].name, UNITS[k].cost, UNITS[k].need, canPay(UNITS[k].cost) && popNow() < popCap(), () => train(b, k)));
+    if (b.type === 'hall') {
+      const L = HALL_LV[b.lvl + 1];
+      if (b.up) text = 'Ausbau zur ' + L.name + ': ' + Math.ceil(b.up.t) + ' s' + qt;
+      else if (L) btns.push({ label: '→ ' + L.name, sub: costText(L.cost, true), ok: canPay(L.cost), fn: () => upgradeHall(b) });
+    }
+    if (b.type === 'smith') {
+      for (const k of Object.keys(SMITH)) { const C = UPG_COST[UPG[k] + 1];
+        btns.push(C ? lockBtn(SMITH[k].name + ' ' + roman(UPG[k] + 1), C.cost, C.need, canPay(C.cost) && !b.res && !structures.some(o => o.res && o.res.k === k), () => research(b, k)) : { label: SMITH[k].name + ' III', sub: 'fertig', ok: false, fn: () => {} }); }
+      text = b.res ? 'Forschung: ' + SMITH[b.res.k].name + ' ' + roman(UPG[b.res.k] + 1) + ' ' + Math.ceil(b.res.t) + ' s' : 'Waffen +15 % Schaden, Rüstung −10 % Schaden je Stufe · jetzt: ' + roman(UPG.weapons) + '/' + roman(UPG.armor);
+    }
+  }
+  return { title: name + ' ' + Math.ceil(b.hp) + '/' + b.maxHp, text: b.built < 1 ? 'Im Bau: ' + Math.floor(b.built * 100) + ' % – Arbeiter wählen, Baustelle antippen' : text,
+    btns: [...btns, { label: '✕', ok: true, fn: () => { pick = null; } }] };
 }
-const btnRects = n => { const bw = Math.min(120, (W - 16) / n - 6); return Array.from({ length: n }, (_, i) => [W / 2 - (n * (bw + 6) - 6) / 2 + i * (bw + 6), H - 54, bw, 44]); };
+function fitFont(t, w, size) { do g.font = size + 'px monospace'; while (g.measureText(t).width > w && --size > 7); }   // Schrift verkleinern, bis der Text passt
+const btnRects = n => { const gap = n > 5 ? 3 : 6, bw = Math.min(120, (W - 8) / n - gap); return Array.from({ length: n }, (_, i) => [W / 2 - (n * (bw + gap) - gap) / 2 + i * (bw + gap), H - 54, bw, 44]); };
 HOOKS.ui.push(() => {
   g.setTransform(DPR, 0, 0, DPR, 0, 0);
   for (const b of structures) if (b.hp < b.maxHp || (pick && pick.b === b)) hpBar(b.x, b.y, b.built < 1 ? 22 : 36, b.hp / b.maxHp, b.w * 14);
   if (pick && pick.units) for (const u of pick.units) ring(u.x, u.y, 7, 14);
   if (pick && pick.b) ring(pick.b.x, pick.b.y, pick.b.r + 4, 14);
+  if (pick && pick.node) ring(pick.node.x, pick.node.y, pick.node.r + 4, 14);
   if (!panelOn()) return;
   const s = panelSpec();
   g.fillStyle = PAL[0]; g.fillRect(0, H - PANEL_H - 2, W, PANEL_H + 2);
   g.fillStyle = PAL[2]; g.fillRect(0, H - PANEL_H, W, PANEL_H);
   g.textAlign = 'center'; g.textBaseline = 'middle';
   g.fillStyle = PAL[14]; g.font = 'bold 14px monospace'; g.fillText(s.title, W / 2, H - PANEL_H + 14);
-  g.fillStyle = PAL[10]; g.font = '11px monospace'; g.fillText(s.text, W / 2, H - PANEL_H + 34);
+  g.fillStyle = PAL[10]; g.font = '11px monospace';
+  if (g.measureText(s.text).width <= W - 12) g.fillText(s.text, W / 2, H - PANEL_H + 34);
+  else { const w = s.text.split(' '); let k = w.length; while (k > 1 && g.measureText(w.slice(0, k).join(' ')).width > W - 12) k--;   // zu lang: zwei Zeilen
+    g.fillText(w.slice(0, k).join(' '), W / 2, H - PANEL_H + 29); g.fillText(w.slice(k).join(' '), W / 2, H - PANEL_H + 43); }
   btnRects(s.btns.length).forEach(([x, y, w, h], i) => {
     const o = s.btns[i];
     g.fillStyle = PAL[o.ok ? 3 : 1]; g.fillRect(x, y, w, h);
-    g.fillStyle = PAL[o.ok ? 15 : 10]; g.font = (w < 90 ? '11px' : '13px') + ' monospace';
+    g.fillStyle = PAL[o.ok ? 15 : 10]; fitFont(o.label, w - 4, w < 90 ? 11 : 13);
     g.fillText(o.label, x + w / 2, y + (o.sub ? 14 : 22));
-    if (o.sub) { g.font = '10px monospace'; g.fillStyle = PAL[o.ok ? 14 : 10]; g.fillText(o.sub, x + w / 2, y + 31); }
+    if (o.sub) { fitFont(o.sub, w - 4, 10); g.fillStyle = PAL[o.ok ? 14 : 10]; g.fillText(o.sub, x + w / 2, y + 31); }
   });
 });
 HOOKS.down.push((sx, sy) => {
@@ -378,17 +511,33 @@ HOOKS.down.push((sx, sy) => {
 // ---------- Speichern (WI3) ----------
 const ESAVE = 'fantasy-econ-1';
 function saveEcon() {
-  try { localStorage.setItem(ESAVE, JSON.stringify({ v: 1, world: MW, wood: res.wood, food: res.food,
-    b: structures.map(b => [b.type, b.tx, b.ty, +b.built.toFixed(3), Math.round(b.hp)]), u: allies.map(u => [u.kind, Math.round(u.x), Math.round(u.y), Math.round(u.hp)]) })); } catch (e) {}
+  try { localStorage.setItem(ESAVE, JSON.stringify({ v: 1, world: MW, wood: res.wood, food: res.food, stone: res.stone, iron: res.iron, upg: UPG,
+    b: structures.map(b => [b.type, b.tx, b.ty, +b.built.toFixed(3), Math.round(b.hp), b.lvl, b.up ? Math.round(b.up.t) : 0, b.res ? [b.res.k, Math.round(b.res.t)] : 0]),
+    u: allies.map(u => [u.kind, Math.round(u.x), Math.round(u.y), Math.round(u.hp)]),
+    n: nodes.map(n => [n.res, n.tx, n.ty, n.amount]), cut: cutTiles })); } catch (e) {}
 }
 window.addEventListener('pagehide', () => saveEcon());
 (function loadEcon() {
   let d = null;
   try { d = JSON.parse(localStorage.getItem(ESAVE)); } catch (e) {}
   if (d && d.v === 1) {
-    res.wood = +d.wood || 0; res.food = +d.food || 0;
+    res.wood = +d.wood || 0; res.food = +d.food || 0; res.stone = +d.stone || 0; res.iron = +d.iron || 0;
+    if (d.upg) { UPG.weapons = Math.min(3, d.upg.weapons | 0); UPG.armor = Math.min(3, d.upg.armor | 0); }
     if (d.world !== MW) d.b = d.u = [];   // Spielstand von der alten, kleineren Karte: Vorräte bleiben, Basis startet neu
-    for (const [type, tx, ty, built, hp] of d.b || []) if (BTYPES[type] && placeOk(type, tx, ty)) makeBuilding(type, tx, ty, built).hp = hp;
+    else {
+      if (d.n) {                             // Vorkommen: Restmengen, erschöpfte weg (WK2)
+        for (const n of [...nodes]) { const o = d.n.find(o => o[0] === n.res && o[1] === n.tx && o[2] === n.ty); if (!o) removeNode(n); else n.amount = o[3]; }
+        floats.length = 0;
+      }
+      for (const i of d.cut || []) if (map[i] === FOREST || map[i] === DEAD) { map[i] = FLOOR[zoneT(i % MW, i / MW | 0)]; cutTiles.push(i); }
+      const done = new Set();                // je Kartenstück nur einmal neu bauen
+      for (const i of cutTiles) { const k = Math.floor((i % MW) / CH) + ',' + Math.floor((i / MW | 0) / CH); retile(i % MW, i / MW | 0, !done.has(k)); done.add(k); }
+    }
+    for (const [type, tx, ty, built, hp, lvl, up, rs] of d.b || []) if (BTYPES[type] && placeOk(type, tx, ty)) {
+      const b = makeBuilding(type, tx, ty, built);
+      if (type === 'hall' && lvl > 1) { b.lvl = Math.min(3, lvl); b.maxHp = HALL_LV[b.lvl].hp; }
+      b.hp = hp; if (up) b.up = { t: up, full: HALL_LV[b.lvl + 1].time }; if (rs && SMITH[rs[0]]) b.res = { k: rs[0], t: rs[1], full: rs[1] };
+    }
     for (const [kind, x, y, hp] of d.u || []) if (UNITS[kind] && walkT(Math.floor(x / T), Math.floor(y / T))) makeAlly(kind, x, y).hp = hp;
   }
   if (!structures.some(b => b.type === 'hall')) {   // Start: Haupthaus beim Lager und zwei Arbeiter

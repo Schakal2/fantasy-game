@@ -605,7 +605,7 @@ Als Spieler will ich mehr Rohstoffe, damit Bauen Planung braucht.
 - [ ] Anzeige oben: Gold, Holz, Nahrung, Stein, Eisen
 - [ ] Bessere Gebäude und Truppen kosten Stein oder Eisen
 
-Status: offen
+Status: in Arbeit (gebaut, wartet auf Test)
 
 ### WK2 Endliche Vorräte
 Als Spieler will ich, dass Vorräte leer gehen, damit ich mich ausbreiten muss.
@@ -613,21 +613,21 @@ Als Spieler will ich, dass Vorräte leer gehen, damit ich mich ausbreiten muss.
 - [ ] Gefällte Bäume verschwinden
 - [ ] Neue Vorkommen über die große Karte verteilt; zweites Haupthaus baubar
 
-Status: offen
+Status: in Arbeit (gebaut, wartet auf Test)
 
 ### WK3 Haupthaus-Stufen
 Als Spieler will ich mein Haupthaus ausbauen, damit neue Gebäude und Truppen freikommen.
 - [ ] Haupthaus → Festung → Burg (kostet Stein, Eisen, Zeit; mehr Leben)
 - [ ] Jede Stufe schaltet Gebäude und Einheiten frei; gesperrte Knöpfe zeigen, was fehlt
 
-Status: offen
+Status: in Arbeit (gebaut, wartet auf Test)
 
 ### WK4 Schmiede und Upgrades
 Als Spieler will ich meine Armee verbessern, damit sich Forschung lohnt.
 - [ ] Schmiede: Waffen und Rüstung je 3 Stufen, gelten für alle Truppen
 - [ ] Werte-Fenster zeigt die verbesserten Werte
 
-Status: offen
+Status: in Arbeit (gebaut, wartet auf Test)
 
 ## Epic 19 – Stufe 9: Rassen-Armeen
 *Entscheidung (Julian): jede Rasse hat eigene Truppen mit Spezialfähigkeit. Von mir: die Rasse des Helden bestimmt die Armee; Gegner bleibt die wilde Orkhorde. Einheiten-Ideen sind Vorschläge.*

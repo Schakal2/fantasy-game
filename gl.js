@@ -92,6 +92,8 @@ function initGL(canvas) {
   return {
     // Welt einmal hochladen: Meer + Kartenstücke (je fein und grob).
     setWorld(w) { sea = upload(w.sea); chunks = w.chunks.map(c => ({ x0: c.x0, z0: c.z0, x1: c.x1, z1: c.z1, hi: upload(c.hi), lo: upload(c.lo) })); },
+    // Ein Kartenstück neu hochladen (Baum gefällt, WK2).
+    setChunk(i, c) { const o = chunks[i]; gl.deleteBuffer(o.hi.b); gl.deleteBuffer(o.lo.b); o.hi = upload(c.hi); o.lo = upload(c.lo); },
     stats: { tri: 0, chunks: 0 },
     // Pixel-Look: kurze Bildseite = 320 Pixel, der Browser skaliert scharf hoch (image-rendering: pixelated).
     resize() { const k = PIX / Math.min(W, H); canvas.width = Math.round(W * k); canvas.height = Math.round(H * k); },
