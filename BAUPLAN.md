@@ -422,6 +422,160 @@ Status: in Arbeit (gebaut, wartet auf Test)
 
 ---
 
+## Epic 11 – Stufe 2a: Größere Welt und Kapitel 2
+*Freigegeben 2026-12-18 („Mach alles fertig. Ich teste dann danach.“). Entscheidungen von mir (begründet): Eine durchgehende Welt statt mehrerer Karten (kein Ladebildschirm, wie WoW-Gebiete). Die Welt wird doppelt so breit (96 × 48 Kacheln): Der Wald im Westen bleibt, wie er ist; neu ist der Sumpf im Osten. Mehr Fläche erst, wenn die Bildrate auf dem Handy passt. Levelgrenze steigt auf 15.*
+
+### WE1 Größere Welt
+Als Spieler will ich eine größere Welt entdecken, damit es nach Kapitel 1 weitergeht.
+- [ ] Welt 96 × 48 Kacheln (doppelt so groß wie bisher); der Wald im Westen bleibt gleich
+- [ ] Übersicht (ganz herausgezoomt) zeigt die ganze Welt; die Minikarte zeigt beide Gebiete
+- [ ] Bildrate gemessen und genannt (Ziel ≥ 30 FPS)
+
+Status: offen
+
+### WE2 Übergang zwischen Gebieten
+Als Spieler will ich merken, wenn ich ein neues Gebiet betrete, damit die Welt Orte hat.
+- [ ] Ein Fluss trennt Wald und Sumpf; man kommt nur über eine Furt hinüber
+- [ ] Beim Betreten erscheint der Gebietsname mit Levelbereich („Wald von Elderhain · Level 1–5“, „Sumpf von Morrak · Level 5–10“)
+
+Status: offen
+
+### WE3 Sumpf
+Als Spieler will ich im Sumpf neue, stärkere Gegner treffen, damit Level 5–10 eine Herausforderung bleibt.
+- [ ] Sumpfboden, Tümpel und tote Bäume sehen anders aus als der Wald
+- [ ] Neue Gegner: Moorspinne (schnell, giftig), Moorleiche (zäh), Sumpfgolem (Elite)
+- [ ] Zweites Lager am Sumpfrand: dort steht man nach dem Tod wieder auf, wenn es näher liegt
+
+Status: offen
+
+### WE4 Kapitel 2
+Als Spieler will ich eine zweite Quest-Kette mit Boss, damit die Geschichte weitergeht.
+- [ ] Nach Kapitel 1 schickt der Hauptmann zum Sumpflager; dort gibt es 3 Quests (besiegen, sammeln, bringen)
+- [ ] Boss Moorhexe Vesra mit eigener Attacke (Giftkreis); Belohnung und Banner „Kapitel 2 geschafft“
+- [ ] Levelgrenze 15
+
+Status: offen
+
+### WE5 Quest-Log und Geschichte
+Als Spieler will ich nachlesen, was passiert ist, damit ich der Geschichte folgen kann.
+- [ ] Knopf „Log“: aktuelle Quest, erledigte Quests, Geschichte der Kapitel als kurzer Text
+
+Status: offen
+
+---
+
+## Epic 12 – Stufe 2c: Faires Balancing
+*Entscheidung von mir: Balance wird gemessen statt geschätzt. Eine Simulation lässt jede Klasse gegen jeden Gegner kämpfen und schreibt die Zahlen in eine offene Tabelle.*
+
+### BA1 Werte-Tabelle im Spiel
+Als Spieler will ich alle Werte offen sehen, damit nichts versteckt ist.
+- [ ] Menü → „Werte“: Klassen (Leben, Schaden, Reichweite, Tempo, Mana), Fähigkeiten, Gegner
+
+Status: offen
+
+### BA2 Kampf-Statistik
+Als Spieler will ich meinen Schaden pro Sekunde sehen, damit ich Talente vergleichen kann.
+- [ ] Unter dem Porträt: Schaden pro Sekunde der letzten 10 Sekunden
+
+Status: offen
+
+### BA3 Balance-Simulation
+Als Entwickler will ich messen, ob die Klassen gleich stark sind, damit kein Held hinten runterfällt.
+- [ ] Seite `tools/balance.html`: jede Klasse auf Level 1, 5 und 10 gegen jeden Gegnertyp, je 100 Kämpfe; Siegquote und Kampfdauer
+- [ ] Ergebnis steht in `BALANCE.md`; Klassen liegen beim Schaden pro Sekunde höchstens 15 % auseinander (sonst Werte anpassen)
+
+Status: offen
+
+---
+
+## Epic 13 – Stufe 3: Wirtschaft wie AoE
+*Entscheidungen von mir (begründet): Das Lager wird zur Basis. Wald bleibt unendlich (keine verschwindenden Bäume – spart Neuaufbau der 3D-Welt). Bauernhöfe bringen von selbst Nahrung (einfacher als AoE-Felder). Das Gold der Helden und das Gold der Basis sind derselbe Vorrat.*
+
+### WI1 Ressourcen
+Als Spieler will ich Holz, Gold und Nahrung sammeln, damit ich bauen kann.
+- [ ] Oben: Holz, Gold, Nahrung (und Einheiten/Grenze)
+- [ ] Goldmine in der Nähe des Lagers
+
+Status: offen
+
+### WI2 Haupthaus und Arbeiter
+Als Spieler will ich Arbeiter ausbilden, damit sie für mich sammeln.
+- [ ] Im Lager steht ein Haupthaus; antippen → „Arbeiter“ (50 Nahrung, 10 s)
+- [ ] Arbeiter auf Wald tippen → fällt Holz; auf Goldmine → baut Gold ab; bringt es selbst zum Haupthaus
+
+Status: offen
+
+### WI3 Gebäude bauen
+Als Spieler will ich Gebäude auf das Raster setzen, damit meine Basis wächst.
+- [ ] Arbeiter gewählt → Knopf „Bauen“: Bauernhof, Kaserne, Turm (Kosten sichtbar)
+- [ ] Vorschau grün (passt) oder rot (blockiert); Arbeiter läuft hin und baut (Bauzeit, Balken)
+- [ ] Bauernhof: +1 Nahrung alle 2 s, +5 Einheiten-Grenze · Turm: schießt Gegner in Reichweite
+- [ ] Basis wird gespeichert
+
+Status: offen
+
+---
+
+## Epic 14 – Stufe 4: Armeen
+
+### AR1 Einheiten ausbilden
+Als Spieler will ich Soldaten ausbilden, damit ich nicht allein kämpfe.
+- [ ] Kaserne antippen → Fußsoldat (Nahrung + Gold) oder Bogenschütze (Nahrung + Holz)
+- [ ] Einheiten-Grenze 5 + 5 pro Bauernhof
+
+Status: offen
+
+### AR2 Mehrfachauswahl und Gruppenbefehle
+Als Spieler will ich mehrere Einheiten auf einmal steuern, damit Armeen handhabbar sind.
+- [ ] PC: Rahmen ziehen mit linker Maustaste · Handy: Knopf „Armee“ wählt alle Soldaten
+- [ ] Befehl an die Gruppe: Laufen in Formation (Raster), Angriff auf ein Ziel
+
+Status: offen
+
+### AR3 Ork-Festung
+Als Spieler will ich eine gegnerische Basis besiegen, damit die Armee ein Ziel hat.
+- [ ] Ork-Festung im Sumpf mit Haupthaus und Kaserne; bildet Orks aus und greift alle paar Minuten die Basis an
+- [ ] Haupthaus der Orks zerstört → „Sieg“; wird gespeichert
+
+Status: offen
+
+---
+
+## Epic 15 – Stufe 5: Zwei Ansichten
+*Entscheidung von mir: „Gleicher Spielstand auf beiden Geräten“ braucht einen Server. Bis dahin: Spielstand als Code kopieren und auf dem anderen Gerät einfügen.*
+
+### ZA1 Strategie- und Held-Leiste
+Als Spieler will ich je nach Zoom die passenden Knöpfe, damit der Bildschirm nicht voll ist.
+- [ ] Herausgezoomt: Strategie-Leiste (Ressourcen, Bauen, Armee); herangezoomt: Held-Leiste (Fähigkeiten, Inventar)
+
+Status: offen
+
+### ZA2 Spielstand mitnehmen
+Als Spieler will ich meinen Spielstand auf ein anderes Gerät bringen, damit ich am PC weiterspielen kann.
+- [ ] Menü → „Spielstand kopieren“ (Code) und „Spielstand einfügen“
+
+Status: offen
+
+---
+
+## Epic 16 – Reichweiten-Test
+
+### RW1 Teilen
+Als Spieler will ich das Spiel mit einem Tipp teilen, damit Freunde sofort mitspielen.
+- [ ] Menü → „Teilen“ (Teilen-Menü des Handys, sonst Link kopieren); Seite hat Titel und Beschreibung für Vorschauen
+
+Status: offen
+
+### RW2 Offline spielbar
+Als Spieler will ich das Spiel auf den Startbildschirm legen, damit es wie eine App startet.
+- [ ] „Zum Startbildschirm hinzufügen“ möglich; ohne Netz startet das Spiel
+
+Status: offen
+
+*Offen, braucht Julians Entscheidung: Spielerzahlen messen (welcher Dienst, Datenschutz), Dankeschön-Knopf (welcher Bezahl-Link), Vorschaubild beim Teilen (wäre eine Bilddatei), Stufe 6 MMO (Server).*
+
+---
+
 ## Testpakete (je ≤ 10 Min, Details in TESTS.md)
 - **TP1:** G0.1, K1, H1, S1, K2, K3
 - **TP2:** H2, H3, Z1, Z2, Z3
@@ -432,6 +586,9 @@ Status: in Arbeit (gebaut, wartet auf Test)
 - **TP6:** W1, G1, G2, L1, F1, I1, P1
 - **TP7:** Q1, Q2, B1, M1, Q3
 - **TP8:** E1–E5
+- **TP9:** WE1–WE5
+- **TP10:** BA1–BA3, WI1–WI3
+- **TP11:** AR1–AR3, ZA1–ZA2, RW1–RW2
 
 ---
 
