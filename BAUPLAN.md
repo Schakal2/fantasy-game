@@ -729,7 +729,7 @@ Status: offen
 
 ## Epic 24 – Schlacht: eine Stadt angreifen (LoL-Modus)
 *Wunsch (Julian, 2026-12-18): Es soll sich mehr wie LoL anfühlen. Gewählt: Lanes + Vasallen-Wellen, Fähigkeiten zielen, Gegner-Helden (Bots), „eine Partie wäre eine Stadt angreifen“, Rückruf.*
-*Vorschläge von mir (bitte bestätigen): Die Schlacht ist eine eigene Karte (hochkant: deine Basis unten, Ork-Stadt oben), Start über das Lager. Jede Partie beginnt bei Level 1 mit 0 Gold (fair wie LoL); Weltausrüstung zählt dort nicht. Sieg bringt eine Belohnung in die Truhe.*
+*Korrektur (Julian, 2026-12-18): „Die Karte soll ein ständiger Remix von Summoner's Rift sein.“ „Die Partie müsste nicht wieder von 0 anfangen.“ Daraus: Jede Schlacht bekommt eine neu erzeugte Karte im 3-Wege-Aufbau (nicht die LoL-Karte nachgebaut, nur das Prinzip). Helden behalten Level, Talente, Ausrüstung und Gold – was man in der Schlacht verdient, bleibt. Die Gegner wachsen mit dem eigenen Level mit.*
 
 ### ZF1 Fähigkeiten zielen
 Als Spieler will ich Q/W/E mit dem Daumen zielen, damit Kämpfe Können brauchen.
@@ -739,9 +739,10 @@ Als Spieler will ich Q/W/E mit dem Daumen zielen, damit Kämpfe Können brauchen
 
 Status: offen
 
-### LM1 Schlacht-Karte
-Als Spieler will ich eine Karte mit 3 Wegen, damit eine Partie wie in LoL abläuft.
-- [ ] 3 Wege (links, Mitte, rechts) mit Wald dazwischen, je Weg 2 Türme pro Seite
+### LM1 Schlacht-Karte als Remix
+Als Spieler will ich bei jeder Schlacht eine neue Karte mit 3 Wegen, damit es wie LoL abläuft, aber nie gleich aussieht.
+- [ ] Jede Schlacht erzeugt eine neue Karte: 3 Wege (links, Mitte, rechts), Fluss in der Mitte, Wald mit Lagern dazwischen; Biegungen, Breite, Hindernisse und Gebiet (Wald, Sumpf, Gebirge, Ödland) wechseln
+- [ ] Je Weg 2 Türme pro Seite; die Karte ist immer für beide Seiten gleich fair (gespiegelt)
 - [ ] Ziel: Haupthaus der Ork-Stadt zerstören; verlieren, wenn das eigene fällt
 - [ ] Start und Rückkehr über ein Portal im Lager; Ergebnisbild am Ende
 
@@ -757,7 +758,7 @@ Status: offen
 
 ### LM3 Gegner-Helden
 Als Spieler will ich gegnerische Helden, damit ich gegen ebenbürtige Gegner kämpfe.
-- [ ] 2 Ork-Helden mit Q/W/E, Level und Items nach denselben Regeln
+- [ ] 2 Ork-Helden mit Q/W/E und Items nach denselben Regeln; ihr Level richtet sich nach deinen Helden
 - [ ] Bot-Verhalten: Weg halten, Vasallen schlagen, angreifen wenn stark, fliehen bei wenig Leben, Rückruf
 - [ ] Gefallene Helden kommen nach einer Wartezeit zurück (länger mit höherem Level)
 
@@ -767,13 +768,14 @@ Status: offen
 Als Spieler will ich mich zur Basis zurückrufen, damit ich heilen und einkaufen kann.
 - [ ] Knopf „Rückruf“: 4 s stillhalten, dann in der Basis; Treffer bricht ab
 - [ ] In der Basis: schnelles Heilen und Laden mit Schlacht-Gegenständen
-- [ ] Level 1–15 innerhalb einer Partie (wie Wild Rift, gleiche Grenze wie die Welt)
+- [ ] Keine Neustart-Werte: Level, Talente, Ausrüstung und Gold kommen aus der Welt mit und bleiben nach der Schlacht
 
 Status: offen
 
 ### LM5 Belohnung
 Als Spieler will ich für einen Sieg etwas bekommen, damit sich die Schlacht in der Welt lohnt.
-- [ ] Sieg: Gold und ein Gegenstand landen in der Truhe; Ergebnis mit Dauer, Kills, Gold
+- [ ] Erfahrung und Gold aus der Schlacht bleiben (auch bei Niederlage)
+- [ ] Sieg: zusätzlich ein Gegenstand in der Truhe; Ergebnis mit Dauer, Kills, Gold
 
 Status: offen
 
