@@ -217,6 +217,7 @@ Status: offen
 ---
 
 ## Spätere Stufen (nur Stichworte)
+- **Stufe 1b – 3D-Ansicht (entschieden 2026-12-18: echtes 3D per WebGL, wie LoL/Warcraft 3):** schräge Kamera, Low-Poly-Modelle per Code, niedrig aufgelöst gerendert und hochskaliert (Pixel-Look, Palette bleibt), Zoom = Kamera fährt heran. Spiellogik aus Stufe 1 bleibt, nur das Zeichnen wird ersetzt. Größe geschätzt +30–80 KB (70 %).
 - **Stufe 2 – Held wie LoL:** Erfahrung & Level, Items/Inventar, 2–3 Fähigkeiten, mehrere Gegnertypen, Wegsuche (A*), Speichern (`localStorage`).
 - **Stufe 2b – Individualisierung wie WoW:** Charakter-Editor (Rasse, Farben, Teile), Skillbäume, sichtbare erspielte Ausrüstung.
 - **Stufe 2c – Faires Balancing:** alle Werte in einer offenen Tabelle, Siegquote pro Held messen.
