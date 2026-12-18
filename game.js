@@ -1,7 +1,7 @@
 // Fantasy – Stufe 1. Reines JS + Canvas, kein Build.
 'use strict';
 
-const VERSION = 'v0.8';
+const VERSION = 'v0.9';
 
 // DawnBringer 16 (freie Palette). Index -> Farbe.
 const PAL = ['#140c1c', '#442434', '#30346d', '#4e4a4e', '#854c30', '#346524', '#d04648', '#757161',
@@ -195,19 +195,38 @@ function drawHpBar(u) {
 }
 
 // ---------- Kamera ----------
-const cam = { x: hero.x, y: hero.y, zoom: 2 };   // Mittelpunkt in Welt-Pixeln, Zoom = CSS-Pixel pro Welt-Pixel
-const VIEW_TILES = 10;   // so viele Kacheln passen auf die kurze Bildschirmseite
-function fitZoom() { cam.zoom = Math.min(W, H) / (VIEW_TILES * T); }
-fitZoom();
-window.addEventListener('resize', fitZoom);
+// Zoom = CSS-Pixel pro Welt-Pixel. Hineingezoomt folgt die Kamera dem gewählten Held,
+// herausgezoomt (Strategie-Ansicht) steht sie frei und lässt sich verschieben.
+const VIEW_TILES = 10;   // Standard-Zoom: so viele Kacheln auf der kurzen Bildschirmseite
+let sel = hero;          // gewählter Held
+const cam = { x: hero.x, y: hero.y, zoom: 1 };
+const zDef = () => Math.min(W, H) / (VIEW_TILES * T);
+const zMin = () => Math.min(W / (MW * T), H / (MH * T));    // ganze Karte passt auf den Schirm
+const zMax = () => zDef() * 2;
+const following = () => cam.zoom >= (zMin() + zDef()) / 2;
+cam.zoom = zDef();
+let lastDef = zDef();
+window.addEventListener('resize', () => { cam.zoom *= zDef() / lastDef; lastDef = zDef(); clampCam(); });
 
-// Kamera folgt dem Held weich und bleibt in der Karte (kein schwarzer Rand).
-function updateCam(dt) {
-  const k = 1 - Math.exp(-8 * dt);
-  cam.x += (hero.x - cam.x) * k; cam.y += (hero.y - 8 - cam.y) * k;
+// Zoomen um einen Bildschirmpunkt: der Weltpunkt darunter bleibt, wo er ist.
+function zoomAt(z, sx, sy) {
+  const [wx, wy] = toWorld(sx, sy);
+  cam.zoom = Math.max(zMin(), Math.min(zMax(), z));
+  if (!following()) { cam.x = wx - (sx - W / 2) / cam.zoom; cam.y = wy - (sy - H / 2) / cam.zoom; }
+  clampCam();
+}
+function clampCam() {
   const hw = W / 2 / cam.zoom, hh = H / 2 / cam.zoom;
   cam.x = MW * T <= hw * 2 ? MW * T / 2 : Math.max(hw, Math.min(MW * T - hw, cam.x));
   cam.y = MH * T <= hh * 2 ? MH * T / 2 : Math.max(hh, Math.min(MH * T - hh, cam.y));
+}
+// Kamera folgt dem Held weich und bleibt in der Karte (kein schwarzer Rand).
+function updateCam(dt) {
+  if (following()) {
+    const k = 1 - Math.exp(-8 * dt);
+    cam.x += (sel.x - cam.x) * k; cam.y += (sel.y - 8 - cam.y) * k;
+  }
+  clampCam();
 }
 
 function draw() {
@@ -266,20 +285,47 @@ let marker = null;   // Tipp-Markierung {x, y, t}
 const toWorld = (sx, sy) => [cam.x + (sx - W / 2) / cam.zoom, cam.y + (sy - H / 2) / cam.zoom];
 function command(sx, sy) {
   const [wx, wy] = toWorld(sx, sy);
-  hero.tx = wx; hero.ty = wy;
+  sel.tx = wx; sel.ty = wy;
   marker = { x: wx, y: wy, t: 0.6 };
 }
-let down = null;     // Startpunkt eines Fingers, um Tippen von Wischen zu trennen
+// Finger/Maus verfolgen: Tippen, Wischen (Karte schieben) und Zwei-Finger-Zoom unterscheiden.
+const ptrs = new Map();   // pointerId -> {x, y, sx, sy, time, moved}
+let pinch = null;         // {d, zoom} beim Start des Zwei-Finger-Zooms
 cv.addEventListener('pointerdown', e => {
-  if (e.pointerType === 'mouse') { if (e.button === 2) command(e.clientX, e.clientY); return; }
-  down = { x: e.clientX, y: e.clientY, time: performance.now() };
+  cv.setPointerCapture(e.pointerId);
+  if (e.pointerType === 'mouse' && e.button === 2) { command(e.clientX, e.clientY); return; }
+  ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, time: performance.now(), moved: false });
+  if (ptrs.size === 2) {
+    const [a, b] = [...ptrs.values()];
+    pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, zoom: cam.zoom };
+    for (const p of ptrs.values()) p.moved = true;    // kein Tippen mehr aus diesen Fingern
+  }
 });
-cv.addEventListener('pointerup', e => {
-  if (e.pointerType === 'mouse' || !down) return;
-  const tap = Math.hypot(e.clientX - down.x, e.clientY - down.y) < 12 && performance.now() - down.time < 500;
-  if (tap) command(e.clientX, e.clientY);
-  down = null;
+cv.addEventListener('pointermove', e => {
+  const p = ptrs.get(e.pointerId); if (!p) return;
+  const dx = e.clientX - p.x, dy = e.clientY - p.y;
+  p.x = e.clientX; p.y = e.clientY;
+  if (Math.hypot(p.x - p.sx, p.y - p.sy) > 12) p.moved = true;
+  if (pinch && ptrs.size === 2) {
+    const [a, b] = [...ptrs.values()];
+    zoomAt(pinch.zoom * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d, (a.x + b.x) / 2, (a.y + b.y) / 2);
+  } else if (ptrs.size === 1 && p.moved && !following()) {
+    cam.x -= dx / cam.zoom; cam.y -= dy / cam.zoom; clampCam();     // Karte schieben
+  }
 });
+function endPtr(e) {
+  const p = ptrs.get(e.pointerId); if (!p) return;
+  ptrs.delete(e.pointerId);
+  if (ptrs.size < 2) pinch = null;
+  if (e.type !== 'pointerup' || p.moved || performance.now() - p.time > 500) return;
+  if (e.pointerType === 'mouse') leftClick(e.clientX, e.clientY);   // Linksklick: auswählen
+  else command(e.clientX, e.clientY);                              // Tippen: laufen
+}
+cv.addEventListener('pointerup', endPtr);
+cv.addEventListener('pointercancel', endPtr);
+cv.addEventListener('wheel', e => { e.preventDefault(); zoomAt(cam.zoom * Math.pow(1.15, -e.deltaY / 100), e.clientX, e.clientY); }, { passive: false });
+function leftClick(sx, sy) {}
+
 function drawMarker() {
   if (!marker || marker.t <= 0) return;
   const k = marker.t / 0.6;

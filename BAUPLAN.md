@@ -118,7 +118,7 @@ Als Spieler will ich rein- und rauszoomen, damit ich zwischen Übersicht (Strate
 - [ ] Ganz herausgezoomt passt die ganze Karte auf den Bildschirm
 - [ ] Herausgezoomt: Karte mit einem Finger (PC: Maus ziehen) verschieben; hineingezoomt folgt die Kamera dem gewählten Held
 
-Status: offen
+Status: in Arbeit (gebaut, wartet auf Test)
 
 ### Z2 Heldenleiste
 Als Spieler will ich meine Helden als Porträts am Rand sehen und antippen, damit ich direkt zu einem Helden springe.
