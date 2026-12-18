@@ -11,8 +11,19 @@ const RGB = [];               // Palette als RGB, beim ersten Gebrauch umgerechn
 const SUN = (() => { const l = [-0.45, 0.75, 0.5], n = Math.hypot(...l); return l.map(v => v / n); })();
 
 // Dreiecke sammeln: je Ecke x, y, z, r, g, b.
-function Mesh() { this.a = []; }
+// NG1: Mit three.js (gl3.js) rechnet echtes Licht: dann Normalen mitschreiben (this.n) und Farben nicht vorab aufhellen.
+let LIT3 = false;
+const RGBL = [];              // Palette linear (three.js rechnet in linearem Farbraum)
+function Mesh() { this.a = []; if (LIT3) this.n = []; }
 Mesh.prototype.tri = function (p, q, r, col, flat) {
+  if (LIT3) {
+    const ux = q[0] - p[0], uy = q[1] - p[1], uz = q[2] - p[2], vx = r[0] - p[0], vy = r[1] - p[1], vz = r[2] - p[2];
+    let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l;
+    const c = RGBL[col] || (RGBL[col] = rgbOf(PAL[col]).map(v => v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4))), a = this.a;
+    a.push(p[0], p[1], p[2], c[0], c[1], c[2], q[0], q[1], q[2], c[0], c[1], c[2], r[0], r[1], r[2], c[0], c[1], c[2]);
+    this.n.push(nx, ny, nz, nx, ny, nz, nx, ny, nz);
+    return;
+  }
   if (!flat) {           // Flächen-Normale -> hell / mittel / dunkel
     const u = [q[0] - p[0], q[1] - p[1], q[2] - p[2]], v = [r[0] - p[0], r[1] - p[1], r[2] - p[2]];
     let n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];

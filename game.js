@@ -1,7 +1,7 @@
 // Fantasy – Stufe 1. Reines JS + Canvas, kein Build.
 'use strict';
 
-const VERSION = 'v0.63';
+const VERSION = 'v0.64';
 
 // DawnBringer 16 (freie Palette). Index -> Farbe.
 const PAL = ['#140c1c', '#442434', '#30346d', '#4e4a4e', '#854c30', '#346524', '#d04648', '#757161',
@@ -178,7 +178,7 @@ function buildMap() {
 }
 genMap();
 // 3D-Ansicht (gl.js). Ohne WebGL bleibt es bei der 2D-Ansicht.
-R3 = window.initGL ? initGL(document.getElementById('g')) : null;
+R3 = (window.initGL3 && initGL3(document.getElementById('g'))) || (window.initGL ? initGL(document.getElementById('g')) : null);   // NG1: three.js, sonst eigener WebGL-Renderer
 if (R3) { R3.resize(); R3.setWorld(buildWorld()); } else buildMap();
 
 // ---------- Sprites als Code-Daten ----------

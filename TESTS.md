@@ -338,3 +338,12 @@ Stories: FX1, FX2 · Erwartete Version: **v0.63** oder höher
 - [ ] 20.4 Seite nach unten/oben wischen, sodass die Adressleiste ein-/ausfährt → Bild bleibt unverzerrt, Tipp trifft weiter
 - [ ] 20.5 Unten: „Rückruf“ steht über der Versionsnummer, Ausrüstungs-Namen passen in die Kästchen
 - [ ] 20.6 (FX2) Mit Elfen-Held: Haupthaus hat weiße Wände und ein türkises Sechseck-Dach, wirkt nicht mehr platt
+
+## TP21 – Neue Grafik mit three.js (ca. 5 Min, Handy und PC)
+Stories: NG1 · Erwartete Version: **v0.64** oder höher
+- [ ] 21.1 Bild ist scharf (keine groben Pixel mehr in der Welt), Licht weich
+- [ ] 21.2 Figuren, Bäume und Häuser werfen Schatten nach rechts unten; beim Laufen flimmern die Schatten nicht
+- [ ] 21.3 Tippen/Rechtsklick, Zoomen, Minikarte, Strategie-Ansicht und eine Schlacht funktionieren wie vorher
+- [ ] 21.4 Läuft flüssig. Falls es am Anfang kurz ruckelt: nach ca. 10 s sollte es flüssiger werden (Spiel senkt selbst die Qualität)
+- [ ] 21.5 Sag mir, welches Handy du hast und ob die Schatten nach 30 s noch da sind
+

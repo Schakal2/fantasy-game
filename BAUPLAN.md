@@ -811,8 +811,9 @@ Als Spieler will ich ein scharfes Bild mit echtem Licht und Schatten, damit das 
 - [ ] Alles Bisherige läuft weiter: Kamera, Zoom, Tippen, Minikarte, Schlacht; ohne WebGL weiter die 2D-Ansicht
 - [ ] Übergang: bisherige Code-Modelle werden zuerst unverändert in three.js gezeigt, dann Schritt für Schritt ersetzt (NG3/NG4)
 - [ ] Handy: mindestens 30 FPS, Ziel 60 (gemessen)
+- [ ] Wird es ruckelig, senkt das Spiel selbst die Auflösung, dann die Schattenqualität
 
-Status: offen
+Status: in Arbeit (gebaut, wartet auf Test)
 
 ### NG2 Welt per Code mit Texturen
 Als Spieler will ich eine Welt mit scharfen Oberflächen, damit sie wie ein echtes 3D-Spiel aussieht.
@@ -901,10 +902,12 @@ Bauplan-OK von Julian am 2026-12-18. Status je Story steht unten nach dem Bauen.
 - **TP18:** ZF1
 - **TP19:** LM1–LM5
 - **TP20:** FX1, FX2
+- **TP21:** NG1
 
 ---
 
 ## Spätere Stufen (nur Stichworte)
+- **Letzte Stufe – Eigenbau in Assembly (Julian 2026-12-18):** alles von außen (three.js, CC0-Modelle, Blender-Umwandlung) am Ende selbst nachbauen, z. B. als WebAssembly.
 - **Stufe 1b – 3D-Ansicht (entschieden 2026-12-18: echtes 3D per WebGL, wie LoL/Warcraft 3):** schräge Kamera, Low-Poly-Modelle per Code, niedrig aufgelöst gerendert und hochskaliert (Pixel-Look, Palette bleibt), Zoom = Kamera fährt heran. Spiellogik aus Stufe 1 bleibt, nur das Zeichnen wird ersetzt. Größe geschätzt +30–80 KB (70 %).
 - **Stufe 2 – Held wie LoL:** Erfahrung & Level, Items/Inventar, 2–3 Fähigkeiten, mehrere Gegnertypen, Wegsuche (A*), Speichern (`localStorage`).
 - **Stufe 2a – Level und Kapitel wie WoW (entschieden 2026-12-18):** dauerhafte Level mit Speicherstand (XP aus Kills und Quests), Gebiete nach Levelbereich (z. B. Wald 1–5, Sumpf 5–10), Kapitel = Quest-Ketten mit Geschichte und Boss am Ende, Gegner stehen fest in der Welt und tauchen nach einiger Zeit wieder auf. Mechaniken aus dem Survivors-Genre (z. B. *Kingdom Survivors*) dürfen einfließen, das Spiel selbst wird nicht nachgebaut.
