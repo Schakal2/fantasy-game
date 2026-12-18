@@ -450,7 +450,7 @@ Status: in Arbeit (gebaut, wartet auf Test)
 ---
 
 ## Entwicklungsliste (100 Punkte, Stichworte, Reihenfolge = Vorschlag)
-*Stand 2026-12-18: gebaut sind 1–10 (Stufe 1), 16 (W1), 17–33 (3D1–3D5, Wasser-Wellen und Gelenk-Animation vereinfacht), 34–52 (Stufe 2, als Stories W1–P1).*
+*Stand 2026-12-18: gebaut sind 1–10 (Stufe 1), 16 (W1), 17–33 (3D1–3D5, Wasser-Wellen und Gelenk-Animation vereinfacht), 34–52 (Stufe 2, als Stories W1–P1), Kapitel 1 (Q1–Q3, B1, M1) und Individualisierung (E1–E5, Stufe 2b). Alles ab TP5 wartet auf Julians Test.*
 *Nur Stufe 1 ist als Stories ausformuliert. Alles ab Punkt 11 wird erst zur Story, wenn die Stufe dran ist.*
 
 **Stufe 1 – Rest (TP4)**

@@ -182,3 +182,23 @@ Erwartete Version unten in der Mitte: **v0.37**
 - [ ] 7.10 (Q3) Mitten in einer Quest neu laden → gleiche Quest und gleicher Zähler; „Spielstand löschen“ setzt Kapitel, Level und Gold zurück
 
 **Bekannte Grenzen (kein Fehler):** Grukk hat nach dem Neuladen wieder volles Leben (wie ein Boss-Reset in WoW). Mit Level 1 allein ist Grukk kaum zu schaffen – gewollt.
+
+## TP8 – Individualisierung (ca. 10 Min)
+Stories: E1, E2, E3, E4, E5
+URL: https://schakal2.github.io/fantasy-game/
+Erwartete Version unten in der Mitte: **v0.42**
+Tipp: Für einen frischen Start einmal „Spielstand löschen“ (Zahnrad) – dann öffnet sich der Editor.
+
+**Auf dem Handy**
+- [ ] 8.1 (E2) Beim ersten Start öffnet sich „Held anpassen – Held 1 von 2“; nach „Fertig“ kommt Held 2, danach das Spiel
+- [ ] 8.2 (E2) Rasse wechseln → Figur ändert sich sofort: Zwerg klein, breit, mit Bart · Elf groß mit spitzen Ohren · Ork grün mit Hauern
+- [ ] 8.3 (E2) Farbe, Kopf (Helm, Haare, Kapuze) und Bart ändern die Figur sofort; Textzeile zeigt den Rassen-Vorteil
+- [ ] 8.4 (E1) Klasse Jäger: schießt Pfeile aus Abstand · Magier: Feuerkugeln, W friert Gegner ein (hellblau) · Krieger: Nahkampf
+- [ ] 8.5 (E2) Knopf „Held“ über dem Inventar öffnet den Editor jederzeit; nach Neuladen ist alles noch so wie gewählt
+- [ ] 8.6 (E3) Knopf „Talente“: gelbe Zahl = freie Punkte (1 pro Level ab Level 2); Talent antippen → Wirkung, nochmal → Punkt gesetzt
+- [ ] 8.7 (E3) Untere Reihen sind gesperrt, bis 2/4/6 Punkte im Ast stecken; „Zurücksetzen“ gibt alle Punkte zurück (kostenlos)
+- [ ] 8.8 (E4) Beim Händler Kettenhemd → Schulterplatten, Stiefel → Stiefel, Langschwert → Waffe blinkt hell
+- [ ] 8.9 (E5) Farben Gold und Weiß und Kopf „Grukk“ haben ein Schloss; antippen zeigt „ab Level 5“ bzw. „nach Kapitel 1“
+- [ ] 8.10 (E5) Ab Level 5 ist Gold wählbar; nach Kapitel 1 Weiß und Grukks Helm (rot mit Hörnern)
+
+**Bekannte Grenzen (kein Fehler):** Das kleine Porträt oben links zeigt nur die Farbe, nicht Rasse und Kopf. Ein Klassenwechsel setzt die Talente zurück.
