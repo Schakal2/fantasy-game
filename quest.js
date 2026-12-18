@@ -1,0 +1,159 @@
+// Fantasy – Stufe 2a: Kapitel 1 wie WoW (Questgeber, Quest-Kette, Anzeige, Boss, Minikarte).
+// Wird nach rpg.js geladen.
+'use strict';
+
+// ---------- Figuren mit Aufträgen ----------
+const npc = (kind, x, y, name) => ({ kind, x, y, name, hp: 1, maxHp: 1, face: 1, swing: 0, anim: 0, rd: Math.PI / 2, st: { range: 0 } });
+const captain = npc('captain', CAMP[0] + 22, CAMP[1] - 6, 'Hauptmann');
+// Späher: auf Gras ca. 18 Kacheln vom Lager entfernt, Richtung der Ork-Lager.
+const scout = (() => {
+  const far = enemies.filter(e => e.kind === 'orc' && e !== orc)[0] || orc;
+  const a = Math.atan2(far.y - CAMP[1], far.x - CAMP[0]);
+  const [x, y] = findTile(GRASS, Math.round((CAMP[0] + Math.cos(a) * 15 * T) / T), Math.round((CAMP[1] + Math.sin(a) * 15 * T) / T));
+  return npc('scout', x, y, 'Späher Rokk');
+})();
+const NPCS = [captain, scout];
+const NPC_R = 40;                       // so nah muss man stehen, um zu reden
+
+// ---------- Quest-Kette Kapitel 1 ----------
+// type: kill = Gegner besiegen, collect = Beute sammeln, bring = Botschaft zu einer Figur bringen
+const QUESTS = [
+  { title: 'Wolfsplage', giver: captain, back: captain, type: 'kill', kind: 'wolf', need: 4, label: 'Wölfe',
+    text: 'Kapitel 1 – Schatten über dem Lager.\n\nSeit Tagen schleichen Wölfe um unser Feuer. Bevor wir uns um Größeres kümmern: Erlegt 4 Wölfe.',
+    done: 'Gut gemacht! Doch die Wölfe waren nur der Anfang …', xp: 60, gold: 20 },
+  { title: 'Goblin-Bögen', giver: captain, back: captain, type: 'collect', kind: 'goblin', need: 3, label: 'Goblin-Bögen', chance: 0.6,
+    text: 'Goblins schießen auf unsere Leute. Bringt mir 3 ihrer Bögen, damit wir sehen, wer sie bewaffnet.',
+    done: 'Orkisches Holz! Die Goblins arbeiten für die Orks. Nehmt diesen Trank.', xp: 100, gold: 30, reward: 'potion' },
+  { title: 'Botschaft an den Späher', giver: captain, back: scout, type: 'bring', need: 1, label: 'Zum Späher',
+    text: 'Unser Späher Rokk beobachtet die Orks. Bringt ihm diese Botschaft. Er steht dort, wo die Minikarte den gelben Punkt zeigt.',
+    done: 'Eine Botschaft vom Hauptmann? Gut. Ich habe schlimme Neuigkeiten …', xp: 120, gold: 10 },
+];
+const Q = { i: 0, st: 'avail', prog: 0 };    // aktuelle Quest, Zustand: avail / active / ready / done
+const cur = () => QUESTS[Q.i];
+let dialog = null;                            // offenes Fenster {title, text, btn, act}
+
+function talk(n) {
+  const q = cur();
+  if (!q) return openDialog(n.name, 'Danke, Held. Kapitel 1 ist geschafft – mehr Abenteuer folgen.', 'OK');
+  if (Q.st === 'avail' && q.giver === n) return openDialog(q.title, q.text, 'Annehmen', accept);
+  if (Q.st === 'ready' && q.back === n) return openDialog(q.title, q.done + '\n\nBelohnung: ' + rewardText(q), 'Abgeben', turnIn);
+  if (Q.st === 'active' && q.giver === n) return openDialog(q.title, q.text, 'OK');
+  openDialog(n.name, n === scout ? 'Pst! Die Orks dürfen mich nicht hören.' : 'Haltet die Augen offen.', 'OK');
+}
+const rewardText = q => [q.xp + ' EP', q.gold ? q.gold + ' Gold' : '', q.reward ? ITEMS[q.reward].name : ''].filter(Boolean).join(', ');
+function accept() {
+  Q.st = cur().type === 'bring' ? 'ready' : 'active'; Q.prog = 0;
+  if (cur().onAccept) cur().onAccept();
+  sfx('win');
+}
+function turnIn() {
+  const q = cur();
+  for (const h of heroes) gainXp(h, q.xp);
+  gold += q.gold;
+  if (q.reward) give(sel, q.reward);
+  Q.i++; Q.prog = 0; Q.st = 'avail';
+  if (q.last) banner = 4;
+  sfx('win');
+}
+// Fortschritt durch besiegte Gegner (wird von onKill in rpg.js aufgerufen).
+function questKill(e) {
+  const q = cur();
+  if (!q || Q.st !== 'active' || e.kind !== q.kind) return;
+  if (q.type === 'collect' && Math.random() > q.chance) return;
+  Q.prog++;
+  floats.push({ x: e.x, y: e.y, h: 40, t: 1.4, txt: q.label + ' ' + Q.prog + '/' + q.need, c: 14 });
+  if (Q.prog >= q.need) { Q.st = 'ready'; sfx('win'); }
+}
+
+// ---------- Fenster ----------
+function openDialog(title, text, btn, act) { dialog = { title, text, btn, act }; }
+const DLG_W = 280;
+function wrap(text, w) {                       // Text in Zeilen umbrechen
+  g.font = '13px monospace';
+  const out = [];
+  for (const para of text.split('\n')) {
+    let line = '';
+    for (const word of para.split(' ')) {
+      const t = line ? line + ' ' + word : word;
+      if (g.measureText(t).width > w && line) { out.push(line); line = word; } else line = t;
+    }
+    out.push(line);
+  }
+  return out;
+}
+const dlgBox = () => { const n = wrap(dialog.text, DLG_W - 28).length, h = 50 + n * 17 + 56; return [(W - DLG_W) / 2, (H - h) / 2, DLG_W, h]; };
+function drawDialog() {
+  if (!dialog) return;
+  g.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const [x, y, w, h] = dlgBox(), lines = wrap(dialog.text, w - 28);
+  g.fillStyle = PAL[0]; g.fillRect(x - 2, y - 2, w + 4, h + 4);
+  g.fillStyle = PAL[2]; g.fillRect(x, y, w, h);
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = PAL[14]; g.font = 'bold 16px monospace';
+  g.fillText(dialog.title, x + w / 2, y + 22);
+  g.textAlign = 'left'; g.fillStyle = PAL[15]; g.font = '13px monospace';
+  lines.forEach((l, i) => g.fillText(l, x + 14, y + 50 + i * 17));
+  g.textAlign = 'center'; g.fillStyle = PAL[dialog.act ? 11 : 3]; g.fillRect(x + w / 2 - 60, y + h - 42, 120, 30);
+  g.fillStyle = dialog.act ? PAL[0] : PAL[15]; g.font = 'bold 14px monospace'; g.fillText(dialog.btn, x + w / 2, y + h - 27);
+}
+function dialogTap(sx, sy) {
+  const [x, y, w, h] = dlgBox();
+  if (sx >= x + w / 2 - 60 && sx < x + w / 2 + 60 && sy >= y + h - 42 && sy < y + h - 12 && dialog.act) dialog.act();
+  dialog = null;                              // jeder Tipp schließt das Fenster
+}
+
+// ---------- Anzeige oben: Auftrag und Fortschritt (Q2) ----------
+const trackBox = () => [W / 2 - 100, 36, 200, 22];
+function trackText() {
+  const q = cur();
+  if (!q) return 'Kapitel 1 geschafft';
+  if (Q.st === 'avail') return '! ' + q.giver.name;
+  if (Q.st === 'ready') return '? ' + q.title + ' → ' + q.back.name;
+  return q.title + ' ' + Q.prog + '/' + q.need;
+}
+function drawTrack() {
+  const [x, y, w, h] = trackBox();
+  g.font = '12px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  const t = trackText(), tw = Math.min(W - 120, g.measureText(t).width + 16);
+  g.fillStyle = 'rgba(20,12,28,.7)'; g.fillRect(W / 2 - tw / 2, y, tw, h);
+  g.fillStyle = PAL[Q.st === 'ready' ? 14 : 15]; g.fillText(t, W / 2, y + h / 2 + 1);
+}
+const inTrack = (sx, sy) => { const [x, y, w, h] = trackBox(); return sx >= x && sx < x + w && sy >= y && sy < y + h; };
+
+// ---------- Haken (von rpg.js / game.js aufgerufen) ----------
+let banner = 0;                               // „Kapitel abgeschlossen“-Einblendung (s)
+const npcAt = (n, wx, wy) => Math.abs(wx - n.x) < 10 && wy > n.y - 22 && wy < n.y + 5;
+function questCommand(wx, wy) {
+  const n = NPCS.find(n => npcAt(n, wx, wy));
+  if (!n) return false;
+  if (dist(sel, n) <= NPC_R) talk(n);
+  else { sel.target = null; sel.tx = n.x; sel.ty = n.y + 8; sel.pathKey = null; sel.wantNpc = n; }
+  return true;
+}
+function questDown(sx, sy) {
+  if (dialog) { dialogTap(sx, sy); return true; }
+  if (inTrack(sx, sy)) { const q = cur(); if (q) openDialog(q.title, q.text, 'OK'); return true; }
+  return false;
+}
+function updateQuest(dt) {
+  if (sel.wantNpc && sel.tx === null) { const n = sel.wantNpc; sel.wantNpc = null; if (dist(sel, n) <= NPC_R + 8) talk(n); }
+  banner = Math.max(0, banner - dt);
+}
+function questMesh(m) { for (const n of NPCS) unitMesh(m, n, [9, 1]); }
+function drawQuest() {
+  g.setTransform(DPR, 0, 0, DPR, 0, 0);
+  if (R3) for (const n of NPCS) {             // Name und ! / ? über den Figuren
+    const [sx, sy] = toScreen(n.x, n.y, 30), q = cur();
+    const mark = q && Q.st === 'avail' && q.giver === n ? '!' : q && Q.st === 'ready' && q.back === n ? '?' : '';
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = '11px monospace'; g.fillStyle = PAL[0]; g.fillText(n.name, sx + 1, sy + 1); g.fillStyle = PAL[15]; g.fillText(n.name, sx, sy);
+    if (mark) { g.font = 'bold 26px monospace'; g.fillStyle = PAL[0]; g.fillText(mark, sx + 2, sy - 20); g.fillStyle = PAL[14]; g.fillText(mark, sx, sy - 22); }
+  }
+  drawTrack();
+  if (banner > 0) {
+    g.globalAlpha = Math.min(1, banner); g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = 'bold ' + Math.round(Math.min(W, H) / 13) + 'px monospace';
+    g.fillStyle = PAL[0]; g.fillText('Kapitel 1 abgeschlossen', W / 2 + 2, H / 3 + 2);
+    g.fillStyle = PAL[14]; g.fillText('Kapitel 1 abgeschlossen', W / 2, H / 3);
+    g.globalAlpha = 1;
+  }
+}

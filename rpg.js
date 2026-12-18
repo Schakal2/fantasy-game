@@ -24,6 +24,7 @@ function onKill(e) {
   for (const h of heroes) if (h.hp > 0 && dist(h, e) < XP_R) gainXp(h, e.st.xp);
   gold += e.st.gold;
   floats.push({ x: e.x, y: e.y, h: 14, t: 1, txt: '+' + e.st.gold + ' Gold', c: 14 });
+  questKill(e);                                    // Quest-Fortschritt (quest.js)
   if (Math.random() < DROP) loot.push({ x: e.x, y: e.y, id: DROPS[(Math.random() * DROPS.length) | 0], t: LOOT_TIME });
 }
 function gainXp(h, n) {
@@ -128,6 +129,7 @@ window.addEventListener('keydown', e => { const k = e.key.toUpperCase(); if (KEY
 // Fingerdruck auf einen Knopf: sofort auslösen (zählt nicht als Tippen/Zoom, Joystick läuft weiter).
 function rpgDown(sx, sy) {
   if (shopOpen) { shopTap(sx, sy); return true; }   // offener Laden schluckt alle Tipps
+  if (questDown(sx, sy)) return true;               // Quest-Fenster / Quest-Anzeige
   const s = slotAt(sx, sy);
   if (s >= 0) { useItem(sel, s); return true; }
   const i = btnAt(sx, sy);
@@ -184,6 +186,7 @@ let shopOpen = false;
 const SHOP_R = 40;                                   // so nah muss der Held am Händler stehen
 // Tipp in die Welt: Händler? -> hinlaufen bzw. Laden öffnen. true = Tipp verbraucht.
 function rpgCommand(wx, wy) {
+  if (questCommand(wx, wy)) return true;            // Questgeber (quest.js)
   if (!(Math.abs(wx - merchant.x) < 10 && wy > merchant.y - 22 && wy < merchant.y + 5)) return false;
   if (dist(sel, merchant) <= SHOP_R) shopOpen = true;
   else { sel.target = null; sel.tx = merchant.x; sel.ty = merchant.y + 8; sel.wantShop = true; }
@@ -277,6 +280,7 @@ function updateRpg(dt) {
   for (const h of heroes) { h.lvlFx = Math.max(0, (h.lvlFx || 0) - dt); updateSkills(h, dt); }
   for (let i = rings.length - 1; i >= 0; i--) if ((rings[i].t -= dt) <= 0) rings.splice(i, 1);
   updateLoot(dt);
+  updateQuest(dt);
   if ((saveT -= dt) <= 0) { saveT = 2; saveGame(); }
   if (sel.wantShop && sel.tx === null) { sel.wantShop = false; if (dist(sel, merchant) <= SHOP_R + 8) shopOpen = true; }
   if (shopOpen && dist(sel, merchant) > SHOP_R + 20) shopOpen = false;
@@ -285,6 +289,7 @@ function updateRpg(dt) {
 function rpgMesh(m) {
   const t = performance.now() / 1000;
   unitMesh(m, merchant, [9, 1]);
+  questMesh(m);
   for (const l of loot) {                          // Truhe: Kasten, Deckel, goldenes Schloss
     m.box(l.x - 4, 0, l.y - 3, l.x + 4, 4, l.y + 3, 4);
     m.box(l.x - 4.3, 4, l.y - 3.3, l.x + 4.3, 6, l.y + 3.3, 9);

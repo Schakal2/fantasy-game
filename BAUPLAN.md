@@ -339,6 +339,47 @@ Status: in Arbeit (gebaut, wartet auf Test)
 
 ---
 
+## Epic 9 – Stufe 2a: Kapitel 1 wie WoW
+*Freigegeben 2026-12-18 („Bau alles“). Kapitel = Quest-Kette mit Geschichte und Boss. Größere Welt / zweites Gebiet (Punkte 59–61) kommen später, weil die Karte dafür umgebaut werden muss.*
+
+### Q1 Questgeber und Quest-Kette
+Als Spieler will ich Aufträge von Figuren im Lager bekommen, damit ich ein Ziel habe.
+- [ ] Hauptmann im Lager mit gelbem „!“ (Auftrag da) bzw. „?“ (abgeben)
+- [ ] Antippen → Fenster mit Geschichte, „Annehmen“ / „Abgeben“; Belohnung: Erfahrung, Gold, Gegenstand
+- [ ] Drei Quest-Arten: besiegen (Wölfe), sammeln (Goblin-Bögen), bringen (Botschaft an den Späher)
+
+Status: in Arbeit (gebaut, wartet auf Test)
+
+### Q2 Quest-Anzeige
+Als Spieler will ich jederzeit sehen, was mein Auftrag ist, damit ich nicht suchen muss.
+- [ ] Oben in der Mitte: Auftrag und Fortschritt (z. B. „Wolfsplage 2/4“)
+- [ ] Antippen → Auftragstext noch einmal lesen
+
+Status: in Arbeit (gebaut, wartet auf Test)
+
+### B1 Kapitel-Boss
+Als Spieler will ich am Ende des Kapitels einen starken Boss besiegen, damit das Kapitel einen Höhepunkt hat.
+- [ ] Orkhäuptling Grukk erscheint mit der letzten Quest weit weg vom Lager
+- [ ] Er stampft alle paar Sekunden: roter Ring warnt 1 s vorher, wer drinsteht, nimmt Schaden (ausweichen!)
+- [ ] Nach dem Sieg: zurück zum Hauptmann → „Kapitel 1 abgeschlossen“
+
+Status: offen
+
+### M1 Minikarte
+Als Spieler will ich eine kleine Karte sehen, damit ich mich zurechtfinde.
+- [ ] Oben rechts unter den Knöpfen: Karte mit Helden, Gegnern, Lager und Quest-Ziel
+- [ ] Antippen → gewählter Held läuft dorthin
+
+Status: offen
+
+### Q3 Quest speichern
+Als Spieler will ich, dass mein Quest-Fortschritt bleibt, damit ich das Kapitel über mehrere Tage spielen kann.
+- [ ] Nach Neuladen: gleiche Quest, gleicher Fortschritt; „Spielstand löschen“ setzt auch das Kapitel zurück
+
+Status: offen
+
+---
+
 ## Testpakete (je ≤ 10 Min, Details in TESTS.md)
 - **TP1:** G0.1, K1, H1, S1, K2, K3
 - **TP2:** H2, H3, Z1, Z2, Z3
@@ -347,6 +388,7 @@ Status: in Arbeit (gebaut, wartet auf Test)
 - **TP4:** V1, V2, A1, A2
 - **TP5:** 3D1–3D5
 - **TP6:** W1, G1, G2, L1, F1, I1, P1
+- **TP7:** Q1, Q2, B1, M1, Q3
 
 ---
 

@@ -1,7 +1,7 @@
 // Fantasy – Stufe 1. Reines JS + Canvas, kein Build.
 'use strict';
 
-const VERSION = 'v0.33';
+const VERSION = 'v0.34';
 
 // DawnBringer 16 (freie Palette). Index -> Farbe.
 const PAL = ['#140c1c', '#442434', '#30346d', '#4e4a4e', '#854c30', '#346524', '#d04648', '#757161',
@@ -332,12 +332,14 @@ const alive = () => [...heroes, ...enemies].filter(u => u.hp > 0);
 function drawUI() {
   drawBar();
   drawRpg();
+  drawQuest();
   drawMute();
   drawGear();
   drawFloats();
   drawJoy();
   drawVersion();
   if (shopOpen) drawShop();                   // Laden-Fenster (rpg.js) liegt über allem
+  drawDialog();                               // Quest-Fenster (quest.js)
 }
 // 3D: Welt per WebGL, darüber diese Leinwand durchsichtig für Figuren (vorerst 2D-Bilder), Balken, Knöpfe.
 function draw3d() {
