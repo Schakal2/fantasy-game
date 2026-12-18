@@ -18,8 +18,13 @@ const BTYPES = {
   tower:    { name: 'Turm', w: 1, h: 1, hp: 600, time: 20, cost: { wood: 80, gold: 60 }, info: 'schießt auf Gegner' },
 };
 const BUILDABLE = ['farm', 'barracks', 'tower'];
-// at = Gebäude, das die Einheit ausbildet. army.js trägt Soldaten nach.
-const UNITS = { worker: { name: 'Arbeiter', hp: 60, speed: 44, dmg: 3, range: 14, cd: 1.2, cost: { food: 50 }, time: 10, at: 'hall' } };
+// at = Gebäude, das die Einheit ausbildet.
+const UNITS = {
+  worker:  { name: 'Arbeiter', hp: 60, speed: 44, dmg: 3, range: 14, cd: 1.2, cost: { food: 50 }, time: 10, at: 'hall' },
+  // Armee (AR1): Kaserne
+  soldier: { name: 'Fußsoldat', hp: 170, speed: 42, dmg: 11, range: 16, cd: 1.0, cost: { food: 60, gold: 20 }, time: 12, at: 'barracks' },
+  archer:  { name: 'Bogenschütze', hp: 90, speed: 44, dmg: 9, range: 60, cd: 1.3, cost: { food: 50, wood: 30 }, time: 12, at: 'barracks' },
+};
 const GATHER = { time: 4, carry: 10 };      // 4 s arbeiten, 10 tragen
 const TOWER = { range: 80, dmg: 12, cd: 1.2 };
 const popCap = () => Math.min(50, 5 + 5 * structures.filter(b => b.type === 'farm' && b.built >= 1).length);

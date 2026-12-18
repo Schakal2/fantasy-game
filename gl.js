@@ -194,6 +194,8 @@ const MODEL = {
   scout:    { s: 1.15, skin: 12, hat: 5, body: 5, legs: 4, arms: 5, blade: 4, grip: 4, weapon: 'bow', hp: 24 },
   witch:    { s: 1.7, skin: 11, hat: 1, body: 1, legs: 0, arms: 11, blade: 4, grip: 4, weapon: 'staff', orb: 11, hp: 32 },
   ilsa:     { s: 1.2, skin: 12, hat: 8, body: 8, legs: 2, arms: 8, blade: 4, grip: 4, weapon: 'bow', hp: 25 },
+  soldier:  { s: 1.1, skin: 12, hat: 7, body: 8, legs: 2, arms: 8, blade: 15, grip: 4, weapon: 'sword', hp: 22 },
+  archer:   { s: 1.05, skin: 12, hat: 5, body: 5, legs: 4, arms: 5, blade: 4, grip: 4, weapon: 'bow', hp: 21 },
   worker:   { s: 1.0, skin: 12, hat: 9, body: 4, legs: 3, arms: 12, blade: 7, grip: 4, weapon: 'axe', hp: 20 },
   merchant: { s: 1.2, skin: 12, hat: 9, body: 2, legs: 2, arms: 2, blade: 4, grip: 4, weapon: 'none', hp: 26 },
 };

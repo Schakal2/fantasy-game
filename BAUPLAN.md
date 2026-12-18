@@ -523,21 +523,21 @@ Als Spieler will ich Soldaten ausbilden, damit ich nicht allein kämpfe.
 - [ ] Kaserne antippen → Fußsoldat (Nahrung + Gold) oder Bogenschütze (Nahrung + Holz)
 - [ ] Einheiten-Grenze 5 + 5 pro Bauernhof
 
-Status: offen
+Status: in Arbeit (gebaut, wartet auf Test)
 
 ### AR2 Mehrfachauswahl und Gruppenbefehle
 Als Spieler will ich mehrere Einheiten auf einmal steuern, damit Armeen handhabbar sind.
 - [ ] PC: Rahmen ziehen mit linker Maustaste · Handy: Knopf „Armee“ wählt alle Soldaten
 - [ ] Befehl an die Gruppe: Laufen in Formation (Raster), Angriff auf ein Ziel
 
-Status: offen
+Status: in Arbeit (gebaut, wartet auf Test)
 
 ### AR3 Ork-Festung
 Als Spieler will ich eine gegnerische Basis besiegen, damit die Armee ein Ziel hat.
 - [ ] Ork-Festung im Sumpf mit Haupthaus und Kaserne; bildet Orks aus und greift alle paar Minuten die Basis an
 - [ ] Haupthaus der Orks zerstört → „Sieg“; wird gespeichert
 
-Status: offen
+Status: in Arbeit (gebaut, wartet auf Test)
 
 ---
 

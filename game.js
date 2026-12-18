@@ -1,7 +1,7 @@
 // Fantasy – Stufe 1. Reines JS + Canvas, kein Build.
 'use strict';
 
-const VERSION = 'v0.50';
+const VERSION = 'v0.51';
 
 // DawnBringer 16 (freie Palette). Index -> Farbe.
 const PAL = ['#140c1c', '#442434', '#30346d', '#4e4a4e', '#854c30', '#346524', '#d04648', '#757161',
@@ -47,7 +47,7 @@ const T = 16;                 // Kachelgröße in Welt-Pixeln
 // Haken für spätere Dateien (Werte, Wirtschaft, Armeen): jede Datei trägt ihre Funktionen ein.
 // update(dt) · mesh(m) · ui() Anzeige · top() Fenster ganz oben · down(sx, sy) Tipp auf Knöpfe/Fenster → true = verbraucht
 // cmd(wx, wy, sx, sy) Befehl auf die Welt → true = verbraucht · left(wx, wy) PC-Linksklick → true = verbraucht
-const HOOKS = { update: [], mesh: [], ui: [], top: [], down: [], cmd: [], left: [] };
+const HOOKS = { update: [], mesh: [], ui: [], top: [], down: [], cmd: [], left: [], box: [] };   // box(x0, y0, x1, y1) = PC-Auswahlrahmen (Bildschirm)
 const runHooks = (k, ...a) => { for (const f of HOOKS[k]) if (f(...a)) return true; return false; };
 const MW = 96, MH = 48;       // Weltgröße in Kacheln (WE1): Westen Wald, Osten Sumpf
 const FW = 48;                // Breite des Waldes (Kapitel 1); dahinter Fluss und Sumpf
@@ -272,6 +272,7 @@ const orc = makeEnemy('orc', ...findTile(GRASS, (FW >> 1) + 6, (MH >> 1) + 4));
 const enemies = [orc];
 const allies = [];         // eigene Einheiten (Arbeiter, Soldaten) – econ.js / army.js
 const structures = [];     // eigene Gebäude (Ziel für Gegner) – econ.js
+const foeStructs = [];     // Gebäude der Orks (Ziel für Helden und Soldaten) – army.js
 // Gegner-Lager per Seed: je weiter vom Lager, desto stärker (wie Gebiete nach Level in WoW).
 (function placeCamps() {
   const camps = [[orc.x, orc.y]], far = (x, y, d) => camps.every(([a, b]) => Math.hypot(a - x, b - y) > d * T);
@@ -477,8 +478,8 @@ function fight(u, dt) {
   const t = u.target;
   if (!t) return;
   if (t.hp <= 0 || u.jx || u.jy) { u.target = null; return; }   // tot oder Spieler steuert per Joystick
-  const d = Math.hypot(t.x - u.x, t.y - u.y);
-  if (d > (u.range || u.st.range)) { u.tx = t.x; u.ty = t.y; return; }
+  const d = Math.hypot(t.x - u.x, t.y - u.y) - (t.r || 0);         // Gebäude: Abstand zum Rand
+  if (d > (u.range || u.st.range)) { u.tx = t.x; u.ty = t.r ? t.y + t.r + 6 : t.y; return; }
   u.tx = u.ty = null;
   u.face = t.x < u.x ? -1 : 1;
   if (u.cool <= 0) { heroAttack(u, t); u.cool = u.acd || u.st.cd; u.swing = 0.12; }   // Klasse: Nah- oder Fernkampf (rpg.js)
@@ -490,6 +491,7 @@ function guard(e, dt) {
   e.cool -= dt; e.swing -= dt;
   if (e.hp <= 0) { if ((e.respawn -= dt) <= 0) respawnEnemy(e); return; }
   if (e.frozen > 0) { e.frozen -= dt; e.tx = e.ty = null; return; }   // eingefroren (Frostnova)
+  if (e.ai) return e.ai(e, dt);              // eigenes Verhalten (Ork-Angriffswellen, army.js)
   const hd = Math.hypot(e.x - e.home[0], e.y - e.home[1]);
   if (e.back) {
     e.hp = Math.min(e.maxHp, e.hp + e.maxHp * 0.5 * dt);
@@ -701,7 +703,8 @@ function command(sx, sy) {
   marker = { x: wx, y: wy, t: 0.6 };
 }
 // Gegner unter einem Weltpunkt (großzügig, damit der Finger trifft).
-const enemyAt = (wx, wy) => enemies.find(u => u.hp > 0 && Math.abs(wx - u.x) < 10 && wy > u.y - Math.max(18, MODEL[u.kind].hp - 6) && wy < u.y + 4);
+const enemyAt = (wx, wy) => enemies.find(u => u.hp > 0 && Math.abs(wx - u.x) < 10 && wy > u.y - Math.max(18, MODEL[u.kind].hp - 6) && wy < u.y + 4)
+  || foeStructs.find(b => b.hp > 0 && Math.abs(wx - b.x) < b.r + 2 && wy > b.y - b.r - 20 && wy < b.y + b.r + 3);
 // Steuerung auf dem Handy: 'tap' = zum Punkt laufen, 'joy' = Daumen-Joystick (gespeichert).
 let ctrl = localStorage.getItem('ctrl') || 'tap';
 // Joystick: Kreis an der Berührungsstelle; Abstand Daumen–Mitte bestimmt das Tempo.
@@ -727,6 +730,7 @@ function drawJoy() {
 }
 // Finger/Maus verfolgen: Tippen, Wischen (Karte schieben) und Zwei-Finger-Zoom unterscheiden.
 const ptrs = new Map();   // pointerId -> {x, y, sx, sy, time, moved}
+let dragBox = null;       // PC-Auswahlrahmen [x0, y0, x1, y1] (Bildschirm)
 let pinch = null;         // {d, zoom} beim Start des Zwei-Finger-Zooms
 cv.addEventListener('pointerdown', e => {
   cv.setPointerCapture(e.pointerId);
@@ -734,7 +738,8 @@ cv.addEventListener('pointerdown', e => {
   if (!menuOpen && runHooks('down', e.clientX, e.clientY)) return;   // Fenster/Knöpfe späterer Dateien
   if (rpgDown(e.clientX, e.clientY)) return;     // Fähigkeits-Knöpfe, Inventar, Laden (rpg.js)
   if (e.pointerType === 'mouse' && e.button === 2) { if (!inUI(e.clientX, e.clientY)) command(e.clientX, e.clientY); return; }
-  ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, time: performance.now(), moved: false });
+  ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, time: performance.now(), moved: false,
+    box: e.pointerType === 'mouse' && e.button === 0 && !inUI(e.clientX, e.clientY) });   // PC: linke Taste ziehen = Auswahlrahmen
   if (ptrs.size === 2) {
     const [a, b] = [...ptrs.values()];
     pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, zoom: cam.zoom };
@@ -753,6 +758,8 @@ cv.addEventListener('pointermove', e => {
     const [a, b] = [...ptrs.values()];
     zoomAt(pinch.zoom * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d, (a.x + b.x) / 2, (a.y + b.y) / 2);
     for (const q of ptrs.values()) { q.lx = q.x; q.ly = q.y; }
+  } else if (p.box) {
+    if (p.moved) dragBox = [p.sx, p.sy, p.x, p.y];
   } else if (ptrs.size === 1 && p.moved && !following()) {
     const [ax, ay] = toWorld(p.lx ?? p.sx, p.ly ?? p.sy), [bx, by] = toWorld(p.x, p.y);
     cam.x += ax - bx; cam.y += ay - by; clampCam();                  // Karte schieben: Boden klebt am Finger (ab Berührungspunkt)
@@ -764,6 +771,7 @@ function endPtr(e) {
   ptrs.delete(e.pointerId);
   if (ptrs.size < 2) pinch = null;
   if (joy && joy.id === e.pointerId) { joy = null; if (p.moved) return; }   // ohne Ziehen war es ein Tipp (z. B. auf den Ork)
+  if (dragBox) { const b = dragBox; dragBox = null; runHooks('box', Math.min(b[0], b[2]), Math.min(b[1], b[3]), Math.max(b[0], b[2]), Math.max(b[1], b[3])); return; }
   if (e.type !== 'pointerup' || p.moved || performance.now() - p.time > 500) return;
   if (uiHit(e.clientX, e.clientY)) return;                          // Zahnrad / Menü
   if (barHit(e.clientX, e.clientY)) return;                         // Heldenleiste
