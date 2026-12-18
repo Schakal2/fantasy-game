@@ -98,3 +98,21 @@ Steuerung im Zahnrad auf **Tippen** stellen.
 - [ ] 3.10 Rechtsklick auf den Ork → Held greift an
 
 **Bekannte Grenzen (kein Fehler):** keine Wegsuche – steht Fels/Wasser zwischen Held und Ork, bleibt der Held davor stehen. Treffer-Effekte und Sound kommen in TP4. Werte (Held 100 Leben/10 Schaden, Ork 150 Leben/12 Schaden pro Sekunde) stehen in `STATS` im Code: allein verliert man, zu zweit gewinnt man knapp.
+
+## TP4 – Look, Treffer, Ton (ca. 5 Min)
+Stories: V1, V2, A1, A2
+URL: https://schakal2.github.io/fantasy-game/
+Erwartete Version unten rechts: **v0.22**
+**Handy nicht auf lautlos** stellen.
+
+**Auf dem Handy**
+- [ ] 4.1 (V1) Alles wirkt farblich wie aus einem Guss – keine Farbe „fällt raus“ (Prüfung im Code: `tools/check.sh` meldet nur Palettenfarben, keine Bilddateien)
+- [ ] 4.2 Vor dem ersten Tipp: Stille. Erster Tipp irgendwo → kurze Chip-Melodie mit Bass startet, wiederholt sich nach ca. 16 s
+- [ ] 4.3 (V2) Ork angreifen → Ork blitzt bei jedem Schlag kurz **weiß**, weiße „-10“ steigt auf und verblasst
+- [ ] 4.4 Ork schlägt zurück → Held blitzt weiß, **rote** „-12“ steigt auf
+- [ ] 4.5 (A1) Jeder eigene Schlag macht ein kurzes Zischen, jeder Treffer am Helden ein tiefes Knurren
+- [ ] 4.6 Niederlage → fallender Ton; zu zweit gewinnen → steigender Sieg-Ton
+- [ ] 4.7 (A2) Lautsprecher-Knopf unter dem Zahnrad antippen → rotes Kreuz, alles still (Musik und Effekte); nochmal → Wellen, Ton wieder da
+- [ ] 4.8 Der Knopf bewegt den Held nicht und funktioniert auch auf dem „Sieg“/„Niederlage“-Bild
+
+**Bekannte Grenzen (kein Fehler):** „Stumm“ wird nicht gespeichert (stand nicht in der Story) – nach Neuladen ist der Ton wieder an. Musik pausiert, wenn der Tab im Hintergrund ist. Klingt die Musik schief oder nervig: sag Bescheid, Noten sind eine Zeile im Code.

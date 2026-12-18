@@ -227,7 +227,7 @@ Als Spieler will ich eine kurze Chiptune-Melodie im Tracker-Stil hören und absc
 - [ ] 8-Takt-Loop läuft nach erstem Tipp
 - [ ] Knopf in der Ecke schaltet Ton an/aus
 
-Status: offen
+Status: in Arbeit (gebaut, wartet auf Test)
 
 ---
 

@@ -1,7 +1,7 @@
 // Fantasy – Stufe 1. Reines JS + Canvas, kein Build.
 'use strict';
 
-const VERSION = 'v0.21';
+const VERSION = 'v0.22';
 
 // DawnBringer 16 (freie Palette). Index -> Farbe.
 const PAL = ['#140c1c', '#442434', '#30346d', '#4e4a4e', '#854c30', '#346524', '#d04648', '#757161',
@@ -289,6 +289,7 @@ function draw() {
   drawSelection();
   for (const u of [...heroes, ...enemies.filter(e => e.hp > 0)].sort((a, b) => a.y - b.y)) drawUnit(u);   // besiegter Ork verschwindet
   drawBar();
+  drawMute();
   drawGear();
   drawFloats();
   drawJoy();
@@ -342,6 +343,7 @@ function drawEnd() {
 }
 
 function update(dt) {
+  updateMusic();
   updateFx(dt);
   checkEnd();
   if (over) { updateCam(dt); return; }   // Spiel steht, bis neu gestartet wird
@@ -389,8 +391,26 @@ const SFX = {
   win:   [.8, 0, 523, .01, .25, .3, 1, 1, 0, 0, 262, .1],    // Sieg: Ton springt nach oben
   lose:  [.8, 0, 220, .01, .3, .5, 2, 1, -2],         // Niederlage: Ton fällt
 };
-function sfx(n) { if (zzfxX.state === 'running') zzfx(...SFX[n]); }
+let muted = false;         // Stumm-Knopf (wird nicht gespeichert)
+function sfx(n) { if (!muted && zzfxX.state === 'running') zzfx(...SFX[n]); }
 function unlockAudio() { if (zzfxX.state !== 'running') zzfxX.resume(); }
+// Musik: 8 Takte × 8 Achtel, A-Moll-Pentatonik, Melodie + Bass (Tracker-Stil).
+// Buchstabe = Ton (a c d e g A = Halbtöne 0 3 5 7 10 12 über A4), '.' = Pause.
+const MEL = 'e.e.d.c.d.c.a...c.d.e.g.e.d.c...A.g.e.g.e.d.c.d.e.c.d.a.a.......';
+const NOTE = { a: 0, c: 3, d: 5, e: 7, g: 10, A: 12 };
+const BASS = [0, 0, -4, -2, 0, 0, -4, -5];  // Grundton je Takt (Am Am F G Am Am F E)
+const STEP = 0.25;                          // Achtel bei 120 BPM -> Loop 16 s
+let mStep = 0, mNext = 0;
+function updateMusic() {
+  if (muted || zzfxX.state !== 'running') { mNext = zzfxX.currentTime; return; }
+  while (zzfxX.currentTime >= mNext) {
+    const i = mStep % 64, n = MEL[i];
+    if (n !== '.') zzfx(.35, 0, 440 * 2 ** (NOTE[n] / 12), .01, .08, .1, 2, .6);
+    if (i % 2 === 0) zzfx(.5, 0, 110 * 2 ** ((BASS[i >> 3] + (i % 4 ? 12 : 0)) / 12), .01, .1, .1, 1);
+    mStep++; mNext += STEP;
+    if (zzfxX.currentTime - mNext > 1) mNext = zzfxX.currentTime;  // nach Pause nicht nachholen
+  }
+}
 // ---------- Treffer-Effekte ----------
 const floats = [];        // aufsteigende Schadenszahlen {x, y, t, txt, c}
 function hit(t, dmg) {
@@ -515,7 +535,7 @@ function endPtr(e) {
   if (ptrs.size < 2) pinch = null;
   if (joy && joy.id === e.pointerId) { joy = null; if (p.moved) return; }   // ohne Ziehen war es ein Tipp (z. B. auf den Ork)
   if (e.type !== 'pointerup' || p.moved || performance.now() - p.time > 500) return;
-  if (over) { if (!inGear(e.clientX, e.clientY) && !menuOpen) restart(); else uiHit(e.clientX, e.clientY); return; }
+  if (over) { if (!inGear(e.clientX, e.clientY) && !inMute(e.clientX, e.clientY) && !menuOpen) restart(); else uiHit(e.clientX, e.clientY); return; }
   if (uiHit(e.clientX, e.clientY)) return;                          // Zahnrad / Menü
   if (barHit(e.clientX, e.clientY)) return;                         // Heldenleiste
   if (e.pointerType === 'mouse') leftClick(e.clientX, e.clientY);   // Linksklick: auswählen
@@ -544,12 +564,14 @@ const BAR = { x: 8, y: 8, size: 44, gap: 8 };
 const slot = i => [BAR.x, BAR.y + i * (BAR.size + BAR.gap)];
 const barIndex = (sx, sy) => heroes.findIndex((h, i) => { const [x, y] = slot(i); return sx >= x && sx < x + BAR.size && sy >= y && sy < y + BAR.size; });
 const inBar = (sx, sy) => barIndex(sx, sy) >= 0;
-const inUI = (sx, sy) => inBar(sx, sy) || inGear(sx, sy) || menuOpen;
+const inUI = (sx, sy) => inBar(sx, sy) || inGear(sx, sy) || inMute(sx, sy) || menuOpen;
 
 // ---------- Einstellungen (Zahnrad oben rechts) ----------
 let menuOpen = false;
 const GEAR = 44;
 const gearPos = () => [W - GEAR - 8, 8];
+const mutePos = () => [W - GEAR - 8, 16 + GEAR];          // Ton-Knopf unter dem Zahnrad
+const inMute = (sx, sy) => { const [x, y] = mutePos(); return sx >= x && sx < x + GEAR && sy >= y && sy < y + GEAR; };
 const inGear = (sx, sy) => { const [x, y] = gearPos(); return sx >= x && sx < x + GEAR && sy >= y && sy < y + GEAR; };
 const MENU = { w: 220, h: 132 };
 const menuBox = () => [(W - MENU.w) / 2, (H - MENU.h) / 2];
@@ -557,6 +579,7 @@ const OPTS = [['tap', 'Tippen'], ['joy', 'Joystick']];
 const optBox = i => { const [x, y] = menuBox(); return [x + 16, y + 44 + i * 40, MENU.w - 32, 32]; };
 // Gibt true zurück, wenn der Tipp vom Menü verbraucht wurde.
 function uiHit(sx, sy) {
+  if (!menuOpen && inMute(sx, sy)) { muted = !muted; return true; }
   if (inGear(sx, sy)) { menuOpen = !menuOpen; return true; }
   if (!menuOpen) return false;
   OPTS.forEach(([id], i) => {
@@ -564,6 +587,24 @@ function uiHit(sx, sy) {
     if (sx >= x && sx < x + w && sy >= y && sy < y + h) { ctrl = id; localStorage.setItem('ctrl', id); }
   });
   return true;                               // offenes Menü schluckt alle Tipps
+}
+function drawMute() {
+  g.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const [x, y] = mutePos();
+  g.fillStyle = PAL[0]; g.fillRect(x - 2, y - 2, GEAR + 4, GEAR + 4);
+  g.fillStyle = PAL[3]; g.fillRect(x - 1, y - 1, GEAR + 2, GEAR + 2);
+  g.fillStyle = PAL[2]; g.fillRect(x, y, GEAR, GEAR);
+  g.fillStyle = PAL[10];                     // Lautsprecher
+  g.fillRect(x + 9, y + 17, 7, 10);
+  g.beginPath(); g.moveTo(x + 15, y + 17); g.lineTo(x + 23, y + 10); g.lineTo(x + 23, y + 34); g.lineTo(x + 15, y + 27); g.fill();
+  g.lineWidth = 3;
+  if (muted) {                               // rotes Kreuz = stumm
+    g.strokeStyle = PAL[6];
+    g.beginPath(); g.moveTo(x + 27, y + 16); g.lineTo(x + 37, y + 28); g.moveTo(x + 37, y + 16); g.lineTo(x + 27, y + 28); g.stroke();
+  } else {                                   // Schallwellen = Ton an
+    g.strokeStyle = PAL[10];
+    for (const r of [6, 12]) { g.beginPath(); g.arc(x + 23, y + 22, r, -0.8, 0.8); g.stroke(); }
+  }
 }
 function drawGear() {
   g.setTransform(DPR, 0, 0, DPR, 0, 0);
