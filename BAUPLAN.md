@@ -154,7 +154,7 @@ Als Spieler will ich in den Einstellungen wählen, wie ich steuere, damit es zu 
 - [ ] Beim ersten Start ist „Tippen“ gewählt
 - [ ] Wahl bleibt nach Neuladen erhalten
 
-Status: offen
+Status: in Arbeit (gebaut, wartet auf Test)
 
 ---
 

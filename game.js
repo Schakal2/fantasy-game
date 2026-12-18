@@ -1,7 +1,7 @@
 // Fantasy – Stufe 1. Reines JS + Canvas, kein Build.
 'use strict';
 
-const VERSION = 'v0.12';
+const VERSION = 'v0.13';
 
 // DawnBringer 16 (freie Palette). Index -> Farbe.
 const PAL = ['#140c1c', '#442434', '#30346d', '#4e4a4e', '#854c30', '#346524', '#d04648', '#757161',
@@ -250,6 +250,7 @@ function draw() {
   drawSelection();
   for (const h of [...heroes].sort((a, b) => a.y - b.y)) drawUnit(h);
   drawBar();
+  drawGear();
   drawJoy();
   drawVersion();
 }
@@ -339,7 +340,7 @@ const ptrs = new Map();   // pointerId -> {x, y, sx, sy, time, moved}
 let pinch = null;         // {d, zoom} beim Start des Zwei-Finger-Zooms
 cv.addEventListener('pointerdown', e => {
   cv.setPointerCapture(e.pointerId);
-  if (e.pointerType === 'mouse' && e.button === 2) { if (!inBar(e.clientX, e.clientY)) command(e.clientX, e.clientY); return; }
+  if (e.pointerType === 'mouse' && e.button === 2) { if (!inUI(e.clientX, e.clientY)) command(e.clientX, e.clientY); return; }
   ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, time: performance.now(), moved: false });
   if (ptrs.size === 2) {
     const [a, b] = [...ptrs.values()];
@@ -369,6 +370,7 @@ function endPtr(e) {
   if (ptrs.size < 2) pinch = null;
   if (joy && joy.id === e.pointerId) { joy = null; return; }
   if (e.type !== 'pointerup' || p.moved || performance.now() - p.time > 500) return;
+  if (uiHit(e.clientX, e.clientY)) return;                          // Zahnrad / Menü
   if (barHit(e.clientX, e.clientY)) return;                         // Heldenleiste
   if (e.pointerType === 'mouse') leftClick(e.clientX, e.clientY);   // Linksklick: auswählen
   else if (ctrl === 'tap' || !following()) command(e.clientX, e.clientY);   // Tippen: laufen
@@ -396,7 +398,53 @@ const BAR = { x: 8, y: 8, size: 44, gap: 8 };
 const slot = i => [BAR.x, BAR.y + i * (BAR.size + BAR.gap)];
 const barIndex = (sx, sy) => heroes.findIndex((h, i) => { const [x, y] = slot(i); return sx >= x && sx < x + BAR.size && sy >= y && sy < y + BAR.size; });
 const inBar = (sx, sy) => barIndex(sx, sy) >= 0;
-const inUI = (sx, sy) => inBar(sx, sy);
+const inUI = (sx, sy) => inBar(sx, sy) || inGear(sx, sy) || menuOpen;
+
+// ---------- Einstellungen (Zahnrad oben rechts) ----------
+let menuOpen = false;
+const GEAR = 44;
+const gearPos = () => [W - GEAR - 8, 8];
+const inGear = (sx, sy) => { const [x, y] = gearPos(); return sx >= x && sx < x + GEAR && sy >= y && sy < y + GEAR; };
+const MENU = { w: 220, h: 132 };
+const menuBox = () => [(W - MENU.w) / 2, (H - MENU.h) / 2];
+const OPTS = [['tap', 'Tippen'], ['joy', 'Joystick']];
+const optBox = i => { const [x, y] = menuBox(); return [x + 16, y + 44 + i * 40, MENU.w - 32, 32]; };
+// Gibt true zurück, wenn der Tipp vom Menü verbraucht wurde.
+function uiHit(sx, sy) {
+  if (inGear(sx, sy)) { menuOpen = !menuOpen; return true; }
+  if (!menuOpen) return false;
+  OPTS.forEach(([id], i) => {
+    const [x, y, w, h] = optBox(i);
+    if (sx >= x && sx < x + w && sy >= y && sy < y + h) { ctrl = id; localStorage.setItem('ctrl', id); }
+  });
+  return true;                               // offenes Menü schluckt alle Tipps
+}
+function drawGear() {
+  g.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const [x, y] = gearPos(), c = [x + GEAR / 2, y + GEAR / 2];
+  g.fillStyle = PAL[0]; g.fillRect(x - 2, y - 2, GEAR + 4, GEAR + 4);
+  g.fillStyle = menuOpen ? PAL[14] : PAL[3]; g.fillRect(x - 1, y - 1, GEAR + 2, GEAR + 2);
+  g.fillStyle = PAL[2]; g.fillRect(x, y, GEAR, GEAR);
+  g.fillStyle = PAL[10];
+  for (let i = 0; i < 8; i++) {              // 8 Zähne
+    const a = i * Math.PI / 4;
+    g.fillRect(Math.round(c[0] + Math.cos(a) * 12) - 3, Math.round(c[1] + Math.sin(a) * 12) - 3, 6, 6);
+  }
+  g.beginPath(); g.arc(c[0], c[1], 11, 0, 7); g.fill();
+  g.fillStyle = PAL[2]; g.beginPath(); g.arc(c[0], c[1], 4, 0, 7); g.fill();
+  if (!menuOpen) return;
+  const [mx, my] = menuBox();
+  g.fillStyle = PAL[0]; g.fillRect(mx - 2, my - 2, MENU.w + 4, MENU.h + 4);
+  g.fillStyle = PAL[2]; g.fillRect(mx, my, MENU.w, MENU.h);
+  g.font = 'bold 16px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = PAL[15]; g.fillText('Steuerung', mx + MENU.w / 2, my + 22);
+  OPTS.forEach(([id, label], i) => {
+    const [x, y, w, h] = optBox(i), on = ctrl === id;
+    g.fillStyle = on ? PAL[14] : PAL[3]; g.fillRect(x, y, w, h);
+    g.fillStyle = on ? PAL[0] : PAL[15]; g.font = '15px monospace';
+    g.fillText((on ? '● ' : '○ ') + label, x + w / 2, y + h / 2 + 1);
+  });
+}
 function barHit(sx, sy) {
   const i = barIndex(sx, sy);
   if (i < 0) return false;
