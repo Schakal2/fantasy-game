@@ -1,7 +1,7 @@
 // Fantasy – Stufe 1. Reines JS + Canvas, kein Build.
 'use strict';
 
-const VERSION = 'v0.9';
+const VERSION = 'v0.10';
 
 // DawnBringer 16 (freie Palette). Index -> Farbe.
 const PAL = ['#140c1c', '#442434', '#30346d', '#4e4a4e', '#854c30', '#346524', '#d04648', '#757161',
@@ -171,6 +171,7 @@ function makeHero(tx, ty, X, Y) {
            face: 1, anim: 0, img: [makeSprite(SPR_HERO, X, Y), makeSprite(SPR_HERO_STEP, X, Y)] };   // x/y = Fußpunkt, tx/ty = Laufziel
 }
 const hero = makeHero(MW >> 1, MH >> 1, 6, 1);         // Rot
+const heroes = [hero];
 
 function drawUnit(u) {
   // Schatten, dann Figur mit Füßen auf (x, y).
@@ -199,7 +200,7 @@ function drawHpBar(u) {
 // herausgezoomt (Strategie-Ansicht) steht sie frei und lässt sich verschieben.
 const VIEW_TILES = 10;   // Standard-Zoom: so viele Kacheln auf der kurzen Bildschirmseite
 let sel = hero;          // gewählter Held
-const cam = { x: hero.x, y: hero.y, zoom: 1 };
+const cam = { x: hero.x, y: hero.y, zoom: 1, fly: 0 };   // fly > 0: Kamera fliegt gerade zum Held
 const zDef = () => Math.min(W, H) / (VIEW_TILES * T);
 const zMin = () => Math.min(W / (MW * T), H / (MH * T));    // ganze Karte passt auf den Schirm
 const zMax = () => zDef() * 2;
@@ -222,7 +223,12 @@ function clampCam() {
 }
 // Kamera folgt dem Held weich und bleibt in der Karte (kein schwarzer Rand).
 function updateCam(dt) {
-  if (following()) {
+  if (cam.fly > 0) {            // Flug: weich auf Standard-Zoom und zum Held
+    const k = 1 - Math.exp(-6 * dt);
+    cam.zoom += (zDef() - cam.zoom) * k;
+    cam.x += (sel.x - cam.x) * k; cam.y += (sel.y - 8 - cam.y) * k;
+    cam.fly -= dt;
+  } else if (following()) {
     const k = 1 - Math.exp(-8 * dt);
     cam.x += (sel.x - cam.x) * k; cam.y += (sel.y - 8 - cam.y) * k;
   }
@@ -240,7 +246,9 @@ function draw() {
   g.imageSmoothingEnabled = false;
   g.drawImage(mapImg, 0, 0);
   drawMarker();
-  drawUnit(hero);
+  drawSelection();
+  for (const h of [...heroes].sort((a, b) => a.y - b.y)) drawUnit(h);
+  drawBar();
   drawVersion();
 }
 
@@ -260,7 +268,7 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 function update(dt) {
-  moveUnit(hero, dt);
+  for (const h of heroes) moveUnit(h, dt);
   updateCam(dt);
   if (marker) marker.t -= dt;
 }
@@ -293,7 +301,7 @@ const ptrs = new Map();   // pointerId -> {x, y, sx, sy, time, moved}
 let pinch = null;         // {d, zoom} beim Start des Zwei-Finger-Zooms
 cv.addEventListener('pointerdown', e => {
   cv.setPointerCapture(e.pointerId);
-  if (e.pointerType === 'mouse' && e.button === 2) { command(e.clientX, e.clientY); return; }
+  if (e.pointerType === 'mouse' && e.button === 2) { if (!inBar(e.clientX, e.clientY)) command(e.clientX, e.clientY); return; }
   ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, time: performance.now(), moved: false });
   if (ptrs.size === 2) {
     const [a, b] = [...ptrs.values()];
@@ -318,6 +326,7 @@ function endPtr(e) {
   ptrs.delete(e.pointerId);
   if (ptrs.size < 2) pinch = null;
   if (e.type !== 'pointerup' || p.moved || performance.now() - p.time > 500) return;
+  if (barHit(e.clientX, e.clientY)) return;                         // Heldenleiste
   if (e.pointerType === 'mouse') leftClick(e.clientX, e.clientY);   // Linksklick: auswählen
   else command(e.clientX, e.clientY);                              // Tippen: laufen
 }
@@ -332,5 +341,37 @@ function drawMarker() {
   g.strokeStyle = PAL[14]; g.globalAlpha = k; g.lineWidth = 1;
   g.beginPath(); g.ellipse(marker.x, marker.y, 3 + 5 * (1 - k), 1.5 + 2.5 * (1 - k), 0, 0, 7); g.stroke();
   g.globalAlpha = 1;
+}
+
+// ---------- Heldenleiste (Porträts links oben) ----------
+const BAR = { x: 8, y: 8, size: 44, gap: 8 };
+const slot = i => [BAR.x, BAR.y + i * (BAR.size + BAR.gap)];
+const barIndex = (sx, sy) => heroes.findIndex((h, i) => { const [x, y] = slot(i); return sx >= x && sx < x + BAR.size && sy >= y && sy < y + BAR.size; });
+const inBar = (sx, sy) => barIndex(sx, sy) >= 0;
+function barHit(sx, sy) {
+  const i = barIndex(sx, sy);
+  if (i < 0) return false;
+  select(heroes[i]); cam.fly = 1.2;          // hinfliegen und hineinzoomen
+  return true;
+}
+function select(h) { sel = h; }
+function drawBar() {
+  g.setTransform(DPR, 0, 0, DPR, 0, 0);
+  g.imageSmoothingEnabled = false;
+  heroes.forEach((h, i) => {
+    const [x, y] = slot(i), sz = BAR.size;
+    g.fillStyle = PAL[0]; g.fillRect(x - 2, y - 2, sz + 4, sz + 4);
+    g.fillStyle = h === sel ? PAL[14] : PAL[3]; g.fillRect(x - 1, y - 1, sz + 2, sz + 2);   // gelber Rahmen = gewählt
+    g.fillStyle = PAL[2]; g.fillRect(x, y, sz, sz);
+    g.drawImage(h.img[0], 2, 0, 12, 12, x + 2, y + 2, sz - 4, sz - 4);                      // Kopf und Schultern
+    const f = Math.max(0, h.hp / h.maxHp);                                                 // Mini-Lebensbalken
+    g.fillStyle = PAL[6]; g.fillRect(x, y + sz - 4, sz, 4);
+    g.fillStyle = PAL[11]; g.fillRect(x, y + sz - 4, Math.round(sz * f), 4);
+  });
+}
+// Gelber Ring unter dem gewählten Held.
+function drawSelection() {
+  g.strokeStyle = PAL[14]; g.lineWidth = 1;
+  g.beginPath(); g.ellipse(sel.x, sel.y - 1, 7, 3, 0, 0, 7); g.stroke();
 }
 requestAnimationFrame(frame);

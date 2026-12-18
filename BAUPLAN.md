@@ -125,7 +125,7 @@ Als Spieler will ich meine Helden als Porträts am Rand sehen und antippen, dami
 - [ ] Leiste mit Porträts am Bildschirmrand
 - [ ] Tipp auf Porträt → Kamera fliegt zum Held, zoomt hinein, Held ist ausgewählt (markiert)
 
-Status: offen
+Status: in Arbeit (gebaut, wartet auf Test)
 
 ### Z3 Zwei Helden
 Als Spieler will ich zwei Helden an verschiedenen Orten haben, damit ich dort weiterspiele, wo der Held gerade ist.
