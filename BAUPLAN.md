@@ -4,6 +4,16 @@
 
 ## Fertig Stufe 1
 Eine Fantasy-Karte läuft auf dem Handy per URL, ein Held läuft per Touch und kämpft gegen einen Gegner, Gesamtgröße < 1 MB.
+Dazu (ergänzt 2026-12-18): Zoom zwischen Übersicht (Strategie) und Held; zwei Helden, per Heldenleiste wählbar.
+
+**Steuerung (wie LoL/Warcraft 3, nicht WoW):**
+
+| | Handy | PC |
+|---|---|---|
+| Held auswählen | Porträt in der Heldenleiste antippen | Linksklick auf Porträt oder Held |
+| Laufen | auf die Karte tippen | Rechtsklick auf die Karte |
+| Angreifen | Gegner antippen | Rechtsklick auf den Gegner |
+| Zoom | zwei Finger | Mausrad |
 
 ## Leitidee
 Individualisierung wie WoW + Mechanik wie LoL. Keine gekauften Skins: Aussehen und Skillbäume erspielt man. Balancing offen und messbar. Kostenlos, sofort per Link spielbar (Test: bringt das Reichweite?). Geld höchstens als freiwilliges „Dankeschön“.
@@ -12,7 +22,9 @@ Individualisierung wie WoW + Mechanik wie LoL. Keine gekauften Skins: Aussehen u
 Techniken aus der Recherche (`ANALYSE.md`, Rohdaten lokal in `research/`): Sprites als Code-Daten, feste Palette + Farbtausch, Karte aus Seed, Karte als `Uint8Array`, Pointer Events, Effekte per Code.
 **Fremder Code:** erlaubt, wenn die Lizenz es erlaubt (MIT, BSD, CC0). Quelle + Lizenz stehen in `CREDITS.md`. Keine Grafiken/Sounds aus kommerziellen Spielen.
 
-**Größe (geschätzt, nicht gemessen):** Stufe 1 ≈ 15–40 KB. Sicherheit < 100 KB: 90 %. Gemessen wird nach jedem Push.
+**Reihenfolge:** G0.1 → K1–K3 → H1–H3 → S1 → Z1–Z3 → C1–C4 → V1–V2 → A1–A2.
+
+**Größe (geschätzt, nicht gemessen):** Stufe 1 ≈ 20–45 KB. Sicherheit < 100 KB: 90 %. Gemessen wird nach jedem Push.
 
 ---
 
@@ -88,11 +100,39 @@ Als Spieler will ich auf die Karte tippen und mein Held läuft dorthin, damit ic
 - [ ] Tippen → Held läuft zum Punkt und bleibt stehen
 - [ ] Kurze Markierung am Tipp-Punkt
 - [ ] Neuer Tipp während des Laufens ändert das Ziel
-- [ ] Funktioniert auch per Maus am PC (gleiche Pointer-Events, kein Zusatzaufwand)
+- [ ] PC: Rechtsklick auf die Karte → Held läuft dorthin (kein Kontextmenü)
 
 Status: offen
 
 *Hinweis: Hindernisse werden in Stufe 1 nicht umlaufen (keine Wegsuche), der Held stoppt davor. Wegsuche = spätere Stufe.*
+
+---
+
+## Epic 3b – Zoom und Heldenleiste
+
+### Z1 Zoom
+Als Spieler will ich rein- und rauszoomen, damit ich zwischen Übersicht (Strategie) und Held wechseln kann.
+- [ ] Handy: zwei Finger zoomen, Bild bleibt scharf
+- [ ] PC: Mausrad zoomt
+- [ ] Ganz herausgezoomt passt die ganze Karte auf den Bildschirm
+- [ ] Herausgezoomt: Karte mit einem Finger (PC: Maus ziehen) verschieben; hineingezoomt folgt die Kamera dem gewählten Held
+
+Status: offen
+
+### Z2 Heldenleiste
+Als Spieler will ich meine Helden als Porträts am Rand sehen und antippen, damit ich direkt zu einem Helden springe.
+- [ ] Leiste mit Porträts am Bildschirmrand
+- [ ] Tipp auf Porträt → Kamera fliegt zum Held, zoomt hinein, Held ist ausgewählt (markiert)
+
+Status: offen
+
+### Z3 Zwei Helden
+Als Spieler will ich zwei Helden an verschiedenen Orten haben, damit ich dort weiterspiele, wo der Held gerade ist.
+- [ ] Zweiter Held steht an anderem Ort (im Wald), andere Farbe
+- [ ] Nur der ausgewählte Held reagiert auf Tipps, der andere bleibt stehen
+- [ ] Wechsel per Leiste; jeder Held behält seine Position
+
+Status: offen
 
 ---
 
@@ -107,7 +147,7 @@ Status: offen
 
 ### C2 Angreifen
 Als Spieler will ich auf den Gegner tippen und mein Held läuft hin und schlägt zu, damit ich kämpfen kann.
-- [ ] Tipp auf Ork → Held läuft in Reichweite und greift automatisch an
+- [ ] Tipp (PC: Rechtsklick) auf Ork → Held läuft in Reichweite und greift automatisch an
 - [ ] Ca. 1 Schlag pro Sekunde, Ork-Balken sinkt sichtbar
 
 Status: offen
@@ -149,7 +189,7 @@ Status: offen
 ---
 
 ## Epic 6 – Sound
-*(Nicht Teil von „Fertig Stufe 1“. Vorschlag: trotzdem in Stufe 1, weil klein. Entscheidung offen.)*
+*(Nicht Teil von „Fertig Stufe 1“, aber in Stufe 1 enthalten, weil klein. Entschieden 2026-12-18.)*
 
 ### A1 Chip-Soundeffekte
 Als Spieler will ich Chip-Sounds bei Schlag, Treffer und Sieg hören, damit der Kampf Rückmeldung gibt.
@@ -169,7 +209,7 @@ Status: offen
 
 ## Testpakete (je ≤ 10 Min, Details in TESTS.md)
 - **TP1:** G0.1, K1, K2, K3, H1
-- **TP2:** H2, H3, S1
+- **TP2:** H2, H3, S1, Z1, Z2, Z3
 - **TP3:** C1–C4
 - **TP4:** V1, V2, A1, A2
 
@@ -181,6 +221,6 @@ Status: offen
 - **Stufe 2c – Faires Balancing:** alle Werte in einer offenen Tabelle, Siegquote pro Held messen.
 - **Stufe 3 – Wirtschaft wie AoE:** Ressourcen (Holz, Gold, Nahrung), Arbeiter, Gebäude, Basisbau.
 - **Stufe 4 – Armeen:** Einheiten ausbilden, Gruppen steuern, Gegner-Basis.
-- **Stufe 5 – Zwei Ansichten:** Mobile = Strategie (Lord, Wirtschaft, Armeen), PC = Held herangezoomt (Quests, Kampf), gleiche Welt.
+- **Stufe 5 – Zwei Ansichten ausbauen:** Mobile = Strategie (Lord, Wirtschaft, Armeen), PC = Held herangezoomt (Quests, Kampf), gleiche Welt. Grundlage (Zoom, Heldenleiste) ab Stufe 1.
 - **Reichweiten-Test:** Teilen-Link, Spielerzahlen messen, freiwilliger „Dankeschön“-Knopf.
 - **Stufe 6 – MMO:** Mehrspieler, Speicherstände. ⚠ Braucht einen Server – GitHub Pages ist nur statisch. Entscheidung später.
