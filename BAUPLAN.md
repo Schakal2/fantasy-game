@@ -815,7 +815,7 @@ Als Spieler will ich rund um mein Haupthaus Platz haben, damit ich in Ruhe aufba
 - [ ] Wilde Tiere (Wölfe) erst weiter weg
 - [ ] Angriffe auf die Basis (Alarm) bleiben, kommen aber von außen
 
-*Entscheidungen beim Bauen (v0.66):* Ganzes Waldgebiet ohne Orks und Trolle (Julian: „Vorschlag passt“). 24 Kacheln ums Lager frei, danach nur Wölfe; ab 40 Kacheln Goblins, weil Kapitel 1 ihre Bögen braucht. Der feste Ork neben dem Lager ist weg. **Offen:** Die Ork-Stadt Grünzahn (Ziel der Schlacht, ~50 Kacheln entfernt am Westrand) steht weiter im Wald, und Grukk erscheint erst mit seiner Quest – das habe ich nicht still entfernt, siehe Frage an Julian.
+*Entscheidungen beim Bauen (v0.66):* Ganzes Waldgebiet ohne Orks und Trolle (Julian: „Vorschlag passt“). 24 Kacheln ums Lager frei, danach nur Wölfe; ab 40 Kacheln Goblins, weil Kapitel 1 ihre Bögen braucht. Der feste Ork neben dem Lager ist weg. Die Ork-Stadt Grünzahn ist in den Sumpf umgezogen (Julian: „Guter Vorschlag“, v0.67), Stufe 5–8. Grukk erscheint weiter erst mit seiner Quest am Waldrand (Kapitel-1-Boss).
 
 Status: in Arbeit (gebaut, wartet auf Test)
 

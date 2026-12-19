@@ -27,7 +27,7 @@ if (typeof ENEMY_NAMES !== 'undefined') Object.assign(ENEMY_NAMES, { vgrunt: 'Or
 
 // ---------- LM1 Städte ----------
 const CITY_DEF = [
-  { name: 'Grünzahn', zone: 0, at: [14, 64], lvl: '3–6' },
+  { name: 'Grünzahn', zone: 1, at: [128, 132], lvl: '5–8' },          // FX4: aus dem Wald in den Sumpf (Wald = ruhiges Startgebiet)
   { name: 'Moorfang', zone: 1, at: [172, 72], lvl: '6–10' },
   { name: 'Felsenschlund', zone: 2, at: [178, 12], lvl: '10–15' },
   { name: 'Gor', zone: 3, fort: true, lvl: '10–15' },                // die Ork-Festung im Ödland
