@@ -21,3 +21,6 @@ function setProp(id) {
 const propItem = ['Proportionen: WC3', () => setProp(propMode === 'wc3' ? 'lol' : 'wc3')];
 MENU_EXTRA.unshift(propItem);
 try { setProp(localStorage.getItem('fantasy-prop') || 'wc3'); } catch (e) {}
+// NG3c: Schatten selbst an/aus (nur three.js-Ansicht).
+const shadowItem = ['Schatten: an', () => { if (!R3 || !R3.setShadow) return; R3.setShadow(!R3.quality.on); shadowItem[0] = 'Schatten: ' + (R3.quality.on ? 'an' : 'aus'); }];
+if (typeof R3 !== 'undefined' && R3 && R3.setShadow) { shadowItem[0] = 'Schatten: ' + (R3.quality.on ? 'an' : 'aus'); MENU_EXTRA.splice(1, 0, shadowItem); }

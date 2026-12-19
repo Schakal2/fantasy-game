@@ -97,6 +97,40 @@ function initGL3(canvas) {
   };
   const obj = (m, cast, mt) => { const o = new THREE.Mesh(geom(m), mt || mat); o.castShadow = cast; o.receiveShadow = true; o.matrixAutoUpdate = false; scene.add(o); return o; };
 
+  // NG7: Bäume (tree3.js) mit Instancing: je Kartenstück und Baumart ein InstancedMesh. Wind: Krone wiegt sich, Phase je Baum.
+  const treeMat = new THREE.MeshLambertMaterial({ vertexColors: true });
+  treeMat.onBeforeCompile = sh => {
+    sh.uniforms.uT = UNI.uT;
+    sh.vertexShader = 'uniform float uT;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      #ifdef USE_INSTANCING
+      { vec2 ip = instanceMatrix[3].xz; float h = max(position.y - 9.0, 0.0);
+        transformed.x += sin(uT * 1.5 + ip.x * 0.07 + ip.y * 0.05) * 0.022 * h; transformed.z += cos(uT * 1.2 + ip.x * 0.05) * 0.016 * h; }
+      #endif`);
+  };
+  treeMat.customProgramCacheKey = () => 'tree';
+  const TM = new THREE.Matrix4(), TQ = new THREE.Quaternion(), TE = new THREE.Euler(), TP = new THREE.Vector3(), TS = new THREE.Vector3(), TC = new THREE.Color();
+  function treeGroup(list) {
+    const grp = new THREE.Group(); grp.matrixAutoUpdate = false;
+    if (!list || !list.length || typeof TREE3 === 'undefined') return grp;
+    const G = TREE3.geos(), B = new Map();
+    for (const t of list) { const key = t[4] + ':' + ((t[0] / (8 * T)) | 0) + ':' + ((t[1] / (8 * T)) | 0); (B.get(key) || B.set(key, []).get(key)).push(t); }   // Blöcke von 8×8 Kacheln: Unsichtbares fällt weg
+    for (const L of B.values()) {
+      const k = L[0][4];
+      const im = new THREE.InstancedMesh(G[k], treeMat, L.length);
+      L.forEach((t, i) => {
+        const [x, z, s, rot, , r] = t, sq = 0.9 + 0.2 * r;
+        TE.set((r - 0.5) * 0.12, rot, (r * 7 % 1 - 0.5) * 0.12); TQ.setFromEuler(TE);
+        TM.compose(TP.set(x, 0, z), TQ, TS.set(s * sq, s * (1.05 - 0.15 * r), s * sq)); im.setMatrixAt(i, TM);
+        TC.setRGB(0.85 + 0.25 * r, 0.9 + 0.15 * (r * 3 % 1), 0.85 + 0.2 * (r * 5 % 1)); im.setColorAt(i, TC);   // jeder Baum etwas anders getönt
+      });
+      im.castShadow = true; im.receiveShadow = true; im.computeBoundingSphere();
+      grp.add(im);
+    }
+    scene.add(grp);
+    return grp;
+  }
+  const dropTrees = grp => { if (grp) { scene.remove(grp); for (const o of grp.children) o.dispose(); } };
+
   let sea = null, chunks = [], mapTick = 0;
   // Bewegliches (Figuren, Gebäude, Pfeile): ein Puffer, der nur wächst; jedes Bild neu befüllt.
   let cap = 0, dynIB = null, dynN = null, dynT = null;
@@ -133,11 +167,13 @@ function initGL3(canvas) {
     E = [cam.x - F[0] * D, -F[1] * D, cam.y - F[2] * D];
   }
 
-  // Automatische Qualität: alle 2 s Bildrate prüfen; unter 48 FPS erst Auflösung senken (bis 1x), dann einfache Schatten, dann keine.
-  const Q = { pr: 2, shadow: 2, fps: 60 };   // shadow: 2 = weich, 1 = einfach, 0 = aus
-  try { const q = JSON.parse(localStorage.getItem('fantasy-q')); if (q) { Q.pr = q.pr; Q.shadow = q.shadow; } } catch (e) {}   // gemerkte Qualität vom letzten Mal
+  // Automatische Qualität: alle 2 s Bildrate prüfen; unter 48 FPS erst Auflösung senken (bis 1x), dann einfache Schatten, dann unter 1x.
+  // NG3c: Schatten schaltet die Automatik nie mehr ab (früher unter 30 FPS, für immer gemerkt). An/aus nur noch im Zahnrad-Menü.
+  const Q = { pr: 2, shadow: 2, fps: 60, on: true };   // shadow: 2 = weich, 1 = einfach; on = Schatten an (Spieler-Wahl)
+  try { const q = JSON.parse(localStorage.getItem('fantasy-q')); if (q) { Q.pr = q.pr; Q.shadow = Math.max(1, q.shadow); } } catch (e) {}   // gemerkte Qualität; altes „0 = aus“ gilt nicht mehr
+  try { Q.on = localStorage.getItem('fantasy-shadow') !== 'off'; } catch (e) {}
   if (Q.shadow < 2) rd.shadowMap.type = THREE.PCFShadowMap;
-  if (Q.shadow < 1) sun.castShadow = false;
+  sun.castShadow = Q.on;
   const saveQ = () => { try { localStorage.setItem('fantasy-q', JSON.stringify({ pr: Q.pr, shadow: Q.shadow })); } catch (e) {} };
   let qT = 0, qN = 0, qLast = 0, qWait = 1, qGood = 0, qDown = false;
   function adapt() {
@@ -155,8 +191,7 @@ function initGL3(canvas) {
     const dpr = window.devicePixelRatio || 1;
     if (Math.min(dpr, Q.pr) > 1) { Q.pr = Q.fps < 30 ? 1 : Math.max(1, Math.min(dpr, Q.pr) - 0.25); rd.setPixelRatio(Q.pr); rd.setSize(W, H, false); }   // sehr langsam: gleich auf 1x
     else if (Q.shadow === 2) { Q.shadow = 1; rd.shadowMap.type = THREE.PCFShadowMap; mat.needsUpdate = true; }
-    else if (Q.shadow === 1 && Q.fps < 30) { Q.shadow = 0; sun.castShadow = false; mat.needsUpdate = true; }
-    else if (Q.shadow === 0 && Q.pr > 0.5) { Q.pr = Math.max(0.5, Q.pr - 0.25); rd.setPixelRatio(Q.pr); rd.setSize(W, H, false); }   // letzte Stufe: unter 1x
+    else if (Q.pr > 0.5) { Q.pr = Math.max(0.5, Q.pr - 0.25); rd.setPixelRatio(Q.pr); rd.setSize(W, H, false); }   // letzte Stufe: unter 1x
     qWait = 0; saveQ();
   }
 
@@ -164,20 +199,21 @@ function initGL3(canvas) {
     setWorld(w) {
       if (sea) scene.remove(sea);
       sea = obj(w.sea, false, waterMat); sea.receiveShadow = false;
-      for (const c of chunks) { scene.remove(c.hi); scene.remove(c.lo); scene.remove(c.gr); c.hi.geometry.dispose(); c.lo.geometry.dispose(); }
+      for (const c of chunks) { scene.remove(c.hi); scene.remove(c.lo); scene.remove(c.gr); c.hi.geometry.dispose(); c.lo.geometry.dispose(); dropTrees(c.tr); }
       chunks = w.chunks.map(c => {
         const g = new THREE.BufferGeometry();     // Boden des Kartenstücks: ein Viereck, der Gelände-Shader macht den Rest
         g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([c.x0, 0, c.z0, c.x0, 0, c.z1, c.x1, 0, c.z1, c.x0, 0, c.z0, c.x1, 0, c.z1, c.x1, 0, c.z0]), 3));
         g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0]), 3));
         g.computeBoundingSphere();
         const gr = new THREE.Mesh(g, terMat); gr.receiveShadow = true; gr.matrixAutoUpdate = false; scene.add(gr);
-        return { x0: c.x0, z0: c.z0, x1: c.x1, z1: c.z1, gr, hi: obj(c.hi, true, matW), lo: obj(c.lo, true, matW) };
+        return { x0: c.x0, z0: c.z0, x1: c.x1, z1: c.z1, gr, hi: obj(c.hi, true, matW), lo: obj(c.lo, true, matW), tr: treeGroup(c.hi.trees) };
       });
     },
-    setChunk(i, c) { syncMap(); const o = chunks[i]; o.hi.geometry.dispose(); o.lo.geometry.dispose(); o.hi.geometry = geom(c.hi); o.lo.geometry = geom(c.lo); },
+    setChunk(i, c) { syncMap(); const o = chunks[i]; o.hi.geometry.dispose(); o.lo.geometry.dispose(); o.hi.geometry = geom(c.hi); o.lo.geometry = geom(c.lo); dropTrees(o.tr); o.tr = treeGroup(c.hi.trees); },
     stats: { tri: 0, chunks: 0 },
     resize() { rd.setPixelRatio(Math.min(window.devicePixelRatio || 1, Q.pr)); rd.setSize(W, H, false); },
     quality: Q,
+    setShadow(on) { Q.on = on; sun.castShadow = on; try { localStorage.setItem('fantasy-shadow', on ? 'on' : 'off'); } catch (e) {} },
     draw(mesh, vr, lo) {
       adapt();
       setCam();
@@ -187,7 +223,7 @@ function initGL3(canvas) {
       let nc = 0;
       for (const c of chunks) {
         const on = !(vr && (c.x1 < vr[0] || c.x0 > vr[2] || c.z1 < vr[1] || c.z0 > vr[3]));
-        c.hi.visible = on && !lo; c.lo.visible = on && lo; c.gr.visible = on; if (on) nc++;
+        c.hi.visible = on && !lo; c.lo.visible = on && lo; c.gr.visible = on; c.tr.visible = on && !lo; if (on) nc++;
       }
       // Schatten nur im sichtbaren Bereich, auf Schatten-Pixel eingerastet (kein Flimmern beim Laufen).
       const S = Math.min(900, vr ? Math.max(vr[2] - vr[0], vr[3] - vr[1]) * 0.6 : 400);

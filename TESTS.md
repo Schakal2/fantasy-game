@@ -412,3 +412,14 @@ Stories: NG3b · Erwartete Version: **v0.75** oder höher
 - [ ] 27.8 Läuft es auf dem Handy so flüssig wie v0.74?
 - [ ] 27.9 Welche Figur gefällt dir am wenigsten?
 
+## TP28 – Schatten zurück und neue Bäume (ca. 5 Min)
+Stories: NG3c, NG7 · Erwartete Version: **v0.76** oder höher
+- [ ] 28.1 Auf dem Handy: Figuren, Häuser und Bäume werfen wieder Schatten (auch wenn sie vorher weg waren)
+- [ ] 28.2 Zahnrad → „Schatten: an/aus“ schaltet sie um; nach Neuladen bleibt deine Wahl
+- [ ] 28.3 Ein paar Minuten spielen: Die Schatten verschwinden nicht von selbst
+- [ ] 28.4 Wald: Tannen mit hängenden, gezackten Zweigen, dazwischen ein paar Laubbäume; tote Bäume im Sumpf mit krummen Ästen
+- [ ] 28.5 Die Kronen wiegen sich leicht im Wind
+- [ ] 28.6 Arbeiter fällt einen Baum: Der Baum verschwindet
+- [ ] 28.7 Läuft es mit Schatten und Bäumen noch flüssig? Wenn nicht: Ist es mit „Schatten: aus“ besser?
+- [ ] 28.8 Gefallen dir die Bäume? Zu groß, zu klein, zu viele Laubbäume?
+

@@ -23,5 +23,6 @@ MIT License – Copyright © 2010-2026 three.js authors. Permission is hereby gr
 CC0 verlangt keine Nennung; wir nennen die Quelle trotzdem. Danke an Quaternius.
 
 ## Ideen (kein Code übernommen)
+- **Bäume** (NG7, `tree3.js`): eigener Code. Julians Hive-Paket „Lordaeron Trees“ (abgeleitet von Warcraft 3) diente nur als Vorbild für Stil und Dreieck-Zahl (gemessen 646); daraus wurde nichts übernommen.
 - **Gebäude-Generator** (Sockel/Mittelteil/Spitze, Verjüngung, Asymmetrie, Aufbau in Stufen): Idee aus den Demos von Ctrl-Alt-Test, github.com/ctrl-alt-test/demo-archive, Lizenz Apache 2.0 – vorgesehen für NG4, noch nicht gebaut.
 - **Zellautomat für Waldwände** (GT3): bekannte Technik, u. a. auf dwitter.net gesehen; Dwitter nennt keine Lizenz, daher nur die Idee.

@@ -160,6 +160,7 @@ function buildWorld() {
 }
 function chunkMesh(xa, ya, xb, yb, hi) {
   const m = new Mesh();
+  m.trees = [];                                              // NG7: Bäume als [x, z, Größe, Drehung, Art, Neigung] -> gl3.js (Instancing)
   const isWater = (x, y) => x < 0 || y < 0 || x >= MW || y >= MH || map[y * MW + x] === WATER;
   for (let y = ya; y < yb; y++) {
     // Boden: gleiche Kacheln einer Zeile zu einem Streifen zusammenfassen (weniger Dreiecke).
@@ -194,8 +195,14 @@ function chunkMesh(xa, ya, xb, yb, hi) {
       const r = k => hash2(x, y, SEED + k);
       if (t === FOREST) {
         const v = (r(7) * 3) | 0;
-        for (const [cx, cz] of hi ? [[x0 + 4 + v, z0 + 5], [x0 + 11 - v, z0 + 11]] : [[x0 + 8, z0 + 8]]) {
+        const one = hi && LIT3 && typeof TREE3 !== 'undefined';     // NG7: ein großer Baum je Kachel (wie WC3), leicht versetzt
+        for (const [cx, cz] of one ? [[x0 + 5 + v * 2, z0 + 5 + ((r(8) * 6) | 0)]] : hi ? [[x0 + 4 + v, z0 + 5], [x0 + 11 - v, z0 + 11]] : [[x0 + 8, z0 + 8]]) {
           const s = (hi ? 0.8 : 1.1) + 0.4 * hash2(cx, cz, SEED + 5), w = hash2(cz, cx, SEED + 6) * 2;
+          if (hi && LIT3 && typeof TREE3 !== 'undefined') {                   // NG7: WC3-Baum per Code (tree3.js); 15 % Laubbäume, sonst zwei Tannen-Arten
+            const k = hash2(cx, cz, SEED + 9);
+            m.trees.push([cx, cz, s * 1.12, w * 3.1, k < 0.12 ? 2 : k < 0.56 ? 0 : 1, hash2(cz, cx, SEED + 10)]);
+            continue;
+          }
           if (hi && LIT3) {                                   // NG2: Tanne in drei Stufen, Stamm, sechseckig
             m.box(cx - 0.9, 0, cz - 0.9, cx + 0.9, 7 * s, cz + 0.9, 4);
             m.cone(cx, cz, 6.4 * s, 3.5 * s, 12 * s, 7, w, 5); m.cone(cx, cz, 5 * s, 8 * s, 17 * s, 7, w + 0.5, 5); m.cone(cx, cz, 3.4 * s, 13 * s, 22 * s, 6, w + 1, 5);
@@ -207,6 +214,7 @@ function chunkMesh(xa, ya, xb, yb, hi) {
       }
       if (t === DEAD) {                                                        // toter Baum: Stamm + zwei schräge Äste
         const cx = x0 + 6 + r(7) * 4, cz = z0 + 6 + r(15) * 4, s = 0.8 + 0.5 * r(16), a = r(17) * 3;
+        if (hi && LIT3 && typeof TREE3 !== 'undefined') { m.trees.push([cx, cz, s, a * 2.1, 3, r(18)]); continue; }   // NG7
         m.box(cx - 0.8, 0, cz - 0.8, cx + 0.8, 13 * s, cz + 0.8, 4);
         if (hi) {
           m.tbox(-0.5, 0, -0.5, 0.5, 6 * s, 0.5, 4, q => { const c = Math.cos(a), sn = Math.sin(a), yy = q[1] * 0.8 + 7 * s, xx = q[0] + q[1] * 0.6; return [cx + xx * c - q[2] * sn, yy, cz + xx * sn + q[2] * c]; });

@@ -935,6 +935,37 @@ Bau-Entscheidungen v0.75:
 
 Status: in Arbeit (gebaut, wartet auf Test)
 
+### NG3c Schatten kommen zurück
+Als Spieler will ich die Sonnen-Schatten auch auf dem Handy sehen, damit die Welt Tiefe hat.
+- [x] Ursache behoben: Die Auto-Qualität schaltete Schatten unter 30 FPS ab und merkte sich das für immer. Sie senkt jetzt nur noch Auflösung und Schatten-Weichheit, schaltet Schatten nie mehr ab.
+- [x] Einmalig zurücksetzen: Wer die alte gemerkte Einstellung „Schatten aus“ hat, bekommt sie wieder an
+- [x] Zahnrad-Menü: „Schatten: an/aus“ zum selbst Umschalten (wird gemerkt)
+
+Bau-Entscheidungen v0.76:
+- Ursache gemessen: Im Test-Browser fiel die Bildrate in 5 s unter 30, dann schaltete die Automatik die Schatten ab und merkte sich das. Auf dem Handy ist das sehr wahrscheinlich genauso passiert.
+- Jetzt: Automatik senkt Auflösung, dann Weichheit, dann Auflösung unter 1x; Schatten nur noch per Menü. Begründung: Du entscheidest, ob dir Schatten oder Bildrate wichtiger sind.
+
+Status: in Arbeit (gebaut, wartet auf Test)
+
+### NG7 Bäume wie Warcraft 3 (per Code)
+Als Spieler will ich Bäume im Stil der Lordaeron-Wälder, damit der Wald nicht mehr nach Kegel-Stapel aussieht.
+- [x] Eigener Baum-Generator per Code, Vorbild nur Stil und Polycount (Hive-Baum gemessen 646 Dreiecke), keine fremden Modelle
+- [x] Tanne mit hängenden, gezackten Zweig-Etagen (2 Varianten), Laubbaum mit runder Krone, toter Baum mit krummen Ästen; je ca. 150–450 Dreiecke
+- [x] Gemalt wirkende Farben: Spitzen hell, innen und unten dunkel; je Baum leicht andere Größe, Drehung, Neigung und Farbe
+- [x] Bäume wiegen sich im Wind und werfen Schatten
+- [x] Schnell genug: jede Baumart nur einmal im Speicher (Instancing); herausgezoomt bleiben die einfachen Bäume
+- [x] Gefällte Bäume verschwinden weiter richtig
+
+Bau-Entscheidungen v0.76:
+- Neue Datei `tree3.js`. Gemessen: Tanne 278 und 334 Dreiecke, Laubbaum 350, toter Baum 146.
+- Ein großer Baum je Wald-Kachel statt zwei kleiner. Begründung: halb so viele Dreiecke, und WC3-Wälder sind auch so gebaut.
+- Mischung: 44 % Tanne A, 44 % Tanne B, 12 % Laubbaum (nach Zufall je Kachel).
+- Instancing in Blöcken von 8×8 Kacheln. Begründung: Ein Block je Kartenstück (24×24) zeichnete rund 1.100 Bäume, sichtbar waren rund 150; kleinere Blöcke lassen Unsichtbares weg.
+- Gemessen am Waldrand, Standard-Zoom, ohne Grafikkarte: vorher 186.000 Dreiecke, 39 Zeichenaufrufe, 5,0 FPS; jetzt 516.000 Dreiecke, 145 Aufrufe, 6,0 FPS (die Bildrate hängt dort an der CPU, nicht an den Dreiecken).
+- Herausgezoomt bleiben die einfachen Kegel-Bäume.
+
+Status: in Arbeit (gebaut, wartet auf Test)
+
 ### NG4 Gebäude als CC0-Modelle
 Als Spieler will ich richtige Gebäude, damit Basis und Städte wie in einem Strategiespiel aussehen.
 - [ ] Haupthaus (3 Stufen), Bauernhof, Kaserne, Turm, Schmiede, Lager, Truhe aus „Ultimate Fantasy RTS“ / „Medieval Village“ (CC0)
