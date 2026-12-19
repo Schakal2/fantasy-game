@@ -423,3 +423,10 @@ Stories: NG3c, NG7 · Erwartete Version: **v0.76** oder höher
 - [ ] 28.7 Läuft es mit Schatten und Bäumen noch flüssig? Wenn nicht: Ist es mit „Schatten: aus“ besser?
 - [ ] 28.8 Gefallen dir die Bäume? Zu groß, zu klein, zu viele Laubbäume?
 
+## TP29 – Ork-Angriffe (ca. 6 Min)
+Stories: FX10 · Erwartete Version: **v0.77** oder höher
+- [ ] 29.1 Nach Kapitel 1 etwa 2 min warten: Meldung „Die Orks ziehen los!“ mit Anzahl und Ankunftszeit
+- [ ] 29.2 Nach ungefähr der angezeigten Zeit: „Die Orks sind da!“ mit Warnton, und Orks kommen aus dem Osten an deine Basis
+- [ ] 29.3 Die Orks greifen Gebäude und Truppen an; deine Armee kann sie besiegen
+- [ ] 29.4 Ist jetzt klar, was bei einem Ork-Angriff passiert?
+

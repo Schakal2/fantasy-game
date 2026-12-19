@@ -81,7 +81,7 @@ function raiderAI(e, dt) {                   // Ork einer Angriffswelle: kein He
   e.target = t;
   if (!t) {
     if (!e.go) return;
-    const goal = structures.find(b => b.type === 'hall') || structures[0];
+    const goal = structures.find(b => b.type === 'hall' && b.hp > 0) || structures.find(b => b.hp > 0);
     return goTo(e, goal ? goal.x : CAMP[0], goal ? goal.y + goal.r + 6 : CAMP[1]);
   }
   if (dist(t, e) - (t.r || 0) > e.st.range) return goTo(e, t.x, t.r ? t.y + t.r + 6 : t.y);
@@ -106,14 +106,29 @@ HOOKS.update.push(dt => {
   }
   // Angriffswellen erst nach Kapitel 1 (vorher wäre die Basis zu schwach)
   if (A.won || Q.i < CH1_LEN) return;
-  const barr = foeStructs.find(b => b.type === 'obarr'), waiting = enemies.filter(e => e.raid && e.hp > 0 && !e.go);
+  // FX10: nur echte Angreifer zählen (e.raider). Früher zählten auch die Gegner-Helden der Städte (battle.js, ebenfalls e.raid) mit:
+  // dann wurde kein Ork ausgebildet und die Welle schickte Helden los, die nie kamen.
+  const barr = foeStructs.find(b => b.type === 'obarr'), waiting = enemies.filter(e => e.raider && e.hp > 0 && !e.go);
   if (barr && (A.trainT -= dt) <= 0) {
     A.trainT = RAID.train;
-    if (waiting.length < RAID.max) { const e = makeEnemy('orc', ...nearFree(barr.x, barr.y + barr.r + 8)); e.raid = true; e.ai = raiderAI; e.respawn = Infinity; e.st = { ...e.st, xp: 30 }; enemies.push(e); }
+    if (waiting.length < RAID.max) { const e = makeEnemy('orc', ...nearFree(barr.x, barr.y + barr.r + 8)); e.raid = true; e.raider = true; e.ai = raiderAI; e.respawn = Infinity; e.st = { ...e.st, xp: 30 }; enemies.push(e); }
   }
   if ((A.raidT -= dt) <= 0) {
     A.raidT = RAID.every;
-    if (waiting.length) { for (const e of waiting) e.go = true; showBanner('Die Orks greifen an!', waiting.length + ' Krieger · verteidigt das Haupthaus', 3); sfx('lose'); }
+    if (waiting.length) {
+      for (const e of waiting) e.go = true;
+      const goal = structures.find(b => b.type === 'hall' && b.hp > 0) || structures.find(b => b.hp > 0) || { x: CAMP[0], y: CAMP[1] }, e0 = waiting[0];   // wie raiderAI
+      const eta = Math.max(10, Math.round(dist(goal, e0) * 1.05 / (e0.st.speed || 40) / 10) * 10);   // Umwege grob mit 5 % eingerechnet (gemessen)
+      showBanner('Die Orks ziehen los!', waiting.length + ' Krieger aus dem Osten · Ankunft in ca. ' + (eta >= 150 ? Math.round(eta / 60) + ' min' : eta + ' s'), 4); sfx('lose');
+      A.coming = true;
+    }
+  }
+  if (A.coming) {                             // FX10: zweite Meldung, wenn die Welle an der Basis ankommt
+    const go = enemies.filter(e => e.raider && e.go && e.hp > 0);
+    if (!go.length) A.coming = false;
+    else if (go.some(e => structures.some(b => b.hp > 0 && dist(b, e) < 25 * T))) {
+      A.coming = false; showBanner('Die Orks sind da!', go.length + ' Krieger · verteidigt das Haupthaus', 3); sfx('alarm');
+    }
   }
 });
 

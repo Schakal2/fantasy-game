@@ -861,6 +861,19 @@ Als Spieler will ich mit „A“ und einem Tipp angreifen, ohne den Gegner genau
 
 Status: in Arbeit (gebaut, wartet auf Test)
 
+### FX10 Ork-Angriffe kommen wirklich
+Als Spieler will ich, dass nach „Die Orks greifen an!“ auch Orks kommen, damit die Angriffe nicht verwirren.
+- [x] Fehler behoben: Die Welle zählte die Gegner-Helden der Städte (Schlacht-Modus) als wartende Orks mit. Darum wurden keine Orks ausgebildet, und die erste Welle bestand aus Helden, die nie losliefen.
+- [x] Meldung beim Losziehen: „Die Orks ziehen los!“ mit Anzahl und ungefährer Ankunftszeit (der Weg von der Festung im Osten dauert gut 3 min)
+- [x] Zweite Meldung mit Warnton, wenn die Orks an der Basis ankommen: „Die Orks sind da!“
+
+Bau-Entscheidungen v0.77:
+- Gemessen im Zeitraffer-Test: Vorher wurde in den ersten 2 min kein einziger Ork ausgebildet, weil 8 Städte-Helden als „wartend“ zählten (Grenze 6). Jetzt: 6 Orks, Abmarsch nach 120 s, Ankunft an der Basis nach rund 95 s Weg.
+- Angreifer tragen jetzt eine eigene Markierung; nur sie zählen und ziehen los.
+- Ankunftszeit = Luftlinie plus 5 % (Abgleich mit dem Test). „Die Orks sind da!“ kommt, sobald ein Ork 25 Kacheln vor einem eigenen Gebäude steht.
+- Ist das Haupthaus zerstört, laufen die Orks zum nächsten stehenden Gebäude (vorher zur Ruine).
+Status: in Arbeit (gebaut, wartet auf Test)
+
 ## Epic 26 – Neue Grafik (mindestens Counter-Strike 1.6)
 Julian am 2026-12-18: „Den look geiler machen“, dann: „Ich will keinen pixellook. Ich will mindestens counter strike“. Entschieden von Julian: Niveau **CS 1.6**, Vorbild Warcraft 3; **Mischung**: Figuren und Gebäude als kostenlose CC0-Modelle, Welt per Code; **Größe egal** (1-MB-Grenze fällt); **three.js erlaubt** (MIT, eine Datei, kein Build-Schritt).
 Recherche (gemessen): Quaternius-Pakete, Lizenz CC0, als Kopie auf GitHub erreichbar (chibifire-stages/quaternius-stage, Format .usda; J-Ponzo/gltf-universal-animation-library, Format glTF). Die .usda-Dateien muss ich einmalig in .glb umwandeln (Werkzeug: Blender als Python-Paket „bpy“).
@@ -945,7 +958,7 @@ Bau-Entscheidungen v0.76:
 - Ursache gemessen: Im Test-Browser fiel die Bildrate in 5 s unter 30, dann schaltete die Automatik die Schatten ab und merkte sich das. Auf dem Handy ist das sehr wahrscheinlich genauso passiert.
 - Jetzt: Automatik senkt Auflösung, dann Weichheit, dann Auflösung unter 1x; Schatten nur noch per Menü. Begründung: Du entscheidest, ob dir Schatten oder Bildrate wichtiger sind.
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: getestet (Julian, v0.76: „sieht super aus, funktioniert voll gut“)
 
 ### NG7 Bäume wie Warcraft 3 (per Code)
 Als Spieler will ich Bäume im Stil der Lordaeron-Wälder, damit der Wald nicht mehr nach Kegel-Stapel aussieht.
@@ -964,7 +977,7 @@ Bau-Entscheidungen v0.76:
 - Gemessen am Waldrand, Standard-Zoom, ohne Grafikkarte: vorher 186.000 Dreiecke, 39 Zeichenaufrufe, 5,0 FPS; jetzt 516.000 Dreiecke, 145 Aufrufe, 6,0 FPS (die Bildrate hängt dort an der CPU, nicht an den Dreiecken).
 - Herausgezoomt bleiben die einfachen Kegel-Bäume.
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: getestet (Julian, v0.76: „sieht super aus, funktioniert voll gut“)
 
 ### NG4 Gebäude als CC0-Modelle
 Als Spieler will ich richtige Gebäude, damit Basis und Städte wie in einem Strategiespiel aussehen.
