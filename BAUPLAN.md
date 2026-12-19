@@ -7,7 +7,7 @@
 **Zwei Ebenen, auf beiden kann man gewinnen** (Julian: „auf zwei Ebenen sozusagen gewinnen“):
 - **Strategie-Ebene:** Handel, Dorf/Stadt, sich Verstärkung holen („ein bisschen Rome Total War mäßig“).
 - **Schlacht-Ebene (MOBA):** gegen Gegner kämpfen, die vor einem stehen. **Hier soll der Hauptspaß entstehen.**
-**Wunsch (Julian, 2026-12-19, nach NT3): beide Spiele vermischen.** „Ich will eigentlich nur sagen können, okay, ab jetzt greift die eine statt die andere ab und dann laufen die Vasallen von A nach B. Und ja, es können halt mehrere Städte gleichzeitig irgendwie andere Städte angreifen … Müssen wir mal gucken, ob das zu chaotisch ist.“ Außerdem: Türme anzugreifen ist „so, wie das Spiel jetzt ist, irgendwie so ein bisschen unmöglich“. → Noch keine Story, Fragen offen (wo testen, welche Türme).
+**Wunsch (Julian, 2026-12-19, nach NT3): beide Spiele vermischen.** „Ich will eigentlich nur sagen können, okay, ab jetzt greift die eine statt die andere ab und dann laufen die Vasallen von A nach B. Und ja, es können halt mehrere Städte gleichzeitig irgendwie andere Städte angreifen … Müssen wir mal gucken, ob das zu chaotisch ist.“ Außerdem: Türme anzugreifen ist „so, wie das Spiel jetzt ist, irgendwie so ein bisschen unmöglich“. → Antwort Julian (2026-12-19): gemeint sind die Türme im großen Spiel; die Mechanik soll wie im Kugel-Test sein, „weil jetzt gerade kann ich halt nicht einfach einen ganzen Trupp steuern mit meinem Hauptmann dabei“. Story: NT4 (Epic 29).
 **Erkenntnis aus dem Kugel-Test (NT1):** Die reine MOBA-Mechanik macht Spaß, auch mit dem Finger. Der Spaß soll aus unterschiedlichen Fähigkeiten und Helden mit tiefer Identität kommen.
 **Offen:**
 - Wie fühlt sich die Schlacht an? Kandidaten: LoL (3 Wege, kompakt), Warcraft-3-Story-Modus (Held + kleiner Trupp, Abschnitte, Boss), Mischung. Dota-artig (viel Dschungel, ganze Karte ablaufen) eher nicht („fast gar nicht mal so ideal“). → Mit kurzen Proben ausprobieren.
@@ -1161,6 +1161,23 @@ Als Spieler will ich einen Dschungel zwischen den Wegen mit Monster-Lagern, dami
 - [x] Aktive Verstärkungen werden über der Leiste mit Restzeit angezeigt
 - [x] Nebenbei behoben: Bots blieben hängen, wenn sie frontal auf einen Turm oder Kern zuliefen oder an schrägen Wänden; sie laufen jetzt außen herum
 **Status:** in Arbeit (v0.82, wartet auf Julians Test TP33)
+
+## Epic 29 – Beide Spiele vermischen: Städtekrieg
+*Wunsch (Julian, 2026-12-19): „ab jetzt greift die eine [Stadt] die andere an und dann laufen die Vasallen von A nach B“; mehrere Fronten gleichzeitig; Türme im großen Spiel wie im Kugel-Test.*
+*Gemessen (v0.82, Spielstart): Held Stufe 1 hat 120 bzw. 95 Leben und 10 Schaden. Ein Wachturm hat 1200 Leben und trifft alle 1,4 s mit 36. → Ein Held allein liegt nach 4 Treffern (ca. 6 s); den Turm allein zu fällen dauert ca. 120 s. Darum „unmöglich“. Wege von der eigenen Basis: Grünzahn 49 s, Moorfang 67 s, Felsenschlund 89 s, Gor 126 s Laufzeit für einen Vasallen.*
+
+### NT4 Städtekrieg mit Kugel-Test-Türmen
+Als Spieler will ich einer feindlichen Stadt den Krieg erklären und meine Vasallen von meiner Basis aus losschicken, damit ich ihre Türme gemeinsam mit der Welle einreißen kann wie im Kugel-Test.
+- [ ] Stadt antippen → „Angreifen“: Ab jetzt laufen alle 30 s Vasallen von der eigenen Basis (A) zur Stadt (B) und von B zurück; kein Kriegslager nötig
+- [ ] Bis zu 3 Fronten gleichzeitig; oben steht je Front Stadt, nächste Welle und Türme; „Frieden“ beendet eine Front
+- [ ] Türme wie im Kugel-Test: schießen zuerst auf Vasallen; auf einen Helden nur, wenn er einen Helden angreift oder keine Vasallen da sind; Schaden auf denselben Helden steigt je Schuss um 30 %
+- [ ] Halle ist unverwundbar, solange alle Türme stehen (wie der Kern im Kugel-Test)
+- [ ] Mit der eigenen Welle ist ein Turm in ca. 30–60 s fällbar (Balance nur grob)
+- [ ] Rückruf bringt zur eigenen Basis
+
+*Offen (vor dem Bauen):* Sollen deine gewählten Truppen dem Helden automatisch folgen („Trupp folgt Hauptmann“)? Greifen feindliche Städte auch von sich aus an (zurück oder untereinander)?
+
+Status: offen
 
 ## Testpakete (je ≤ 10 Min, Details in TESTS.md)
 - **TP1:** G0.1, K1, H1, S1, K2, K3
