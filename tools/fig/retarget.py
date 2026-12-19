@@ -60,14 +60,12 @@ for a in src.g.animations:
         pb=tgt.par[bi]; PT,PR,PS=tgt.world(TT,TR,tgt.S)
         TT[bi]=tgt.T[bi]+qrot(qinv(PR[pb]),d)
         PT,PR,PS=tgt.world(TT,TR,tgt.S)
-        for side in 'LR':
-            fi=tgt.idx['Foot_'+side]; p=tgt.par[fi]
-            end=PT[tgt.idx['LowerLeg_%s_end'%side]]
-            TT[fi]=qrot(qinv(PR[p]),end-PT[p])
-            TR[fi]=qmul(qinv(PR[p]),TWR['Foot_'+side])
+        for side in 'LR':          # Fuß relativ zum Unterschenkel (im Spiel wird der Fuß an den Unterschenkel gehängt)
+            fi=tgt.idx['Foot_'+side]
+            TR[fi]=qmul(qinv(PR[tgt.idx['LowerLeg_'+side]]),TWR['Foot_'+side])
         for b in order:
             i=tgt.idx[b]; tracks.setdefault(b+'.q',[]).append(TR[i])
-        for b in ['Body','Foot_L','Foot_R']:
+        for b in ['Body']:
             tracks.setdefault(b+'.p',[]).append(TT[tgt.idx[b]])
     clip={'d':float(dur),'n':nf,'t':{}}
     for k,v in tracks.items():

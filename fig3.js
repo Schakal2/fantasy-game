@@ -132,6 +132,8 @@ const FIG = (() => {
     first.parent.add(sm);
     sm.bind(first.skeleton, first.bindMatrix);
     for (const p of parts) p.parent.remove(p);
+    root.updateMatrixWorld(true);                            // Füße an die Unterschenkel hängen (dann wachsen sie mit längeren Beinen mit)
+    for (const sd of 'LR') root.getObjectByName('LowerLeg_' + sd).attach(root.getObjectByName('Foot_' + sd));
     return { ready: true, root, name };
   }
 
@@ -141,8 +143,14 @@ const FIG = (() => {
     const key = L.name + ':' + race;
     if (skinGeo[key]) return skinGeo[key];
     const src = L.root.getObjectByName('FIGMESH').geometry, g = src.clone();
-    const c = new THREE.Color(SKIN[race] || SKIN.def), a = g.attributes.color.array;
-    for (let i = 0; i < a.length; i += 4) if (a[i + 3] > 0.5) { a[i] = c.r; a[i + 1] = c.g; a[i + 2] = c.b; }
+    const c = new THREE.Color(SKIN[race] || SKIN.def), boot = new THREE.Color(0x4a3426), a = g.attributes.color.array;
+    const bones = L.root.getObjectByName('FIGMESH').skeleton.bones, feet = new Set(bones.map((b, i) => /^Foot_/.test(b.name) ? i : -1).filter(i => i >= 0));
+    const si = g.attributes.skinIndex.array, sw = g.attributes.skinWeight.array, pos = g.attributes.position.array;
+    for (let i = 0, v = 0; i < a.length; i += 4, v++) if (a[i + 3] > 0.5) {
+      let f = 0; for (let j = 0; j < 4; j++) if (feet.has(si[v * 4 + j])) f += sw[v * 4 + j];
+      const k = f > 0.5 || pos[v * 3 + 1] < 0.32 ? boot : c;     // Füße waren im Modell nackt: Stiefel bis über den Knöchel (wie WC3)
+      a[i] = k.r; a[i + 1] = k.g; a[i + 2] = k.b;
+    }
     return (skinGeo[key] = g);
   }
 
@@ -175,15 +183,18 @@ const FIG = (() => {
   let capeGeo = null;
   function makeCape(col) {
     if (!capeGeo) {
-      capeGeo = new THREE.PlaneGeometry(1.0, 1.35, 2, 6);
+      capeGeo = new THREE.PlaneGeometry(1.0, 2.15, 8, 8);           // lang bis fast zum Boden, unten breiter (wie Jaina)
       const p = capeGeo.attributes.position;
       for (let i = 0; i < p.count; i++) {
-        const x = p.getX(i), y = p.getY(i), t = (0.675 - y) / 1.35;           // t: 0 oben, 1 unten
-        p.setXYZ(i, x * (0.85 + 0.35 * t), y - 0.675, -0.08 * Math.cos(x * 2.6) - t * 0.18);
+        const x = p.getX(i), y = p.getY(i), t = (1.075 - y) / 2.15;              // t: 0 oben, 1 unten
+        p.setXYZ(i, x * (0.95 + 0.6 * t), y - 1.075, -0.1 * Math.cos(x * 2.2) - t * 0.25);
       }
       capeGeo.computeVertexNormals();
     }
-    const m = new THREE.Mesh(capeGeo, new THREE.MeshLambertMaterial({ color: col, side: THREE.DoubleSide }));
+    const g = capeGeo.clone(), uv = g.attributes.uv, c = [];  // Goldrand an Seiten und Saum (wie Jainas Umhang)
+    for (let i = 0; i < uv.count; i++) { const u = uv.getX(i), v = uv.getY(i), gold = u < 0.01 || u > 0.99 || v < 0.01; c.push(...(gold ? [0.75, 0.52, 0.12] : [col.r, col.g, col.b])); }
+    g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3));
+    const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }));
     m.castShadow = true;
     const pivot = new THREE.Group(); pivot.add(m);
     return pivot;
@@ -196,7 +207,7 @@ const FIG = (() => {
     if (!ringTex) {
       const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
       const gr = x.createRadialGradient(64, 64, 10, 64, 64, 64);
-      gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.55, 'rgba(255,255,255,0.15)'); gr.addColorStop(0.8, 'rgba(255,255,255,0.9)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+      gr.addColorStop(0, 'rgba(255,255,255,0.35)'); gr.addColorStop(0.6, 'rgba(255,255,255,0.5)'); gr.addColorStop(0.85, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)');   // gefüllte Leuchtscheibe wie WC3
       x.fillStyle = gr; x.fillRect(0, 0, 128, 128);
       ringTex = new THREE.CanvasTexture(c); ringGeo = new THREE.PlaneGeometry(1, 1); ringGeo.rotateX(-Math.PI / 2);
     }
@@ -204,25 +215,36 @@ const FIG = (() => {
   }
   const palC = i => new THREE.Color(PAL[i] || '#ffffff');
 
+  // WC3-Proportionen (Vorbild: Jaina/Arthas aus Julians Bildern): kleiner Kopf, große Fäuste und Füße, breiter Oberkörper.
+  // Knochen-Größe je Figur; die Animationen enthalten keine Größen-Spuren, darum bleibt das erhalten.
+  F.PROP = { Head: 0.62, UpperLeg_L: 1.32, UpperLeg_R: 1.32, Foot_L: 1.25, Foot_R: 1.25, Shoulder_L: 1.08, Shoulder_R: 1.08 };
+  const LEG = 0.976;                                         // Hüfte bis Fußsohle im Modell
+  function wc3(root) {
+    const P = F.PROP;
+    for (const b in P) { const o = root.getObjectByName(b); if (o) o.scale.setScalar(P[b]); }
+    return LEG * ((P.UpperLeg_L || 1) - 1);                  // so viel höher stellen, damit die Füße auf dem Boden bleiben
+  }
+
   // ---------- Figur je Einheit ----------
   function make(u, L, tc) {
     const M = u.model || MODEL[u.kind || 'hero'] || {};
     const root = THREE.cloneSkinned(L.root);
     const sm = root.getObjectByName('FIGMESH');
+    const lift = wc3(root);
     const race = u.look ? u.look.race : (KIND[u.kind] === 'GoblinMale' || KIND[u.kind] === 'ZombieMale' ? null : 'def');
     if (race) sm.geometry = geoFor(L, race);
     sm.material = figMat(); sm.castShadow = true; sm.receiveShadow = false; sm.frustumCulled = false;
     const hero = heroes.includes(u) || !!u.ohero;
     const team = !u.enemy || hero;                          // Gegner (außer Helden) behalten ihre Farben
     if (team) sm.material.userData.U.uTeam.value.copy(palC(tc[0])); else sm.material.userData.U.uTeam.value.set(-1, -1, -1);
-    const I = { u, root, sm, mixer: new THREE.AnimationMixer(root), act: null, cur: '', swing: 0, hero, dead: 0, seen: 0, glow: null, cape: null, ring: null, model: L.name, wkey: '' };
+    const I = { lift, u, root, sm, mixer: new THREE.AnimationMixer(root), act: null, cur: '', swing: 0, hero, dead: 0, seen: 0, glow: null, cape: null, ring: null, model: L.name, wkey: '' };
     // Waffe
     const wt = u.kind === 'worker' ? 'axe' : M.weapon;
     I.wkey = wt + (M.glow ? 'g' : '');
     addWeapon(I, wt, M);
     // Held: Umhang, Leuchtkreis, Schulterplatten, Helm
     if (hero) {
-      I.cape = attach(root, 'Torso', makeCape(palC(tc[1] != null ? tc[1] : tc[0])), V(0, 1, 0), V(0, 0, 1), V(0, 1.86, -0.36), 1);
+      I.cape = attach(root, 'Torso', makeCape(palC(tc[0]).multiplyScalar(0.8)), V(0, 1, 0), V(0, 0, 1), V(0, 1.86, -0.36), 1);
       I.ring = new THREE.Mesh(ringGeo || (ringMat(0xffffff), ringGeo), ringMat(PAL[tc[0]] || '#ffffff'));
       R3.three.scene.add(I.ring);
     }
@@ -246,16 +268,16 @@ const FIG = (() => {
     if (I.weapon) { I.weapon.parent.remove(I.weapon); I.weapon = null; }
     if (!wt || wt === 'none') return;
     if (wt === 'staff') {
-      I.weapon = inHand(I.root, makeStaff(palC(M.orb || 13)), V(0, 1, 0.12), V(0, 0, 1), 0.6, 1);
+      I.weapon = inHand(I.root, makeStaff(palC(M.orb || 13)), V(0, 1, 0.12), V(0, 0, 1), 0.6, 1.25);
       I.glow = I.weapon.userData.glow; return;
     }
     const f = WEAPON[wt === 'sword' && M.glow ? 'gold' : wt], W = f && F.lib[f];
     if (!W || !W.ready) return;
     const w = W.root.clone();
-    if (wt === 'bow') I.weapon = inHand(I.root, w, V(0, 1, 0.15), V(1, 0, 0), 0, 0.42);
+    if (wt === 'bow') I.weapon = inHand(I.root, w, V(0, 1, 0.15), V(1, 0, 0), 0, 0.55);
     else if (wt === 'spear') I.weapon = inHand(I.root, w, V(0, 0.3, 1), V(1, 0, 0), 1.0, 0.36);
-    else if (wt === 'club' || wt === 'axe') I.weapon = inHand(I.root, w, V(0, 0.35, 1), V(1, 0, 0), wt === 'club' ? -0.5 : -1.2, wt === 'club' ? 0.5 : 0.52);
-    else I.weapon = inHand(I.root, w, V(0, -0.35, 1), V(1, 0, 0), 0, 0.38);
+    else if (wt === 'club' || wt === 'axe') I.weapon = inHand(I.root, w, V(0, 0.35, 1), V(1, 0, 0), wt === 'club' ? -0.5 : -1.2, wt === 'club' ? 0.62 : 0.65);
+    else I.weapon = inHand(I.root, w, V(0, -0.35, 1), V(1, 0, 0), 0, 0.5);
     if (M.glow) w.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.emissive = new THREE.Color(0xffa020); o.material.emissiveIntensity = 0.4; I.glow = o.material; } });
   }
 
@@ -300,7 +322,7 @@ const FIG = (() => {
     u.rd = u.spin > 0 ? (u.rd ?? 0) + 0.6 : (u.rd ?? want) + d * 0.25;
     const k = 6.4 * (M.s || 1) * USC;
     I.root.scale.set(k * (M.wide || 1), k * (M.sy || 1), k * (M.wide || 1));
-    I.root.position.set(u.x, 0, u.y);
+    I.root.position.set(u.x, I.lift * k * (M.sy || 1), u.y);
     I.root.rotation.set(0, Math.PI / 2 - u.rd, 0);
     I.root.visible = true;
     // Animation wählen

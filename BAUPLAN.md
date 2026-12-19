@@ -905,6 +905,12 @@ Bau-Entscheidungen (v0.73):
 - Die Haut war in den Modellen fast schwarz. Sie wird je Rasse neu gefärbt. Teamfarbe nur auf Kleidung (nicht bei Gegnern).
 - Troll/Bergtroll = Zombie-Modell und Ork = Goblin-Modell (größer) sind Notlösungen, bis passende CC0-Modelle da sind.
 
+Nachbesserung v0.74 (Julian: „wirkt relativ geraten“ → Vergleich mit Vorbild Jaina/Arthas aus seinen Bildern):
+- Kopf auf 62 %, Beine 32 % länger, Stiefel statt nackter Füße, Schultern breiter; Füße hängen jetzt am Unterschenkel (wachsen mit).
+- Umhang bis fast zum Boden, unten breiter, Goldrand, in Teamfarbe; Leuchtkreis als gefüllte Scheibe wie WC3.
+- Waffen und Stab rund 30 % größer (WC3 übertreibt Waffen).
+- Grenze: Die Quaternius-Grundfigur bleibt rundlich (kurzer Rumpf, Kinder-Proportionen). Ganz WC3 geht nur mit einer anderen Grundfigur.
+
 Status: in Arbeit (gebaut, wartet auf Test)
 
 ### NG4 Gebäude als CC0-Modelle
