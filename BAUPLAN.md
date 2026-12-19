@@ -859,7 +859,7 @@ Als Spieler will ich mit „A“ und einem Tipp angreifen, ohne den Gegner genau
 
 *Entscheidungen:* Fang-Radius am Tipp 44 Welt-Pixel (ca. 3 Kacheln), Suchradius unterwegs 56 bzw. Reichweite + 8. A ist nach einem Tipp wieder aus (wie LoL). Platz: über der Ausrüstungsleiste, weil die Ecke selbst belegt ist (Ausrüstung, Held/Talente/Log, Rucksack).
 
-Status: offen
+Status: in Arbeit (gebaut, wartet auf Test)
 
 ## Epic 26 – Neue Grafik (mindestens Counter-Strike 1.6)
 Julian am 2026-12-18: „Den look geiler machen“, dann: „Ich will keinen pixellook. Ich will mindestens counter strike“. Entschieden von Julian: Niveau **CS 1.6**, Vorbild Warcraft 3; **Mischung**: Figuren und Gebäude als kostenlose CC0-Modelle, Welt per Code; **Größe egal** (1-MB-Grenze fällt); **three.js erlaubt** (MIT, eine Datei, kein Build-Schritt).
