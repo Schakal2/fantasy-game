@@ -10,6 +10,7 @@ const isArmy = u => u.kind !== 'worker';
 function allyFight(u, dt) {
   u.cool -= dt; u.swing -= dt; u.rootT = (u.rootT || 0) - dt;
   if (u.wall) u.tx = u.ty = null;            // Schildwall: stehen bleiben
+  if (u.amove) amoveTick(u);                 // FX9: A-Klick
   let t = u.target && u.target.hp > 0 ? u.target : null;
   if (!t && u.tx === null) t = [...enemies, ...foeStructs].filter(e => e.hp > 0 && dist(e, u) - (e.r || 0) <= Math.max(ACQUIRE, u.st.range + 8)).sort((a, b) => dist(a, u) - dist(b, u))[0] || null;
   u.target = t;

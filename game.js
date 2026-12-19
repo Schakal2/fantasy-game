@@ -1,7 +1,7 @@
 // Fantasy – Stufe 1. Reines JS + Canvas, kein Build.
 'use strict';
 
-const VERSION = 'v0.69';
+const VERSION = 'v0.70';
 
 // DawnBringer 16 (freie Palette). Index -> Farbe.
 const PAL = ['#140c1c', '#442434', '#30346d', '#4e4a4e', '#854c30', '#346524', '#d04648', '#757161',
@@ -534,6 +534,7 @@ function update(dt) {
 // Ziel zu weit weg: hinlaufen. In Reichweite: stehen bleiben und im Takt zuschlagen.
 function fight(u, dt) {
   u.cool -= dt; u.swing -= dt;
+  if (u.amove && window.amoveTick) amoveTick(u);   // FX9: A-Klick (amove.js)
   // Auto-Angriff: Held steht still (kein Laufziel, kein Joystick) und ein Gegner ist in Reichweite.
   if (!u.target && u.tx === null && !u.jx && !u.jy)
     u.target = enemies.find(e => e.hp > 0 && Math.hypot(e.x - u.x, e.y - u.y) <= (u.range || u.st.range)) || null;
@@ -774,6 +775,7 @@ const toScreen = (wx, wy, h = 0) => R3 ? R3.project(wx, wy, h) : [W / 2 + (wx - 
 function command(sx, sy) {
   if (sel.hp <= 0) return;                    // gefallener Held wartet aufs Wiederbeleben
   const [wx, wy] = toWorld(sx, sy);
+  sel.amove = null;                           // FX9: normaler Befehl beendet den A-Klick
   if (runHooks('cmd', wx, wy, sx, sy)) return;  // Gebäude, Arbeiter, Armee
   if (rpgCommand(wx, wy)) return;             // Händler (rpg.js)
   const foe = enemyAt(wx, wy);

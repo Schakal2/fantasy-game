@@ -839,6 +839,28 @@ Als Spieler will ich Arbeiter vom Vorkommen aus losschicken und es sofort erkenn
 
 Status: in Arbeit (gebaut, wartet auf Test)
 
+### FX8 Antippen wählt nur eine Einheit
+Julian am 2026-12-19: „Was wirklich verwirrend ist, ist dass man mehrere Bauern beim nacheinander Antippen auswählt.“
+Als Spieler will ich mit einem Tipp genau eine Einheit wählen, damit ich nicht aus Versehen mehrere schicke.
+- [ ] Einheit antippen wählt nur diese (vorherige Auswahl fällt weg); dieselbe nochmal antippen = abwählen
+- [ ] Doppeltipp wählt alle sichtbaren gleichen Typs (bleibt); Knöpfe „Arbeiter“/„Armee“ und PC-Rahmen bleiben
+
+*Entscheidung:* Ersetzt das Sammeln aus HA1 (Antippen = dazu/weg).
+
+Status: in Arbeit (gebaut, wartet auf Test)
+
+### FX9 A-Klick (Angriffsbefehl) zum Kiten
+Julian am 2026-12-19: „Wir müssen A-Clicking einführen. Damit man kiten kann. Also unten links ist der A-Clicking-Button.“
+Als Spieler will ich mit „A“ und einem Tipp angreifen, ohne den Gegner genau zu treffen, damit ich zwischen Schlagen und Laufen schnell wechseln kann (kiten).
+- [ ] Runder Knopf „A“ unten links (über der Ausrüstung); PC: Taste A, Esc bricht ab
+- [ ] A, dann Tipp nahe an einem Gegner → der nächste Gegner am Tipp wird angegriffen
+- [ ] A, dann Tipp auf freien Boden → hinlaufen und unterwegs jeden Gegner in Reichweite angreifen, danach weiterlaufen
+- [ ] Gilt für den Helden und gewählte Truppen; ein normaler Tipp (laufen) beendet den Angriffsbefehl sofort
+
+*Entscheidungen:* Fang-Radius am Tipp 44 Welt-Pixel (ca. 3 Kacheln), Suchradius unterwegs 56 bzw. Reichweite + 8. A ist nach einem Tipp wieder aus (wie LoL). Platz: über der Ausrüstungsleiste, weil die Ecke selbst belegt ist (Ausrüstung, Held/Talente/Log, Rucksack).
+
+Status: offen
+
 ## Epic 26 – Neue Grafik (mindestens Counter-Strike 1.6)
 Julian am 2026-12-18: „Den look geiler machen“, dann: „Ich will keinen pixellook. Ich will mindestens counter strike“. Entschieden von Julian: Niveau **CS 1.6**, Vorbild Warcraft 3; **Mischung**: Figuren und Gebäude als kostenlose CC0-Modelle, Welt per Code; **Größe egal** (1-MB-Grenze fällt); **three.js erlaubt** (MIT, eine Datei, kein Build-Schritt).
 Recherche (gemessen): Quaternius-Pakete, Lizenz CC0, als Kopie auf GitHub erreichbar (chibifire-stages/quaternius-stage, Format .usda; J-Ponzo/gltf-universal-animation-library, Format glTF). Die .usda-Dateien muss ich einmalig in .glb umwandeln (Werkzeug: Blender als Python-Paket „bpy“).
@@ -989,6 +1011,7 @@ Bauplan-OK von Julian am 2026-12-18. Status je Story steht unten nach dem Bauen.
 - **TP21:** NG1
 - **TP22:** NG2
 - **TP23:** FX3, FX4, FX5, FX7
+- **TP24:** FX8, FX9
 
 ---
 

@@ -367,3 +367,13 @@ Stories: FX3, FX4, FX5, FX7 · Erwartete Version: **v0.69** oder höher
 - [ ] 23.6 Kapitel 1 geht weiter: Späher Rokk steht Richtung Westen/Grukk, Goblin-Bögen sammelbar
 - [ ] 23.7 Herangezoomt: Haupthaus antippen → Menü mit „Arbeiter“ → Arbeiter wird gebaut (50 Nahrung); Tipp auf freien Boden schließt das Menü, der Held läuft
 - [ ] 23.8 Steinbruch liegt gleich neben dem Lager, Name steht darüber; antippen → „Arbeiter schicken“ → Arbeiter geht hin, „+10 Stein“ am Haupthaus
+
+## TP24 – Auswahl und A-Klick (ca. 5 Min)
+Stories: FX8, FX9 · Erwartete Version: **v0.70** oder höher
+- [ ] 24.1 Arbeiter A antippen, dann Arbeiter B → nur B ist gewählt; B nochmal → nichts gewählt
+- [ ] 24.2 Doppeltipp auf einen Soldaten → alle sichtbaren Soldaten gewählt
+- [ ] 24.3 Knopf „A“ unten links (über Waffe/Rüstung) antippen → wird rot, „Ziel tippen“
+- [ ] 24.4 Dann knapp neben einen Wolf tippen → Held greift den Wolf an
+- [ ] 24.5 A, dann hinter ein Wolfsrudel auf den Boden tippen → Held läuft, kämpft unterwegs, läuft danach weiter
+- [ ] 24.6 Kiten mit der Jägerin: A + Gegner, nach dem Schuss wegtippen, wieder A + Gegner – fühlt sich flüssig an?
+- [ ] 24.7 PC: Taste A + Linksklick wirkt genauso; Esc bricht ab

@@ -216,7 +216,7 @@ function orderUnits(units, wx, wy) {
   const nd = nodeAt(wx, wy);
   const n = units.length, cols = Math.ceil(Math.sqrt(n));
   units.forEach((u, i) => {
-    u.target = null; u.job = null; u.carry = null;
+    u.target = null; u.job = null; u.carry = null; u.amove = null;
     if (u.kind === 'worker' && nd) u.job = { t: 'gather', res: nd.res, node: nd, x: nd.x + ((i % 3) - 1) * 8, y: nd.y + nd.r + 6, ph: 'go' };
     else if (u.kind === 'worker' && (t === FOREST || t === DEAD)) u.job = { t: 'gather', res: 'wood', i: tileKey(wx, wy), x: Math.floor(wx / T) * T + 8, y: Math.floor(wy / T) * T + 8, ph: 'go' };
     else if (u.kind === 'worker' && site && site.built < 1) u.job = { t: 'build', b: site };
@@ -237,15 +237,14 @@ const allyAt = (wx, wy) => { const r = Math.max(9, 16 / cam.zoom);
 const _select = select;
 select = h => { pick = null; placing = null; buildMenu = false; _select(h); };   // Held gewählt: Auswahl aufheben
 function setPlacing(wx, wy) { const B = BTYPES[placing.type]; placing.tx = Math.floor(wx / T - B.w / 2 + 0.5); placing.ty = Math.floor(wy / T - B.h / 2 + 0.5); }
-// HA1: Antippen sammelt (eigene Einheit = dazu/weg), Doppeltipp = alle sichtbaren gleichen Typs.
+// FX8 (ersetzt HA1): Antippen wählt NUR diese Einheit (nochmal antippen = abwählen), Doppeltipp = alle sichtbaren gleichen Typs.
 let lastTap = null;                          // {u, t}
 function tapUnit(u) {
   const now = performance.now(), dbl = lastTap && lastTap.u === u && now - lastTap.t < 400;
   lastTap = { u, t: now }; buildMenu = false;
   if (dbl) { pick = { units: allies.filter(v => v.kind === u.kind && v.hp > 0 && inView(v.x, v.y)) }; return; }
-  if (!pick || !pick.units) { pick = { units: [u] }; return; }
-  if (pick.units.includes(u)) { pick.units = pick.units.filter(v => v !== u); if (!pick.units.length) pick = null; }
-  else pick.units.push(u);
+  if (pick && pick.units && pick.units.length === 1 && pick.units[0] === u) { pick = null; return; }
+  pick = { units: [u] };
 }
 HOOKS.cmd.push((wx, wy) => {
   if (placing) { setPlacing(wx, wy); return true; }
