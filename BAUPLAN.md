@@ -10,7 +10,8 @@
 **Offen:**
 - Wie fühlt sich die Schlacht an? Kandidaten: LoL (3 Wege, kompakt), Warcraft-3-Story-Modus (Held + kleiner Trupp, Abschnitte, Boss), Mischung. Dota-artig (viel Dschungel, ganze Karte ablaufen) eher nicht („fast gar nicht mal so ideal“). → Mit kurzen Proben ausprobieren.
 - Wie fließt die Strategie-Ebene in die Schlacht (Verstärkung, Ausrüstung, Wahl der Schlacht)?
-- „Individualität ausdrücken … durch ein Schach“: Begriff noch unklar (Spracheingabe).
+- „Schach“ war ein Fehler der Spracheingabe (Julian: „Ich weiß nicht, wo ich Schach gesagt haben soll“).
+- **Neu – Held mit Trupp:** Julian wünscht sich, „dass man im Gegensatz zu LOL irgendwie so mit Trupps abhängt“. Offen: Truppgröße, Steuerung, Fairness im PvP. → Kandidat für Probe B.
 
 **Richtung (Julian, 2026-12-19):** „Der Kern sollte eigentlich vielleicht MOBA sein, und vielleicht so einen Story-Modus wie bei Warcraft 3. Das heißt, WoW wird einfach zur MOBA.“
 **Ideen (Moodboard, nur angepinnt, keine Stories):** Moodboard: https://claude.ai/artifact/Hq4dWwBfnDU1AhwqDBEVeM (privat)
