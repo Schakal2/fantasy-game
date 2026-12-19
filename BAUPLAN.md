@@ -12,6 +12,16 @@
 - Wie fließt die Strategie-Ebene in die Schlacht (Verstärkung, Ausrüstung, Wahl der Schlacht)?
 - „Individualität ausdrücken … durch ein Schach“: Begriff noch unklar (Spracheingabe).
 
+**Richtung (Julian, 2026-12-19):** „Der Kern sollte eigentlich vielleicht MOBA sein, und vielleicht so einen Story-Modus wie bei Warcraft 3. Das heißt, WoW wird einfach zur MOBA.“
+**Ideen (Moodboard, nur angepinnt, keine Stories):** Moodboard: https://claude.ai/artifact/Hq4dWwBfnDU1AhwqDBEVeM (privat)
+- Splitterwelt: zerbrochene Welt aus schwebenden Inseln, jede Insel ein Schlachtfeld.
+- Heim = Luftschiff oder fliegende Insel, reist zwischen den Welten.
+- Sozialer Treffpunkt (Vorbild Turm in Destiny): besuchen, gemeinsam Dungeons, Gefährten finden.
+- Fortschritt nur kosmetisch, Strategie eher als Menü (fair für MOBA-Partien) – steht im Konflikt zu „Verstärkung holen“, offen.
+- Gegenspieler Seelenfänger: gefallener Prinz, verfluchtes Schwert, Untoten-Armee (eigener Archetyp).
+- Welt voller feinstofflicher Elfenseelen, die der Seelenfänger will.
+- Tabelle aller Zufalls- und Zeit-Ereignisse (Vorschlag).
+
 ## Fertig Stufe 1
 Eine Fantasy-Karte läuft auf dem Handy per URL, ein Held läuft per Touch und kämpft gegen einen Gegner, Gesamtgröße < 1 MB.
 Dazu (ergänzt 2026-12-18): Zoom zwischen Übersicht (Strategie) und Held; zwei Helden, per Heldenleiste wählbar.
