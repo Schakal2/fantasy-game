@@ -819,6 +819,17 @@ Als Spieler will ich rund um mein Haupthaus Platz haben, damit ich in Ruhe aufba
 
 Status: in Arbeit (gebaut, wartet auf Test)
 
+### FX5 Gebäude herangezoomt antippen
+Julian am 2026-12-19: „Herangezoomt tippen wär cool“ (Haupthaus wählen, um Arbeiter zu bauen).
+Als Spieler will ich in der Held-Ansicht Gebäude und Vorkommen antippen, damit ich zum Bauen nicht herauszoomen muss.
+- [ ] Haupthaus, Kaserne usw. antippen öffnet ihr Menü (Arbeiter bauen, Ausbau …), der Held bleibt stehen
+- [ ] Mine/Steinbruch antippen zeigt, wie viel übrig ist
+- [ ] Tipp auf freien Boden: Auswahl schließt und der Held läuft hin (wie bisher)
+
+*Entscheidung:* Das nimmt einen Teil von FX1 zurück (dort war Antippen von Gebäuden herangezoomt abgeschaltet, damit Laufen genauer wird). Wer direkt neben ein Gebäude laufen will, tippt knapp daneben.
+
+Status: in Arbeit (gebaut, wartet auf Test)
+
 ## Epic 26 – Neue Grafik (mindestens Counter-Strike 1.6)
 Julian am 2026-12-18: „Den look geiler machen“, dann: „Ich will keinen pixellook. Ich will mindestens counter strike“. Entschieden von Julian: Niveau **CS 1.6**, Vorbild Warcraft 3; **Mischung**: Figuren und Gebäude als kostenlose CC0-Modelle, Welt per Code; **Größe egal** (1-MB-Grenze fällt); **three.js erlaubt** (MIT, eine Datei, kein Build-Schritt).
 Recherche (gemessen): Quaternius-Pakete, Lizenz CC0, als Kopie auf GitHub erreichbar (chibifire-stages/quaternius-stage, Format .usda; J-Ponzo/gltf-universal-animation-library, Format glTF). Die .usda-Dateien muss ich einmalig in .glb umwandeln (Werkzeug: Blender als Python-Paket „bpy“).
@@ -968,7 +979,7 @@ Bauplan-OK von Julian am 2026-12-18. Status je Story steht unten nach dem Bauen.
 - **TP20:** FX1, FX2
 - **TP21:** NG1
 - **TP22:** NG2
-- **TP23:** FX3, FX4
+- **TP23:** FX3, FX4, FX5
 
 ---
 
