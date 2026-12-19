@@ -1148,6 +1148,19 @@ Als Spieler will ich vor dem Spiel einen von vier Helden mit ganz eigenen Fähig
 - [x] Namen der Fähigkeiten unter Q/W/E/R; zum Start Hinweis „In der Basis kaufen“
 **Status:** in Arbeit (v0.81, wartet auf Julians Test TP32)
 
+### NT3 Dschungel
+Als Spieler will ich einen Dschungel zwischen den Wegen mit Monster-Lagern, damit es neben den Wegen etwas zu holen gibt und Überfälle möglich sind.
+*Julian: „Funktioniert extrem gut. Also ich glaube, das Einzige, was fehlt, sind der Jungle.“* (Früher fand er Dota-artiges Herumlaufen „fast gar nicht mal so ideal“, darum klein: kurze Pfade, wenige Lager.) Eigene Namen.
+- [x] In den 4 Feldern zwischen den Wegen: kurze Pfade und Lichtungen, verbunden mit Weg und Fluss
+- [x] Je Feld 3 Lager: 1 Verstärkung (Glutbestie: +20 % Schaden; Quellgeist: Fähigkeiten laden 40 % schneller; je 90 s), Wölfe (3), Waldgeister (2); kommen nach 60 s (Verstärkung 120 s) wieder
+- [x] Im Fluss 2 große Gegner: Flussgeist (ab 2:00, ganzes Team +150 Gold) und Steinwächter (ab 3:00, ganzes Team 3 min +10 % Schaden und −10 % erlittener Schaden)
+- [x] Monster greifen nur an, wer sie angreift, und laufen zurück, wenn man sie zu weit wegzieht (heilen sich dann)
+- [x] 4 gegen 4: je Team ein Dschungel-Bot, der Lager räumt, Verstärkungen holt und schwache Gegner auf den Wegen überfällt
+- [x] Bei der Heldenwahl: Rolle Mitte oder Dschungel
+- [x] Aktive Verstärkungen werden über der Leiste mit Restzeit angezeigt
+- [x] Nebenbei behoben: Bots blieben hängen, wenn sie frontal auf einen Turm oder Kern zuliefen oder an schrägen Wänden; sie laufen jetzt außen herum
+**Status:** in Arbeit (v0.82, wartet auf Julians Test TP33)
+
 ## Testpakete (je ≤ 10 Min, Details in TESTS.md)
 - **TP1:** G0.1, K1, H1, S1, K2, K3
 - **TP2:** H2, H3, Z1, Z2, Z3

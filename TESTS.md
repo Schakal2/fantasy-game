@@ -458,3 +458,13 @@ Stories: NT2 · Erwartete Version: **v0.81** oder höher · https://schakal2.git
 - [ ] 32.5 Die Bots nutzen ihre Fähigkeiten (Brann stürmt an, Kael legt Fallen, Moro ruft Irrlichter)
 - [ ] 32.6 Wichtigste Frage: Fühlen sich die vier unterschiedlich an? Welcher macht am meisten Spaß, welcher nervt?
 
+## TP33 – Dschungel (ca. 10 Min)
+Stories: NT3 · Erwartete Version: **v0.82** oder höher · https://schakal2.github.io/fantasy-game/probe.html
+- [ ] 33.1 Bei der Heldenwahl unten „Rolle: Mitte (Weg) / Dschungel“; einmal Dschungel wählen
+- [ ] 33.2 Grüne Pfade zwischen den Wegen; ab 0:35 Wölfe und Waldgeister, ab 0:45 Glutbestie und Quellgeist (Namen über den Monstern)
+- [ ] 33.3 Monster greifen erst an, wenn du sie angreifst; ziehst du sie weit weg, laufen sie zurück und heilen sich
+- [ ] 33.4 Glutbestie besiegen: über der Leiste „Glut 90 s“ (mehr Schaden); Quellgeist: „Quelle“ (Fähigkeiten laden schneller)
+- [ ] 33.5 Ab 2:00 Flussgeist (unten rechts im Fluss, +150 Gold fürs Team), ab 3:00 Steinwächter (oben links, Team 3 min stärker)
+- [ ] 33.6 Der gegnerische Dschungel-Bot räumt Lager und überfällt dich manchmal auf deinem Weg
+- [ ] 33.7 Wichtigste Frage: Macht der Dschungel das Spiel besser? Zu groß, zu klein, zu viele Lager?
+

@@ -8,6 +8,15 @@ const FOUNT = [[8, 192], [192, 8]];                  // Heilquelle klein in der 
 const LANES = [[CORE[0], [16, 16], CORE[1]], [CORE[0], CORE[1]], [CORE[0], [184, 184], CORE[1]]];
 const LANE_NAME = ['oben', 'Mitte', 'unten'], TEAM = ['Blau', 'Rot'];
 const RIVER = [[16, 16], [184, 184]];
+// Dschungel (NT3): ein Feld entworfen, dreimal gespiegelt. T0 links, T1 unten (Blau), T2 rechts, T3 oben (Rot)
+const TF = [(x, z) => [x, z], (x, z) => [200 - z, 200 - x], (x, z) => [200 - x, 200 - z], (x, z) => [z, x]];
+const JCLEAR = [[42, 100, 7], [34, 66, 5.5], [60, 122, 5.5]];
+const JCORR = [[[23, 92], [42, 100]], [[42, 100], [34, 66]], [[34, 66], [48, 52]], [[42, 100], [60, 122]], [[60, 122], [74, 126]], [[42, 100], [72, 92]], [[72, 92], [86, 87]]];
+const PITS = [[58, 58, 8], [142, 142, 8]];
+const jClear = [], jCorr = [];
+TF.forEach(f => { JCLEAR.forEach(([x, z, r]) => jClear.push([...f(x, z), r])); JCORR.forEach(([a, b]) => jCorr.push([f(...a), f(...b)])); });
+PITS.forEach(p => jClear.push(p));
+const inJungle = (x, z) => jClear.some(([cx, cz, r]) => hyp(x - cx, z - cz) <= r) || jCorr.some(([a, b]) => segD(x, z, a, b) <= 4);
 const WAVE_EVERY = 30, FIRST_WAVE = 8, ITEM_COST = 300;
 const STATS = {
   melee:  { r: .75, hp: 320,  dmg: 14,  range: 1.2, acd: 1.1, spd: 7,  ranged: false },
@@ -22,7 +31,8 @@ const dist = (a, b) => hyp(a.x - b.x, a.z - b.z);
 const isPet = u => u.kind === 'wisp' || u.kind === 'golem';
 const isMin = u => u.kind === 'melee' || u.kind === 'ranged' || isPet(u);
 const isStruct = u => u.kind === 'tower' || u.kind === 'core';
-const canHit = u => u.kind === 'hero' || isMin(u);
+const isMob = u => u.kind === 'mob';
+const canHit = u => u.kind === 'hero' || isMin(u) || isMob(u);
 
 // ---------- Karte ----------
 function segD(px, pz, a, b) {
@@ -56,7 +66,7 @@ for (let z = 0; z < MAP; z++) for (let x = 0; x < MAP; x++) {
   const px = x + .5, pz = z + .5;
   if (px < 3 || pz < 3 || px > MAP - 3 || pz > MAP - 3) continue;
   if (LANES.some(l => polyD(px, pz, l) <= LANE_W) || segD(px, pz, RIVER[0], RIVER[1]) <= RIVER_W ||
-      CORE.some(c => hyp(px - c[0], pz - c[1]) <= BASE_R)) walk[z * MAP + x] = 1;
+      CORE.some(c => hyp(px - c[0], pz - c[1]) <= BASE_R) || inJungle(px, pz)) walk[z * MAP + x] = 1;
 }
 const walkAt = (x, z) => x >= 0 && z >= 0 && x < MAP && z < MAP && walk[(z | 0) * MAP + (x | 0)] === 1;
 function lineClear(ax, az, bx, bz) {
@@ -151,6 +161,8 @@ const camera = new THREE.PerspectiveCamera(42, 1, 1, 1000);
     if (!w) c.set('#394052');
     else if (CORE.some(k => hyp(x - k[0], z - k[1]) <= BASE_R)) c.set(hyp(x - CORE[0][0], z - CORE[0][1]) < BASE_R + 1 ? '#76839c' : '#9c7f7f');
     else if (LANES.some(l => polyD(x, z, l) <= LANE_W)) c.set('#8d917c');
+    else if (PITS.some(([px, pz, r]) => hyp(x - px, z - pz) <= r + 1)) c.set('#857a66');
+    else if (inJungle(Math.min(x, MAP - .5), Math.min(z, MAP - .5)) || inJungle(x - .9, z - .9)) c.set('#5f7a5a');
     else c.set('#6f8796');
     col.push(c.r, c.g, c.b);
   }
@@ -180,7 +192,7 @@ function makeMesh(u) {
     m = new THREE.Mesh(geoC, mat(COL[u.kind][u.team])); m.scale.set(u.r, u.h, u.r); m.position.set(u.x, u.h / 2, u.z);
   } else {
     u.h = u.r * 2;
-    m = new THREE.Mesh(geoS, mat(u.isPlayer ? '#7dd3fc' : COL[u.kind][u.team])); m.scale.setScalar(u.r);
+    m = new THREE.Mesh(geoS, mat(u.col || (u.isPlayer ? '#7dd3fc' : COL[u.kind][u.team]))); m.scale.setScalar(u.r);
   }
   scene.add(m);
   return m;
@@ -192,8 +204,8 @@ let markerT = -9;
 FOUNT.forEach((f, team) => { const m = new THREE.Mesh(geoDisc, flat(team ? '#f87171' : '#60a5fa', .35)); m.scale.setScalar(FOUNT_R); m.position.set(f[0], .08, f[1]); scene.add(m); });
 
 // ---------- Spielzustand ----------
-let now = 0, nextWave = FIRST_WAVE, over = null, uid = 0, phase = 'pick', player = null;
-const units = [], heroes = [], shots = [], qshots = [], zones = [], traps = [], floats = [], feed = [];
+let now = 0, nextWave = FIRST_WAVE, over = null, uid = 0, phase = 'pick', player = null, pickRole = 'mid';
+const units = [], heroes = [], shots = [], qshots = [], zones = [], traps = [], floats = [], feed = [], camps = [];
 const kills = [0, 0];
 function mk(team, kind, x, z, extra = {}) {
   const S = extra.stats || STATS[kind];
@@ -333,11 +345,11 @@ const HEROES = {
       bot: (h, eh, d) => eh && d < 15 ? [h.x, h.z] : null } } },
 };
 const HERO_KEYS = Object.keys(HEROES);
-function mkHero(team, lane, kind, isPlayer) {
+function mkHero(team, lane, kind, isPlayer) {                // lane -1 = Dschungel
   const f = FOUNT[team], B = HEROES[kind];
   const h = mk(team, 'hero', f[0], f[1], { stats: B, base: B, hk: kind, name: B.name, kit: B.kit, lane, isPlayer, bot: !isPlayer, lvl: 1, xp: 0, gold: 500,
     items: { dmg: 0, hp: 0, spd: 0 }, buys: 0, cds: { q: 0, w: 0, e: 0, r: 0 }, shield: 0, shieldT: 0, order: null, recall: 0, dash: null,
-    kills: 0, deaths: 0, maxhp: 0, hasteT: 0, empT: 0 });
+    kills: 0, deaths: 0, maxhp: 0, hasteT: 0, empT: 0, buffs: {}, role: lane < 0 ? 'jungle' : 'lane' });
   heroStats(h); h.hp = h.maxhp;
   heroes.push(h);
   return h;
@@ -347,13 +359,35 @@ for (let l = 0; l < 3; l++) for (let team = 0; team < 2; team++) {
   [0, 1].forEach(tier => { const [x, z] = pointAt(p, L * (tier ? .18 : .36)); mk(team, 'tower', x, z, { lane: l, tier }); });
 }
 const cores = CORE.map((c, team) => mk(team, 'core', c[0], c[1]));
+
+// ---------- Dschungel-Lager (NT3), Team 2 = neutral ----------
+const MOB = (name, hp, dmg, r, gold, xp, col) => ({ name, hp, dmg, r, gold, xp, col });
+TF.forEach((f, q) => {
+  const side = q < 2 ? 0 : 1, glut = q % 2 === 0, [ax, az] = f(42, 100), [bx, bz] = f(34, 66), [cx, cz] = f(60, 122);
+  const bn = glut ? 'Glutbestie' : 'Quellgeist';
+  camps.push({ name: bn, x: ax, z: az, first: 45, every: 120, buff: glut ? 'glut' : 'quell', side, mobs: [MOB(bn, 1400, 45, 1.8, 80, 120, glut ? '#f97316' : '#22d3ee')] });
+  camps.push({ name: 'Wölfe', x: bx, z: bz, first: 35, every: 60, side, mobs: [MOB('Wolf', 700, 30, 1.2, 40, 50, '#a8a29e'), MOB('', 300, 15, .8, 20, 20, '#d6d3d1'), MOB('', 300, 15, .8, 20, 20, '#d6d3d1')] });
+  camps.push({ name: 'Waldgeister', x: cx, z: cz, first: 35, every: 60, side, mobs: [MOB('', 500, 22, 1, 35, 40, '#86efac'), MOB('', 500, 22, 1, 35, 40, '#86efac')] });
+});
+camps.push({ name: 'Flussgeist', x: 142, z: 142, first: 120, every: 240, epic: 'fluss', side: -1, mobs: [MOB('Flussgeist', 2500, 60, 2.2, 0, 150, '#2dd4bf')] });
+camps.push({ name: 'Steinwächter', x: 58, z: 58, first: 180, every: 300, epic: 'stein', side: -1, mobs: [MOB('Steinwächter', 3500, 80, 2.6, 0, 200, '#78716c')] });
+camps.forEach(c => { c.alive = []; c.at = c.first; });
+const campUp = c => c.alive.some(m => !m.dead);
+function spawnCamp(c) {
+  c.alive = c.mobs.map((m, i) => {
+    const a = i / c.mobs.length * 6.28, off = c.mobs.length > 1 ? 1.8 : 0, x = c.x + Math.cos(a) * off, z = c.z + Math.sin(a) * off;
+    return mk(2, 'mob', x, z, { stats: { r: m.r, hp: m.hp, dmg: m.dmg, range: 1.2, acd: 1.2, spd: 8, ranged: false }, col: m.col, name: m.name, gold: m.gold, xpv: m.xp, camp: c, home: [x, z] });
+  });
+  if (c.epic) say(`${c.name} ist im Fluss erschienen`);
+}
 const shuffle = a => { for (let i = a.length; i-- > 1;) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 function startMatch(kind) {
   if (phase !== 'pick') return;
-  player = mkHero(0, 1, kind, true);
-  const rest = shuffle(HERO_KEYS.filter(k => k !== kind));
-  mkHero(0, 0, rest[0], false); mkHero(0, 2, rest[1], false);
-  shuffle(HERO_KEYS.slice()).slice(0, 3).forEach((k, i) => mkHero(1, i, k, false));
+  const myLane = pickRole === 'jungle' ? -1 : 1;
+  player = mkHero(0, myLane, kind, true);
+  const rest = shuffle(HERO_KEYS.filter(k => k !== kind)), lanes = [0, 1, 2, -1].filter(l => l !== myLane);
+  rest.forEach((k, i) => mkHero(0, lanes[i], k, false));
+  shuffle(HERO_KEYS.slice()).forEach((k, i) => mkHero(1, [0, 1, 2, -1][i], k, false));
   phase = 'play';
   cam.x = player.x; cam.z = player.z;
 }
@@ -372,9 +406,11 @@ function spawnWave() {
 const inFount = h => hyp(h.x - FOUNT[h.team][0], h.z - FOUNT[h.team][1]) < FOUNT_R;
 
 // ---------- Bewegung ----------
-function moveBy(u, mx, mz) {
-  const nx = u.x + mx, nz = u.z + mz;
-  if (walkAt(nx, nz)) { u.x = nx; u.z = nz; } else if (walkAt(nx, u.z)) u.x = nx; else if (walkAt(u.x, nz)) u.z = nz;
+function moveBy(u, mx, mz) {                            // an Wänden entlanggleiten: geradeaus, sonst leicht gedreht
+  for (const a of [0, .5, -.5, 1, -1, 1.57, -1.57]) {
+    const c = Math.cos(a), s = Math.sin(a), k = a ? .8 : 1, nx = u.x + (mx * c - mz * s) * k, nz = u.z + (mx * s + mz * c) * k;
+    if (walkAt(nx, nz)) { u.x = nx; u.z = nz; return; }
+  }
 }
 function steer(u, tx, tz, dt, stop = 0) {
   const d = hyp(tx - u.x, tz - u.z);
@@ -382,7 +418,7 @@ function steer(u, tx, tz, dt, stop = 0) {
   if (u.rootT > now) return false;
   let gx = tx, gz = tz, direct = true;
   if (!lineClear(u.x, u.z, tx, tz)) {
-    const stale = !u.path || !u.path.length || hyp(u.pgx - tx, u.pgz - tz) > 3;
+    const stale = !u.path || !u.path.length || hyp(u.pgx - tx, u.pgz - tz) > 3 || !lineClear(u.x, u.z, u.path[0][0], u.path[0][1]);
     if (stale && now - (u.pT ?? -9) > .4) { u.path = findPath(u.x, u.z, tx, tz); u.pgx = tx; u.pgz = tz; u.pT = now; }
     if (u.path && u.path.length) {
       while (u.path.length > 1 && hyp(u.path[0][0] - u.x, u.path[0][1] - u.z) < .8) u.path.shift();
@@ -392,7 +428,18 @@ function steer(u, tx, tz, dt, stop = 0) {
   const gd = hyp(gx - u.x, gz - u.z) || 1;
   let step = u.spd * (u.slowT > now ? 1 - u.slowK : 1) * dt;
   if (direct) step = Math.min(step, d - stop);
-  u.fx = (gx - u.x) / gd; u.fz = (gz - u.z) / gd;
+  let fx = (gx - u.x) / gd, fz = (gz - u.z) / gd;
+  for (const o of units) {                              // um Türme und Kerne herumlaufen statt frontal dagegen
+    if (o.dead || !isStruct(o)) continue;
+    const sx = o.x - u.x, sz = o.z - u.z, sd = hyp(sx, sz), R = o.r + u.r + 1.2;
+    if (sd > R + 1.5 || sd < .01 || sd > gd + o.r) continue;
+    const ahead = (sx * fx + sz * fz) / sd;
+    if (ahead <= .2) continue;
+    const cr = fx * sz - fz * sx, bx = fx, bz = fz, px = cr > 0 ? bz : -bz, pz = cr > 0 ? -bx : bx;
+    fx = bx + px * ahead * 1.4; fz = bz + pz * ahead * 1.4;
+    const n = hyp(fx, fz) || 1; fx /= n; fz /= n;
+  }
+  u.fx = fx; u.fz = fz;
   moveBy(u, u.fx * step, u.fz * step);
   return false;
 }
@@ -415,7 +462,7 @@ function separate() {
 function acquire(u, range, prio) {
   let best = null, bs = 1e9;
   for (const o of units) {
-    if (o.dead || o.team === u.team || o.inv) continue;
+    if (o.dead || o.team === u.team || o.inv || o.team === 2) continue;
     const d = dist(u, o) - o.r;
     if (d > range) continue;
     const s = d + prio(o);
@@ -445,9 +492,13 @@ function shoot(u, t, dmg) {
 }
 function hurt(t, amt, src) {
   if (t.dead || t.inv) return;
+  const sb = src && (src.buffs || (src.owner && src.owner.buffs));
+  if (sb) { if (sb.glut > now) amt *= 1.2; if (sb.stein > now) amt *= 1.1; }
+  if (t.buffs && t.buffs.stein > now) amt *= .9;
   if (t.shield > 0) { const a = Math.min(t.shield, amt); t.shield -= a; amt -= a; }
   t.hp -= amt; t.hitT = now;
   if (t.kind === 'hero' && t.recall) t.recall = 0;
+  if (isMob(t) && src && !t.resetting) for (const m of t.camp.alive) if (!m.dead && !m.resetting) m.target = src;
   if (src && src.kind === 'hero') {
     t.lastHero = src; t.lastHeroT = now;
     if (t.kind === 'hero') {                            // Held greift Held an: Türme und Vasallen des Opfers wenden sich gegen ihn
@@ -476,9 +527,19 @@ function die(t, src) {
   const xp = t.kind === 'melee' ? 32 : t.kind === 'ranged' ? 24 : t.kind === 'hero' ? 70 + 25 * t.lvl : 0;
   if (xp) for (const h of heroes) if (!h.dead && h.team !== t.team && dist(h, t) < 16) gainXp(h, xp);
   if (t.kind === 'melee' || t.kind === 'ranged') { if (killer) give(killer, t.kind === 'melee' ? 21 : 15, t); }
+  else if (isMob(t)) {
+    const who = src && (src.kind === 'hero' ? src : isPet(src) ? src.owner : null), c = t.camp;
+    if (who) { give(who, t.gold, t); gainXp(who, t.xpv); }
+    if (!campUp(c)) {
+      c.at = now + c.every;
+      if (who && c.buff) { who.buffs[c.buff] = now + 90; if (who === player) say(c.buff === 'glut' ? 'Glut: +20 % Schaden (90 s)' : 'Quelle: Fähigkeiten laden schneller (90 s)'); }
+      if (who && c.epic === 'fluss') { for (const h of heroes) if (h.team === who.team) give(h, 150, h === player ? t : null); say(`${TEAM[who.team]} besiegt den Flussgeist: +150 Gold fürs Team`); }
+      if (who && c.epic === 'stein') { for (const h of heroes) if (h.team === who.team) h.buffs.stein = now + 180; say(`${TEAM[who.team]} besiegt den Steinwächter: Team 3 min stärker`); }
+    }
+  }
   else if (t.kind === 'hero') {
     t.deaths++; t.respawnAt = now + 4 + 1.5 * t.lvl; t.mesh.visible = false;
-    t.order = null; t.recall = 0; t.dash = null; t.path = null; t.shield = 0; t.stunT = t.rootT = t.slowT = 0;
+    t.order = null; t.recall = 0; t.dash = null; t.path = null; t.shield = 0; t.stunT = t.rootT = t.slowT = 0; t.buffs = {};
     kills[1 - t.team]++;
     if (killer) { killer.kills++; give(killer, 300, t); }
     say(killer ? `${killer === player ? 'Du' : killer.name + ' (' + TEAM[killer.team] + ')'} besiegt ${t === player ? 'dich' : t.name + ' (' + TEAM[t.team] + ')'}` : `${t === player ? 'Du wurdest' : t.name + ' wurde'} besiegt`);
@@ -531,13 +592,20 @@ function castAuto(k) {                                  // Knopf (Handy oder Kli
   if (ab.aim === 'self') return cast(h, k, h.x, h.z);
   if (ab.auto) { const p = ab.auto(h); return p ? cast(h, k, p[0], p[1]) : false; }
   const range = ab.range || 12;
-  const t = nearestEnemy(h, range, o => o.kind === 'hero') || nearestEnemy(h, range, isMin);
+  const t = nearestEnemy(h, range, o => o.kind === 'hero') || nearestEnemy(h, range, isMin) || nearestEnemy(h, range, isMob);
   if (t) return cast(h, k, t.x, t.z);
   if (h.order && h.order.x != null) return cast(h, k, h.order.x, h.order.z);
   return cast(h, k, h.x + h.fx * 10, h.z + h.fz * 10);
 }
 
 // ---------- KI ----------
+function mobAI(m, dt) {                                 // Monster: greifen nur Angreifer an, laufen zurück und heilen sich
+  const hx = m.home[0], hz = m.home[1], off = hyp(m.x - hx, m.z - hz);
+  if (m.target && (m.target.dead || off > 12 || hyp(m.target.x - hx, m.target.z - hz) > 14)) { m.target = null; m.resetting = true; }
+  if (m.resetting) { m.hp = Math.min(m.maxhp, m.hp + m.maxhp * .5 * dt); if (steer(m, hx, hz, dt, .3)) m.resetting = false; return; }
+  if (m.target) { if (!tryAttack(m, m.target)) steer(m, m.target.x, m.target.z, dt, m.range + m.r + m.target.r - .2); return; }
+  if (off > .4) steer(m, hx, hz, dt, .3);
+}
 function minionAI(m, dt) {
   if (m.target && (m.target.dead || m.target.inv || dist(m, m.target) > 12)) m.target = null;
   if (!m.target || (now - (m.retarget || 0) > 1 && m.target.kind !== 'hero')) { m.target = acquire(m, 9, minionPrio); m.retarget = now; }
@@ -602,6 +670,7 @@ function botAI(h) {
   }
   if (h.recall) return;
   if (lowHp(h, .28)) { h.retreat = true; return; }
+  if (h.role === 'jungle') return junglerAI(h);
   const p = lanePts(h.lane, h.team);
   const tw = coveredBy(h.team, h);                      // unter gegnerischem Turm ohne Vasallen davor: zurück
   if (tw && (!tanked(h.team, tw) || tw.target === h)) {
@@ -636,10 +705,45 @@ function botAI(h) {
   h.order = hyp(g[0] - h.x, g[1] - h.z) > 2 ? { type: 'move', x: g[0], z: g[1] } : null;
 }
 
+function junglerAI(h) {                                // Dschungel-Bot: Überfall auf schwache Gegner, sonst Lager räumen, sonst zum Weg
+  const eh = nearestEnemy(h, 26, o => o.kind === 'hero');
+  if (eh && !coveredBy(h.team, eh) && !lowHp(h, .5) && (lowHp(eh, .55) || (eh.hp < h.hp && h.lvl >= eh.lvl))) { h.order = { type: 'attack', t: eh }; return; }
+  const tw = coveredBy(h.team, h), f = FOUNT[h.team];
+  if (tw && !tanked(h.team, tw)) { h.order = { type: 'move', x: (h.x * 2 + f[0]) / 3, z: (h.z * 2 + f[1]) / 3 }; return; }
+  let c = h.camp && campUp(h.camp) ? h.camp : null;
+  if (!c) {
+    let bs = 1e9;
+    for (const k of camps) {
+      if (!campUp(k)) continue;
+      if (k.epic === 'fluss' && (h.lvl < 4 || lowHp(h, .7))) continue;
+      if (k.epic === 'stein' && (h.lvl < 6 || lowHp(h, .8))) continue;
+      const sc = hyp(k.x - h.x, k.z - h.z) + (k.side === 1 - h.team ? 60 : 0) - (k.epic ? 30 : 0);
+      if (sc < bs) { bs = sc; c = k; }
+    }
+    h.camp = c;
+  }
+  if (c) {
+    let m = null;
+    for (const o of c.alive) if (!o.dead && (!m || o.hp < m.hp)) m = o;
+    if (hyp(c.x - h.x, c.z - h.z) > 14) h.order = { type: 'move', x: c.x, z: c.z };
+    else { h.order = { type: 'attack', t: m }; if (h.cds.q <= 0 && h.kit.q.aim !== 'self') cast(h, 'q', m.x, m.z); }
+    return;
+  }
+  const em = nearestEnemy(h, 10, o => isMin(o) && !coveredBy(h.team, o));
+  if (em) { h.order = { type: 'attack', t: em }; return; }
+  if (!(now < h.gankT)) { h.gank = Math.random() * 3 | 0; h.gankT = now + 25; }
+  const p = lanePts(h.gank, h.team);
+  let best = -1;
+  for (const m of units) if (!m.dead && isMin(m) && !isPet(m) && m.team === h.team && m.lane === h.gank) best = Math.max(best, progOn(p, m.x, m.z));
+  const g = pointAt(p, Math.max(30, best - 6));
+  h.order = hyp(g[0] - h.x, g[1] - h.z) > 2 ? { type: 'move', x: g[0], z: g[1] } : null;
+}
+
 // ---------- Helden ----------
 function heroUpdate(h, dt) {
   if (h.dead) { if (now >= h.respawnAt) respawn(h); return; }
-  for (const k in h.cds) h.cds[k] = Math.max(0, h.cds[k] - dt);
+  const cdr = h.buffs.quell > now ? 1.4 : 1;
+  for (const k in h.cds) h.cds[k] = Math.max(0, h.cds[k] - dt * cdr);
   if (h.shield > 0 && now > h.shieldT) h.shield = 0;
   const f = FOUNT[h.team];
   h.hp = Math.min(h.maxhp, h.hp + (inFount(h) ? h.maxhp * .2 : 1.5) * dt);
@@ -679,6 +783,7 @@ function update(dt) {
   if (over || phase !== 'play') return;
   now += dt;
   if (now >= nextWave) { spawnWave(); nextWave += WAVE_EVERY; }
+  for (const c of camps) if (c.at && now >= c.at && !campUp(c)) { c.at = 0; spawnCamp(c); }
   for (const u of units) if (isStruct(u)) u.inv = !u.dead && invuln(u);
   for (const u of units) {
     if (u.dead && u.kind !== 'hero') continue;
@@ -686,6 +791,7 @@ function update(dt) {
     if (u.cd > 0) u.cd -= dt;
     if (u.kind === 'hero') heroUpdate(u, dt);
     else if (u.stunT > now) continue;
+    else if (isMob(u)) mobAI(u, dt);
     else if (isPet(u)) petAI(u, dt);
     else if (isMin(u)) minionAI(u, dt);
     else towerAI(u);
@@ -722,12 +828,12 @@ function update(dt) {
   }
   for (let i = traps.length; i--;) {
     const t = traps[i];
-    const v = now > t.until ? null : units.find(o => !o.dead && o.team !== t.team && canHit(o) && !isPet(o) && hyp(o.x - t.x, o.z - t.z) < o.r + .9);
+    const v = now > t.until ? null : units.find(o => !o.dead && o.team !== t.team && o.team !== 2 && canHit(o) && !isPet(o) && hyp(o.x - t.x, o.z - t.z) < o.r + .9);
     if (v) { hurt(v, t.dmg, t.src); cc(v, { root: 1.5 }); }
     if (v || now > t.until) { scene.remove(t.m); traps.splice(i, 1); }
   }
   if (now > 20) for (const h of heroes) h.gold += 1.6 * dt;
-  for (let i = units.length; i--;) { const u = units[i]; if (u.dead && isMin(u)) { scene.remove(u.mesh); units.splice(i, 1); } }
+  for (let i = units.length; i--;) { const u = units[i]; if (u.dead && (isMin(u) || isMob(u))) { scene.remove(u.mesh); units.splice(i, 1); } }
   for (let i = floats.length; i--;) if (now - floats[i].t > 1.4) floats.splice(i, 1);
   for (let i = feed.length; i--;) if (now - feed[i].t > 6) feed.splice(i, 1);
 }
@@ -861,6 +967,14 @@ function drawPick() {
     });
     hud.push({ x, y, w: cw, h: ch, fn: () => startMatch(k) });
   });
+  const ry = y0 + (narrow ? 2 * ch + 12 : ch) + 18;
+  if (!narrow) text('Rolle:', W / 2 - 170, ry + 20, 14, '#cbd5e1', 'right', true);
+  [['mid', 'Mitte (Weg)'], ['jungle', 'Dschungel']].forEach(([r, l], i) => {
+    const b = { x: W / 2 - 160 + i * 166, y: ry, w: 156, h: 40, fn: () => { pickRole = r; } }, on = pickRole === r;
+    box(b.x, b.y, b.w, b.h, on ? '#1d4ed8' : '#1e293b', on ? '#93c5fd' : '#475569');
+    text(l, b.x + b.w / 2, b.y + 20, 14, on ? '#fff' : '#cbd5e1', 'center', true);
+    hud.push(b);
+  });
 }
 function draw() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -872,8 +986,8 @@ function draw() {
     if (u.dead) continue;
     const s = toScreen(u.x, u.h + (u.kind === 'hero' ? 1.2 : .8), u.z);
     if (!s) continue;
-    const hero = u.kind === 'hero', st = isStruct(u), bw = hero ? 54 : st ? 64 : u.kind === 'golem' ? 40 : 22, bh = hero ? 7 : st ? 6 : 4;
-    const col = u.inv ? '#9ca3af' : u.isPlayer ? '#4ade80' : u.team ? '#f87171' : '#60a5fa';
+    const hero = u.kind === 'hero', st = isStruct(u), bw = hero ? 54 : st ? 64 : u.r > 1.5 ? 48 : u.kind === 'golem' || u.r > 1.1 ? 34 : 22, bh = hero ? 7 : st ? 6 : 4;
+    const col = u.inv ? '#9ca3af' : u.team === 2 ? '#fbbf24' : u.isPlayer ? '#4ade80' : u.team ? '#f87171' : '#60a5fa';
     const tot = Math.max(u.maxhp, u.hp + (u.shield || 0)), x0 = s[0] - bw / 2;
     box(x0 - 1, s[1] - 1, bw + 2, bh + 2, 'rgba(0,0,0,.75)');
     box(x0, s[1], bw * u.hp / tot, bh, col);
@@ -882,6 +996,7 @@ function draw() {
       box(x0 - 16, s[1] - 4, 15, 15, 'rgba(0,0,0,.8)'); text(String(u.lvl), x0 - 8.5, s[1] + 3.5, 10, '#fff', 'center', true);
       text(u.isPlayer ? 'Du' : u.name, s[0], s[1] - 8, 11, u.team ? '#fecaca' : '#dbeafe', 'center', true);
     }
+    if (isMob(u) && u.name) text(u.name, s[0], s[1] - 8, 11, '#fde68a', 'center', true);
     const tag = u.stunT > now ? 'betäubt' : u.rootT > now ? 'festgehalten' : u.slowT > now ? 'verlangsamt' : '';
     if (tag) text(tag, s[0], s[1] + bh + 9, 10, '#fde68a', 'center', true);
     if (hero && u.recall) { const k = 1 - (u.recall - now) / 4; box(x0, s[1] + bh + 3, bw * k, 3, '#c4b5fd'); }
@@ -911,7 +1026,7 @@ function draw() {
   for (const u of units) {
     if (u.dead && !isStruct(u)) continue;
     const x = mxp + u.x * sc, y = myp + u.z * sc;
-    ctx.fillStyle = u.dead ? '#4b5563' : u.team ? '#f87171' : '#60a5fa';
+    ctx.fillStyle = u.dead ? '#4b5563' : u.team === 2 ? '#fbbf24' : u.team ? '#f87171' : '#60a5fa';
     if (isStruct(u)) ctx.fillRect(x - 3, y - 3, 6, 6);
     else if (u.kind === 'hero') { ctx.beginPath(); ctx.arc(x, y, 4, 0, 7); ctx.fill(); if (u.isPlayer) { ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2; ctx.stroke(); } }
     else ctx.fillRect(x - 1, y - 1, 2, 2);
@@ -959,6 +1074,8 @@ function draw() {
       hud.push(r);
     });
   }
+  const bl = [['glut', 'Glut', '#f97316'], ['quell', 'Quelle', '#22d3ee'], ['stein', 'Steinwächter', '#a8a29e']].filter(([k]) => h.buffs[k] > now);
+  bl.forEach(([k, l, c], i) => { const by = inFount(h) ? py - 100 : py - 24, bx = px + i * 124; box(bx, by, 120, 18, 'rgba(10,14,24,.85)', c); text(`${l} ${Math.ceil(h.buffs[k] - now)} s`, bx + 60, by + 9, 11, c, 'center', true); });
   if (h.dead) { box(W / 2 - 130, H / 2 - 26, 260, 52, 'rgba(10,14,24,.85)'); text(`Wiederbelebung in ${Math.ceil(h.respawnAt - now)} s`, W / 2, H / 2, 18, '#f3f4f6', 'center', true); }
   if (aArmed) text('Angriff: Linksklick auf ein Ziel', W / 2, py - 76, 13, '#fca5a5', 'center', true);
   ov.style.cursor = aArmed ? 'crosshair' : 'default';
@@ -994,7 +1111,7 @@ function frame(t) {
 requestAnimationFrame(frame);
 
 // Prüf-Zugang für Tests
-window.P = { units, heroes, cores, kills, HEROES, qshots, zones, traps, walkAt, findPath, cast, castAuto, buy, command, startRecall, startMatch,
+window.P = { units, heroes, cores, kills, HEROES, qshots, zones, traps, camps, setRole: r => { pickRole = r; }, walkAt, findPath, cast, castAuto, buy, command, startRecall, startMatch,
   get player() { return player; }, get now() { return now; }, get over() { return over; }, get phase() { return phase; },
   sim(sec, step = 1 / 30) { for (let t = 0; t < sec && !over; t += step) update(step); camUpdate(1); sync(); } };
 })();
