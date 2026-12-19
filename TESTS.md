@@ -449,3 +449,12 @@ Stories: NT1 · Erwartete Version: **v0.80** oder höher · direkt: https://scha
 - [ ] 31.9 (v0.80) Heilquelle ist nur noch der kleine Kreis in der Ecke hinter dem Kern; vor dem Kern heilt nichts mehr, die gegnerische Basis ist einnehmbar
 - [ ] 31.8 Wichtigste Frage: Macht die reine Mechanik Spaß? Was fehlt, was nervt?
 
+## TP32 – Vier Helden (ca. 10 Min)
+Stories: NT2 · Erwartete Version: **v0.81** oder höher · https://schakal2.github.io/fantasy-game/probe.html
+- [ ] 32.1 Vor dem Spiel: 4 Karten (Brann, Ysra, Kael, Moro) mit Rolle und Fähigkeiten; Antippen/Klicken oder 1–4 wählt
+- [ ] 32.2 Unter Q/W/E/R stehen die Namen der Fähigkeiten; zum Start blinkt der Laden mit „Kaufen: …“
+- [ ] 32.3 Jeden Helden einmal spielen und alle 4 Fähigkeiten ausprobieren (R ab Stufe 6)
+- [ ] 32.4 Über den Kugeln stehen Namen; „betäubt“, „festgehalten“, „verlangsamt“ erscheinen, wenn es passiert
+- [ ] 32.5 Die Bots nutzen ihre Fähigkeiten (Brann stürmt an, Kael legt Fallen, Moro ruft Irrlichter)
+- [ ] 32.6 Wichtigste Frage: Fühlen sich die vier unterschiedlich an? Welcher macht am meisten Spaß, welcher nervt?
+

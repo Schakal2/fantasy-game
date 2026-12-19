@@ -1135,6 +1135,19 @@ Als Spieler will ich eine kleine 3-Wege-Schlacht nur aus Kugeln und Klötzen, da
 *Erkenntnis für den Kern:* Der große Spaß liegt laut Julian in „den unterschiedlichen Fähigkeiten“ und darin, „dass die Helden so richtig tiefe Identitäten haben“.
 **Status:** in Arbeit (v0.80, wartet auf Julians Test TP31)
 
+### NT2 Helden-Identität
+Als Spieler will ich vor dem Spiel einen von vier Helden mit ganz eigenen Fähigkeiten wählen, damit ich merke, ob unterschiedliche Fähigkeiten und Helden-Identität den Spaß ausmachen.
+*Julian: „Ja, bau NT2 mit den vier Helden“; vorher: Der große Spaß seien „die unterschiedlichen Fähigkeiten“ und Helden mit „richtig tiefen Identitäten“.* Weiter nur Kugeln, eigene Namen und Fähigkeiten (keine aus LoL übernommen).
+- [x] Wahl vor dem Spiel: 4 Karten mit Name, Rolle und den 4 Fähigkeiten; Bots nehmen die übrigen Helden
+- [x] **Brann** (Krieger, Nahkampf): Q Ansturm (stürmt los, betäubt den ersten Gegner), W Kampfschrei (Schild, schnellere Schläge), E Wirbel (Schaden rundum), R Erdbeben (betäubt alle in der Nähe)
+- [x] **Ysra** (Magierin): Q Feuerkugel (explodiert), W Frostfeld (verlangsamt), E Blinzeln (Sprung durch Wände), R Meteor (großer Einschlag mit Vorwarnung)
+- [x] **Kael** (Schützin): Q Durchschuss (trifft alle in einer Linie), W Falle (hält fest, bis zu 3), E Rolle (nächster Schuss stärker), R Pfeilregen (Fläche, verlangsamt)
+- [x] **Moro** (Beschwörer): Q Seelenblitz, W Irrlichter (2 Begleiter, bis zu 4), E Platztausch (tauscht mit einem Begleiter), R Golem (großer Begleiter)
+- [x] Zustände sichtbar über dem Lebensbalken: betäubt, verlangsamt, festgehalten
+- [x] Bots nutzen die Fähigkeiten ihres Helden passend (ansprinten, fliehen, Fallen legen, Begleiter rufen)
+- [x] Namen der Fähigkeiten unter Q/W/E/R; zum Start Hinweis „In der Basis kaufen“
+**Status:** in Arbeit (v0.81, wartet auf Julians Test TP32)
+
 ## Testpakete (je ≤ 10 Min, Details in TESTS.md)
 - **TP1:** G0.1, K1, H1, S1, K2, K3
 - **TP2:** H2, H3, Z1, Z2, Z3
