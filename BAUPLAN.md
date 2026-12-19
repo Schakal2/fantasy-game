@@ -2,6 +2,16 @@
 
 > Einzige Quelle für den Stand. Status: `offen` / `in Arbeit` / `getestet` (getestet = Julian hat OK gesagt).
 
+## Kern (Entwurf 2026-12-19, wird mit Julian geschärft)
+**Was man spielt:** einen Helden, der in Schlachten kämpft wie in LoL, aber dauerhaft wächst (Level, Talentbaum, Ausrüstung) und mehr Wege hat, sich auszudrücken als nur Rüstung und Vasallen.
+**Zwei Ebenen, auf beiden kann man gewinnen** (Julian: „auf zwei Ebenen sozusagen gewinnen“):
+- **Strategie-Ebene:** Handel, Dorf/Stadt, sich Verstärkung holen („ein bisschen Rome Total War mäßig“).
+- **Schlacht-Ebene (MOBA):** gegen Gegner kämpfen, die vor einem stehen. **Hier soll der Hauptspaß entstehen.**
+**Offen:**
+- Wie fühlt sich die Schlacht an? Kandidaten: LoL (3 Wege, kompakt), Warcraft-3-Story-Modus (Held + kleiner Trupp, Abschnitte, Boss), Mischung. Dota-artig (viel Dschungel, ganze Karte ablaufen) eher nicht („fast gar nicht mal so ideal“). → Mit kurzen Proben ausprobieren.
+- Wie fließt die Strategie-Ebene in die Schlacht (Verstärkung, Ausrüstung, Wahl der Schlacht)?
+- „Individualität ausdrücken … durch ein Schach“: Begriff noch unklar (Spracheingabe).
+
 ## Fertig Stufe 1
 Eine Fantasy-Karte läuft auf dem Handy per URL, ein Held läuft per Touch und kämpft gegen einen Gegner, Gesamtgröße < 1 MB.
 Dazu (ergänzt 2026-12-18): Zoom zwischen Übersicht (Strategie) und Held; zwei Helden, per Heldenleiste wählbar.
