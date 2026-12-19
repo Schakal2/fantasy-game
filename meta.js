@@ -42,5 +42,8 @@ MENU_EXTRA.push(['Teilen', async () => {
   note(await copyText(url) ? 'Link kopiert' : url);
 }]);
 
+// ---------- Kugel-Test (NT1): eigene Seite, nur Mechanik ----------
+MENU_EXTRA.push(['Kugel-Test (Mechanik)', () => { location.href = 'probe.html'; }]);
+
 // ---------- Offline spielbar (RW2) ----------
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});

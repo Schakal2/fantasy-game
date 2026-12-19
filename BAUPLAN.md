@@ -1112,6 +1112,25 @@ Bauplan-OK von Julian am 2026-12-18. Status je Story steht unten nach dem Bauen.
 
 ---
 
+## Epic 28 – Nintendo-Test: nur Mechanik, nur Kugeln
+*Julian, 2026-12-19: „Ich wünsche mir den Story-Modus von Warcraft 3 in LoL, aber die beiden Spielmodi funktionieren gar nicht miteinander … wir machen den Nintendo-Test. Das heißt, alles Kosmetische fliegt raus und wir machen einfach nur so einen kleinen Summoners Rift Nachbau und testen mit Kugeln, wie sich das anfühlt … und kümmern uns nur um die Mechanik.“*
+*Entscheidungen (Claude, begründet):* eigene Seite `probe.html`, damit das Hauptspiel unberührt bleibt und nichts Kosmetisches mitläuft. Eigene, schlichte 3-Wege-Karte (das Genre-Prinzip, kein Nachbau der echten Karte: keine Namen, Formen oder Grafik von Riot). Kein Dschungel, weil Julian Dota-artiges Herumlaufen nicht will. 3 gegen 3 statt 5 gegen 5, weil die Karte klein ist und Bots einfacher bleiben. Balance egal.
+
+### NT1 Kugel-MOBA
+Als Spieler will ich eine kleine 3-Wege-Schlacht nur aus Kugeln und Klötzen, damit ich merke, ob sich die reine Mechanik gut anfühlt.
+- [x] Karte: 2 Basen in gegenüberliegenden Ecken, 3 Wege (oben, Mitte, unten), Wände zwischen den Wegen, je Weg und Seite 2 Türme, je Basis ein Kern
+- [x] Ich bin eine blaue Kugel, dazu 2 blaue Bot-Helden; Gegner: 3 rote Bot-Helden
+- [x] Alle 30 s läuft je Weg und Seite eine Welle Vasallen (3 Nahkampf, 2 Fernkampf)
+- [x] Steuerung wie LoL: Rechtsklick laufen/angreifen, A + Linksklick Angriff im Vorbeigehen, S Stopp, Q/W/E/R Fähigkeiten zum Mauszeiger, B Rückruf, Leertaste Kamera zum Helden, Y Kamera fest/frei
+- [x] Fähigkeiten: Q Geschoss (zielen, ausweichbar), W Schild, E Sprung, R Flächenschaden (ab Stufe 6); Abklingzeiten sichtbar
+- [x] Gold nur für den letzten Schlag, Erfahrung in der Nähe, Stufe 1–18 macht stärker; im Laden an der Basis 3 Werte kaufen (Schaden, Leben, Tempo)
+- [x] Türme schießen zuerst auf Vasallen, aber auf mich, wenn ich in ihrer Reichweite einen Helden angreife
+- [x] Tod → Wiederbelebung in der Basis nach einigen Sekunden; der Kern ist erst angreifbar, wenn auf einem Weg beide Türme fallen; Kern zerstört = Sieg/Niederlage, Neustart
+- [x] Anzeige nur das Nötige: Lebensbalken, Gold, Stufe, Zeit, Abklingzeiten, Minikarte
+- [x] Handy: Tippen = laufen/angreifen, Knöpfe für Q/W/E/R/B (zielen auf nächsten Gegner)
+- [x] Erreichbar über Link im Hauptmenü und direkt über `probe.html`
+**Status:** in Arbeit (v0.79, wartet auf Julians Test TP31)
+
 ## Testpakete (je ≤ 10 Min, Details in TESTS.md)
 - **TP1:** G0.1, K1, H1, S1, K2, K3
 - **TP2:** H2, H3, Z1, Z2, Z3

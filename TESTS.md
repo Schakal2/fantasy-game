@@ -437,3 +437,14 @@ Stories: FX11 · Erwartete Version: **v0.78** oder höher
 - [ ] 30.3 Spiel neu laden: Die Wölfe stehen nicht wieder an der Eisenader
 - [ ] 30.4 Wölfe weit weg von deinen Gebäuden kommen weiter nach 30 s wieder
 
+## TP31 – Kugel-Test: nur Mechanik (ca. 10 Min)
+Stories: NT1 · Erwartete Version: **v0.79** oder höher · direkt: https://schakal2.github.io/fantasy-game/probe.html (oder Zahnrad → „Kugel-Test (Mechanik)“)
+- [ ] 31.1 Karte: 2 Basen in den Ecken, 3 Wege, ein Fluss quer durch die Mitte, Türme und Kerne als Zylinder
+- [ ] 31.2 Rechtsklick (Handy: Tippen) läuft; Rechtsklick auf Rot greift an; A + Linksklick greift im Vorbeigehen an; S hält an
+- [ ] 31.3 Q Geschoss zum Mauszeiger (weicht man aus?), W Schild, E Sprung, ab Stufe 6 R Einschlag
+- [ ] 31.4 Ab 0:08 und dann alle 30 s laufen Vasallen; Gold nur für den letzten Schlag
+- [ ] 31.5 Ein roter Held unter dem eigenen Turm angreifen: Der Turm schießt auf dich
+- [ ] 31.6 B Rückruf (4 s), in der Basis mit 1/2/3 (Handy: Knöpfe) kaufen
+- [ ] 31.7 Ein Spiel bis zum Ende: Kern zerstört → Sieg oder Niederlage, Klick startet neu
+- [ ] 31.8 Wichtigste Frage: Macht die reine Mechanik Spaß? Was fehlt, was nervt?
+
