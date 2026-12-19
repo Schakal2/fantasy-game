@@ -477,3 +477,13 @@ Stories: CT1 · Erwartete Version: **v0.83** oder höher · https://schakal2.git
 - [ ] 34.4 Menü (Zahnrad) → „Code-Texturen: an (ausschalten)“ → Seite lädt neu, alles wie vorher; wieder einschalten
 - [ ] 34.5 Läuft es so flüssig wie vorher?
 - [ ] 34.6 Wichtigste Frage: Mehr davon (alle Figuren und Gebäude)? Zu unruhig, zu dunkel, zu wenig?
+
+## TP35 – Städtekrieg (ca. 10 Min)
+Stories: NT4 · Erwartete Version: **v0.84** oder höher · https://schakal2.github.io/fantasy-game/
+- [ ] 35.1 Herauszoomen, eine Ork-Stadt antippen (z. B. Grünzahn) → „⚔ Krieg erklären“; oben erscheint „⚔ Grünzahn · Welle in … s · Türme 3/3“
+- [ ] 35.2 Alle 30 s laufen Vasallen aus deiner Kaserne (ohne Kaserne: Haupthaus) los; die Nahrung sinkt um 15 je Welle
+- [ ] 35.3 Mit der Welle zu einem Turm: Der Turm schießt auf die Vasallen, nicht auf dich – außer du schlägst einen Häuptling oder bist allein; dann wird jeder Schuss stärker
+- [ ] 35.4 Halle angreifen, solange alle Türme stehen → „erst einen Turm zerstören“
+- [ ] 35.5 Einer zweiten Stadt den Krieg erklären: zwei Zeilen oben; „☮ Frieden“ im Stadt-Fenster beendet einen Krieg
+- [ ] 35.6 Nahrung auf fast 0: Wellen werden kleiner, oben steht „Vasallen fehlen (Nahrung)“
+- [ ] 35.7 Wichtigste Frage: Macht Türme-Einreißen jetzt Spaß? Zu chaotisch mit mehreren Kriegen?

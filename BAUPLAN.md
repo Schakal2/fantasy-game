@@ -773,7 +773,7 @@ Status: in Arbeit (gebaut, wartet auf Test)
 
 ### LM2 Kriegslager und Vasallen-Wellen
 Als Spieler will ich, dass bei einem Angriff von beiden Seiten Vasallen kommen, damit die Schlacht einen Rhythmus hat wie in LoL.
-- [ ] „Angreifen“: Arbeiter stellt ein Kriegslager in der Nähe auf; ab dann startet alle 30 s eine Welle je Seite
+- [ ] „Angreifen“: Arbeiter stellt ein Kriegslager in der Nähe auf; ab dann startet alle 30 s eine Welle je Seite  *(seit NT4 ersetzt: Krieg erklären, Wellen aus der eigenen Kaserne)*
 - [ ] Die Wellen laufen auf 3 Wegen (links, Mitte, rechts), die sich aus dem Gelände ergeben, und kämpfen, wo sie sich treffen
 - [ ] Türme schießen zuerst auf Vasallen, auf Helden nur, wenn diese einen Helden angreifen
 - [ ] Gold nur für den letzten Schlag; Erfahrung für alles in der Nähe
@@ -1179,17 +1179,24 @@ Als Spieler will ich einen Dschungel zwischen den Wegen mit Monster-Lagern, dami
 *Gemessen (v0.82, Spielstart): Held Stufe 1 hat 120 bzw. 95 Leben und 10 Schaden. Ein Wachturm hat 1200 Leben und trifft alle 1,4 s mit 36. → Ein Held allein liegt nach 4 Treffern (ca. 6 s); den Turm allein zu fällen dauert ca. 120 s. Darum „unmöglich“. Wege von der eigenen Basis: Grünzahn 49 s, Moorfang 67 s, Felsenschlund 89 s, Gor 126 s Laufzeit für einen Vasallen.*
 
 ### NT4 Städtekrieg mit Kugel-Test-Türmen
+*Antwort Julian (2026-12-19): „Die [Trupps] brauchen gar nicht mit mir abhängen. Aber wie Vasallen entstehen, sollte irgendwie geregelt sein. Dass wir so im Kriegsmodus sind.“ → Kein „Trupp folgt Hauptmann“. Gegenangriffe feindlicher Städte: noch nicht (mein Vorschlag „später“, unbeantwortet).*
 Als Spieler will ich einer feindlichen Stadt den Krieg erklären und meine Vasallen von meiner Basis aus losschicken, damit ich ihre Türme gemeinsam mit der Welle einreißen kann wie im Kugel-Test.
-- [ ] Stadt antippen → „Angreifen“: Ab jetzt laufen alle 30 s Vasallen von der eigenen Basis (A) zur Stadt (B) und von B zurück; kein Kriegslager nötig
-- [ ] Bis zu 3 Fronten gleichzeitig; oben steht je Front Stadt, nächste Welle und Türme; „Frieden“ beendet eine Front
-- [ ] Türme wie im Kugel-Test: schießen zuerst auf Vasallen; auf einen Helden nur, wenn er einen Helden angreift oder keine Vasallen da sind; Schaden auf denselben Helden steigt je Schuss um 30 %
-- [ ] Halle ist unverwundbar, solange alle Türme stehen (wie der Kern im Kugel-Test)
-- [ ] Mit der eigenen Welle ist ein Turm in ca. 30–60 s fällbar (Balance nur grob)
-- [ ] Rückruf bringt zur eigenen Basis
+- [x] Stadt antippen → „⚔ Krieg erklären“: Kriegsmodus mit dieser Stadt; alle 30 s laufen Vasallen von deiner Kaserne (ohne Kaserne: Haupthaus) auf 3 Wegen zur Stadt, die Orks schicken ihre Welle zurück. Das Kriegslager entfällt
+- [x] Regel, wie Vasallen entstehen: nur im Krieg, aus der Kaserne, je Vasall 1 Nahrung (eine Welle = 15 = 15 Nahrung je Krieg); fehlt Nahrung, kommt die Welle kleiner und oben steht „… Vasallen fehlen (Nahrung)“
+- [x] Bis zu 3 Kriege gleichzeitig; oben je Krieg eine Zeile (Stadt, nächste Welle, Türme); „☮ Frieden“ beendet einen Krieg
+- [x] Türme wie im Kugel-Test: zuerst Vasallen; einen Helden nur, wenn er einen Helden angreift oder keine Vasallen da sind; auf denselben Helden je Schuss +30 % Schaden
+- [x] Halle ist unverwundbar, solange ein Turm steht („erst einen Turm zerstören“)
+- [x] Mit der eigenen Welle fällt ein Turm in ca. 40 s
+- [x] Rückruf bringt zur eigenen Basis
+- [x] Sieg: Halle zerstört (Gold + Gegenstand wie bisher). Niederlage: Kaserne und Haupthaus zerstört
 
-*Offen (vor dem Bauen):* Sollen deine gewählten Truppen dem Helden automatisch folgen („Trupp folgt Hauptmann“)? Greifen feindliche Städte auch von sich aus an (zurück oder untereinander)?
+*Bau-Entscheidungen v0.84:*
+- Gemessen im Zeitraffer: Ohne Abwehr liefen Ork-Welle und beide Häuptlinge bis zu deiner Basis und rissen das Haupthaus ein. Darum: Die Kaserne (bzw. das Haupthaus) schießt im Krieg wie ein eigener Turm (60 Schaden/s, Reichweite 120), und die Häuptlinge gehen höchstens 45 % des Wegs auf dich zu.
+- Gleich starke Wellen treffen sich in der Mitte und halten sich dort (wie in LoL): Den Ausschlag gibst du mit deinem Helden.
+- Gemessen, wenn die Ork-Welle weggeräumt wird: erster Turmschaden nach 46 s (Laufweg Grünzahn), Türme fallen ca. 40 s nach Ankunft, Sieg nach 144 s. Turm auf Held: 36, 47, 58, 68 … Schaden je Schuss.
+- Die regulären Ork-Überfälle (FX10) laufen unabhängig weiter.
 
-Status: offen
+Status: in Arbeit (v0.84, wartet auf Julians Test TP35)
 
 ## Testpakete (je ≤ 10 Min, Details in TESTS.md)
 - **TP1:** G0.1, K1, H1, S1, K2, K3
