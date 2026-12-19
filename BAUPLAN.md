@@ -7,6 +7,7 @@
 **Zwei Ebenen, auf beiden kann man gewinnen** (Julian: „auf zwei Ebenen sozusagen gewinnen“):
 - **Strategie-Ebene:** Handel, Dorf/Stadt, sich Verstärkung holen („ein bisschen Rome Total War mäßig“).
 - **Schlacht-Ebene (MOBA):** gegen Gegner kämpfen, die vor einem stehen. **Hier soll der Hauptspaß entstehen.**
+**Wunsch (Julian, 2026-12-19, nach NT3): beide Spiele vermischen.** „Ich will eigentlich nur sagen können, okay, ab jetzt greift die eine statt die andere ab und dann laufen die Vasallen von A nach B. Und ja, es können halt mehrere Städte gleichzeitig irgendwie andere Städte angreifen … Müssen wir mal gucken, ob das zu chaotisch ist.“ Außerdem: Türme anzugreifen ist „so, wie das Spiel jetzt ist, irgendwie so ein bisschen unmöglich“. → Noch keine Story, Fragen offen (wo testen, welche Türme).
 **Erkenntnis aus dem Kugel-Test (NT1):** Die reine MOBA-Mechanik macht Spaß, auch mit dem Finger. Der Spaß soll aus unterschiedlichen Fähigkeiten und Helden mit tiefer Identität kommen.
 **Offen:**
 - Wie fühlt sich die Schlacht an? Kandidaten: LoL (3 Wege, kompakt), Warcraft-3-Story-Modus (Held + kleiner Trupp, Abschnitte, Boss), Mischung. Dota-artig (viel Dschungel, ganze Karte ablaufen) eher nicht („fast gar nicht mal so ideal“). → Mit kurzen Proben ausprobieren.
