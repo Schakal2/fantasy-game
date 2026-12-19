@@ -800,13 +800,13 @@ Als Spieler mit Elfen will ich Haupthaus und Kaserne als echte Häuser sehen, da
 Status: in Arbeit (gebaut, wartet auf Test)
 
 ### FX3 Arbeiter-Befehle auch in der Held-Ansicht
-Julian am 2026-12-19: „In Warcraft 3 muss man die Arbeiter zum Holz schicken … dass ich die einmal dahin schicke.“ Gemessen: Seit FX1 kommen in der Held-Ansicht Befehle an gewählte Arbeiter nicht an (Mine antippen → Arbeiter bleiben frei); herausgezoomt geht es (+60 Gold in 25 s).
+Julian am 2026-12-19: „In Warcraft 3 muss man die Arbeiter zum Holz schicken … dass ich die einmal dahin schicke.“ ~~Gemessen: Seit FX1 kommen in der Held-Ansicht Befehle nicht an.~~ **Korrektur:** Das war ein Messfehler (die Kamera folgt dem Helden, die Mine lag außerhalb des Bildes). Echter Ablauf gemessen (v0.66): Arbeiter antippen → Mine bzw. Wald antippen → Arbeiter sammeln, auch in der Held-Ansicht. Es war nichts zu bauen.
 Als Spieler will ich gewählte Arbeiter auch herangezoomt zu Wald, Mine, Steinbruch oder Baustelle schicken, damit sie danach von selbst pendeln.
 - [ ] Arbeiter gewählt + Wald/Mine/Steinbruch/Eisenader/Baustelle antippen: Arbeiter gehen hin und pendeln zum Haupthaus, bis es leer ist (Wald: nächster Baum)
 - [ ] Kein Arbeiter gewählt: Tippen lässt wie bisher den Helden laufen (FX1 bleibt)
 - [ ] Kein automatisches Sammeln: freie Arbeiter warten auf einen Befehl (wie Warcraft 3)
 
-Status: offen
+Status: in Arbeit (nichts zu bauen, wartet auf Test)
 
 ### FX4 Ruhiges Startgebiet
 Julian am 2026-12-19: Die Gegner spawnen sehr nah; im eigenen Gebiet sollen quasi keine Gegner sein, höchstens wilde Tiere wie in WoW. Gemessen: Ein Ork steht 9 Kacheln vom Haupthaus, die ersten Wölfe ab 19 Kacheln.
@@ -815,7 +815,9 @@ Als Spieler will ich rund um mein Haupthaus Platz haben, damit ich in Ruhe aufba
 - [ ] Wilde Tiere (Wölfe) erst weiter weg
 - [ ] Angriffe auf die Basis (Alarm) bleiben, kommen aber von außen
 
-Status: offen
+*Entscheidungen beim Bauen (v0.66):* Ganzes Waldgebiet ohne Orks und Trolle (Julian: „Vorschlag passt“). 24 Kacheln ums Lager frei, danach nur Wölfe; ab 40 Kacheln Goblins, weil Kapitel 1 ihre Bögen braucht. Der feste Ork neben dem Lager ist weg. **Offen:** Die Ork-Stadt Grünzahn (Ziel der Schlacht, ~50 Kacheln entfernt am Westrand) steht weiter im Wald, und Grukk erscheint erst mit seiner Quest – das habe ich nicht still entfernt, siehe Frage an Julian.
+
+Status: in Arbeit (gebaut, wartet auf Test)
 
 ## Epic 26 – Neue Grafik (mindestens Counter-Strike 1.6)
 Julian am 2026-12-18: „Den look geiler machen“, dann: „Ich will keinen pixellook. Ich will mindestens counter strike“. Entschieden von Julian: Niveau **CS 1.6**, Vorbild Warcraft 3; **Mischung**: Figuren und Gebäude als kostenlose CC0-Modelle, Welt per Code; **Größe egal** (1-MB-Grenze fällt); **three.js erlaubt** (MIT, eine Datei, kein Build-Schritt).
@@ -966,6 +968,7 @@ Bauplan-OK von Julian am 2026-12-18. Status je Story steht unten nach dem Bauen.
 - **TP20:** FX1, FX2
 - **TP21:** NG1
 - **TP22:** NG2
+- **TP23:** FX3, FX4
 
 ---
 

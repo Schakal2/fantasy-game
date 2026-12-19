@@ -5,9 +5,9 @@
 // ---------- Figuren mit Aufträgen ----------
 const npc = (kind, x, y, name) => ({ kind, x, y, name, hp: 1, maxHp: 1, face: 1, swing: 0, anim: 0, rd: Math.PI / 2, st: { range: 0 } });
 const captain = npc('captain', CAMP[0] + 22, CAMP[1] - 6, 'Hauptmann');
-// Späher: auf Gras ca. 18 Kacheln vom Lager entfernt, Richtung der Ork-Lager.
+// Späher: auf Gras ca. 15 Kacheln vom Lager entfernt, Richtung Grukks Lager (FX4: im Wald gibt es keine Ork-Lager mehr).
 const scout = (() => {
-  const far = enemies.filter(e => e.kind === 'orc' && e !== orc)[0] || orc;
+  const [fx, fy] = farthest(CAMP, GRASS, 0), far = { x: fx, y: fy };
   const a = Math.atan2(far.y - CAMP[1], far.x - CAMP[0]);
   const [x, y] = findTile(GRASS, Math.round((CAMP[0] + Math.cos(a) * 15 * T) / T), Math.round((CAMP[1] + Math.sin(a) * 15 * T) / T));
   return npc('scout', x, y, 'Späher Rokk');

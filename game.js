@@ -1,7 +1,7 @@
 // Fantasy – Stufe 1. Reines JS + Canvas, kein Build.
 'use strict';
 
-const VERSION = 'v0.65';
+const VERSION = 'v0.66';
 
 // DawnBringer 16 (freie Palette). Index -> Farbe.
 const PAL = ['#140c1c', '#442434', '#30346d', '#4e4a4e', '#854c30', '#346524', '#d04648', '#757161',
@@ -314,29 +314,30 @@ const CAMP3 = findTile(MOUNT, Math.round(PASSES[2][0] / T), Math.round(PASSES[2]
 const CAMP4 = findTile(WASTE, Math.round(PASSES[1][0] / T) + 6, Math.round(PASSES[1][1] / T));
 const CAMPS = [CAMP, CAMP2, CAMP3, CAMP4];
 const nearCamp = u => CAMPS.reduce((a, c) => Math.hypot(u.x - c[0], u.y - c[1]) < Math.hypot(u.x - a[0], u.y - a[1]) ? c : a);
-// Fester Ork: ein paar Kacheln rechts unterhalb vom Lager (bekannt aus Stufe 1).
-const orc = makeEnemy('orc', ...findTile(GRASS, WC[0] + 6, WC[1] + 4));
-const enemies = [orc];
+// FX4: Der Wald ist das ruhige Startgebiet – kein fester Ork mehr neben dem Lager.
+const enemies = [];
 const allies = [];         // eigene Einheiten (Arbeiter, Soldaten) – econ.js / army.js
 const structures = [];     // eigene Gebäude (Ziel für Gegner) – econ.js
 const foeStructs = [];     // Gebäude der Orks (Ziel für Helden und Soldaten) – army.js
 // Gegner-Lager per Seed: je weiter vom Lager des Gebiets, desto stärker (wie Gebiete nach Level in WoW).
-// groups(d, r) = Gruppe nach Abstand d (Kacheln) und Zufall r. Im Wald bleiben 18 Kacheln ums Lager frei (Platz für Basis und Goldmine).
+// groups(d, r) = Gruppe nach Abstand d (Kacheln) und Zufall r.
+// FX4: Wald = ruhiges Startgebiet. 24 Kacheln ums Lager frei, dann nur wilde Tiere (Wölfe); ganz weit draußen Goblins
+// (Kapitel 1 braucht ihre Bögen). Keine Orks, keine Trolle im Wald.
+const SAFE_R = 24;
 const ENEMY_ZONES = [
-  { camp: CAMP, n: 36, groups: (d, r) => d < 24 ? ['wolf', 'wolf', 'wolf'].slice(0, 2 + (r > 0.5)) : d < 36 ? (r > 0.5 ? ['goblin', 'goblin'] : ['wolf', 'goblin'])
-                                    : d < 48 ? ['orc', 'goblin'].slice(0, 1 + (r > 0.4)) : ['troll'] },
+  { camp: CAMP, n: 30, groups: (d, r) => d < 40 ? ['wolf', 'wolf', 'wolf'].slice(0, 2 + (r > 0.5)) : r > 0.5 ? ['goblin', 'goblin'] : ['wolf', 'goblin'] },
   { camp: CAMP2, n: 36, groups: (d, r) => d < 30 ? ['spider', 'spider'].slice(0, 1 + (r > 0.4)) : d < 60 || r < 0.5 ? (r > 0.5 ? ['ghoul', 'spider'] : ['ghoul']) : ['golem'] },
   { camp: CAMP3, n: 34, groups: (d, r) => d < 25 ? ['frostwolf', 'frostwolf', 'frostwolf'].slice(0, 2 + (r > 0.6)) : d < 60 || r < 0.6 ? (r > 0.5 ? ['bergtroll', 'frostwolf'] : ['bergtroll']) : ['steingolem'] },
   { camp: CAMP4, n: 34, groups: (d, r) => d < 25 ? ['warg', 'warg'].slice(0, 1 + (r > 0.4)) : r < 0.5 ? ['orkkrieger', 'orkschuetze'] : ['orkschuetze', 'orkschuetze', 'warg'] },
 ];
 (function placeCamps() {
   ENEMY_ZONES.forEach((Z, z) => {
-    const camps = z ? [Z.camp] : [Z.camp, [orc.x, orc.y]], fl = FLOOR[z];
+    const camps = [Z.camp], fl = FLOOR[z];
     for (let k = 0; k < Z.n * 40 && camps.length < Z.n; k++) {
       const tx = (hash2(k, 1, SEED + 40 + z) * MW) | 0, ty = (hash2(k, 2, SEED + 40 + z) * MH) | 0;
       if (map[ty * MW + tx] !== fl || zoneT(tx, ty) !== z) continue;
       const x = tx * T + 8, y = ty * T + 8, d = Math.hypot(x - Z.camp[0], y - Z.camp[1]) / T;
-      if (d < (z ? 7 : 18) || !camps.every(([a, b]) => Math.hypot(a - x, b - y) > 6 * T)) continue;
+      if (d < (z ? 7 : SAFE_R) || !camps.every(([a, b]) => Math.hypot(a - x, b - y) > 6 * T)) continue;
       camps.push([x, y]);
       Z.groups(d, hash2(k, 3, SEED + 40 + z)).forEach((kind, i) => enemies.push(makeEnemy(kind, ...findTile(fl, tx + [0, 1, -1][i], ty + [0, 1, 1][i]))));
     }
