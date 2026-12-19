@@ -487,3 +487,9 @@ Stories: NT4 · Erwartete Version: **v0.84** oder höher · https://schakal2.git
 - [ ] 35.5 Einer zweiten Stadt den Krieg erklären: zwei Zeilen oben; „☮ Frieden“ im Stadt-Fenster beendet einen Krieg
 - [ ] 35.6 Nahrung auf fast 0: Wellen werden kleiner, oben steht „Vasallen fehlen (Nahrung)“
 - [ ] 35.7 Wichtigste Frage: Macht Türme-Einreißen jetzt Spaß? Zu chaotisch mit mehreren Kriegen?
+
+## TP36 – Arbeiter merken sich ihre Arbeit (ca. 3 Min)
+Stories: FX12 · Erwartete Version: **v0.85** oder höher · https://schakal2.github.io/fantasy-game/
+- [ ] 36.1 Einen Arbeiter zur Goldmine schicken, einen zum Holzfällen, einen auf eine Baustelle
+- [ ] 36.2 Seite neu laden (oder App schließen und wieder öffnen)
+- [ ] 36.3 Alle drei machen weiter, was sie vorher gemacht haben; wer etwas trug, liefert es zuerst ab

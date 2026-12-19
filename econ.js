@@ -527,10 +527,26 @@ HOOKS.down.push((sx, sy) => {
 
 // ---------- Speichern (WI3) ----------
 const ESAVE = 'fantasy-econ-1';
+function jobSave(u) {                         // AS1: Arbeiter merken sich ihre Arbeit (Sammeln, Bauen, Getragenes)
+  const j = u.job; if (!j) return 0;
+  const c = u.carry ? [u.carry.res, u.carry.n] : 0;
+  if (j.t === 'build') return ['b', j.b.tx, j.b.ty];
+  if (j.node) return ['g', j.res, j.node.tx, j.node.ty, Math.round(j.x), Math.round(j.y), c];
+  return ['w', j.i, Math.round(j.x), Math.round(j.y), c];
+}
+function jobLoad(u, s) {
+  if (!s || u.kind !== 'worker') return;
+  if (s[0] === 'b') { const b = structures.find(b => b.tx === s[1] && b.ty === s[2] && b.built < 1); if (b) u.job = { t: 'build', b }; return; }
+  let j = null, c = null;
+  if (s[0] === 'g') { const nd = nodes.find(n => n.res === s[1] && n.tx === s[2] && n.ty === s[3]); if (nd) j = { t: 'gather', res: nd.res, node: nd, x: s[4], y: s[5], ph: 'go' }; c = s[6]; }
+  else if (s[0] === 'w') { j = { t: 'gather', res: 'wood', i: s[1], x: s[2], y: s[3], ph: 'go' }; if (!isTree(j.i) && !nextTree(j)) j = null; c = s[4]; }
+  if (c && RES_NAME[c[0]]) { u.carry = { res: c[0], n: c[1] }; if (j) j.ph = 'back'; else { j = { t: 'gather', res: c[0], x: u.x, y: u.y, ph: 'back', node: null, i: -1 }; } }
+  if (j) u.job = j;
+}
 function saveEcon() {
   try { localStorage.setItem(ESAVE, JSON.stringify({ v: 1, world: MW, mapv: MAPV, wood: res.wood, food: res.food, stone: res.stone, iron: res.iron, upg: UPG,
     b: structures.map(b => [b.type, b.tx, b.ty, +b.built.toFixed(3), Math.round(b.hp), b.lvl, b.up ? Math.round(b.up.t) : 0, b.res ? [b.res.k, Math.round(b.res.t)] : 0]),
-    u: allies.map(u => [u.kind, Math.round(u.x), Math.round(u.y), Math.round(u.hp)]),
+    u: allies.map(u => [u.kind, Math.round(u.x), Math.round(u.y), Math.round(u.hp), jobSave(u)]),
     n: nodes.map(n => [n.res, n.tx, n.ty, n.amount]), cut: cutTiles })); } catch (e) {}
 }
 window.addEventListener('pagehide', () => saveEcon());
@@ -566,7 +582,7 @@ window.addEventListener('pagehide', () => saveEcon());
       if (type === 'hall' && lvl > 1) { b.lvl = Math.min(3, lvl); b.maxHp = HALL_LV[b.lvl].hp; }
       b.hp = hp; if (up) b.up = { t: up, full: HALL_LV[b.lvl + 1].time }; if (rs && SMITH[rs[0]]) b.res = { k: rs[0], t: rs[1], full: rs[1] };
     }
-    for (const [kind, x, y, hp] of d.u || []) if (UNITS[kind] && walkT(Math.floor(x / T), Math.floor(y / T))) makeAlly(kind, x, y).hp = hp;
+    for (const [kind, x, y, hp, job] of d.u || []) if (UNITS[kind] && walkT(Math.floor(x / T), Math.floor(y / T))) { const u = makeAlly(kind, x, y); u.hp = hp; jobLoad(u, job); }
   }
   if (!structures.some(b => b.type === 'hall')) {   // Start: Haupthaus beim Lager und zwei Arbeiter
     const [tx, ty] = safeSpot('hall', CAMP[0], CAMP[1] + 40, 2, 12, 7);

@@ -910,6 +910,17 @@ Bau-Entscheidungen v0.78:
 
 Status: in Arbeit (gebaut, wartet auf Test)
 
+### FX12 Arbeiter merken sich ihre Arbeit
+Julian am 2026-12-19: „Meine Arbeiter merken sich nicht, wo sie hingegangen sind. Das wäre cool, wenn sich das auch speichern würde.“
+Als Spieler will ich, dass meine Arbeiter nach dem Neuladen weiterarbeiten, damit ich sie nicht jedes Mal neu losschicken muss.
+- [x] Gespeichert wird je Arbeiter: Sammeln an einem Vorkommen (Gold, Stein, Eisen), Holzfällen an einem Baum, Bauen an einer Baustelle
+- [x] Was ein Arbeiter gerade trägt, bleibt erhalten und wird zuerst abgeliefert
+- [x] Ist das Vorkommen inzwischen leer, der Baum gefällt oder der Bau fertig, wird der Arbeiter frei bzw. sucht den nächsten Baum (wie bisher)
+
+*Bau-Entscheidung v0.85:* Wer gerade arbeitet (4 s Hacken), fängt nach dem Laden mit dem Hinlaufen neu an – die angefangenen Sekunden gehen verloren, das ist kaum zu merken. Soldaten und Schützen merken sich weiterhin nur ihren Platz.
+
+Status: in Arbeit (v0.85, wartet auf Julians Test TP36)
+
 ## Epic 26 – Neue Grafik (mindestens Counter-Strike 1.6)
 Julian am 2026-12-18: „Den look geiler machen“, dann: „Ich will keinen pixellook. Ich will mindestens counter strike“. Entschieden von Julian: Niveau **CS 1.6**, Vorbild Warcraft 3; **Mischung**: Figuren und Gebäude als kostenlose CC0-Modelle, Welt per Code; **Größe egal** (1-MB-Grenze fällt); **three.js erlaubt** (MIT, eine Datei, kein Build-Schritt).
 Recherche (gemessen): Quaternius-Pakete, Lizenz CC0, als Kopie auf GitHub erreichbar (chibifire-stages/quaternius-stage, Format .usda; J-Ponzo/gltf-universal-animation-library, Format glTF). Die .usda-Dateien muss ich einmalig in .glb umwandeln (Werkzeug: Blender als Python-Paket „bpy“).
