@@ -799,6 +799,24 @@ Als Spieler mit Elfen will ich Haupthaus und Kaserne als echte Häuser sehen, da
 
 Status: in Arbeit (gebaut, wartet auf Test)
 
+### FX3 Arbeiter-Befehle auch in der Held-Ansicht
+Julian am 2026-12-19: „In Warcraft 3 muss man die Arbeiter zum Holz schicken … dass ich die einmal dahin schicke.“ Gemessen: Seit FX1 kommen in der Held-Ansicht Befehle an gewählte Arbeiter nicht an (Mine antippen → Arbeiter bleiben frei); herausgezoomt geht es (+60 Gold in 25 s).
+Als Spieler will ich gewählte Arbeiter auch herangezoomt zu Wald, Mine, Steinbruch oder Baustelle schicken, damit sie danach von selbst pendeln.
+- [ ] Arbeiter gewählt + Wald/Mine/Steinbruch/Eisenader/Baustelle antippen: Arbeiter gehen hin und pendeln zum Haupthaus, bis es leer ist (Wald: nächster Baum)
+- [ ] Kein Arbeiter gewählt: Tippen lässt wie bisher den Helden laufen (FX1 bleibt)
+- [ ] Kein automatisches Sammeln: freie Arbeiter warten auf einen Befehl (wie Warcraft 3)
+
+Status: offen
+
+### FX4 Ruhiges Startgebiet
+Julian am 2026-12-19: Die Gegner spawnen sehr nah; im eigenen Gebiet sollen quasi keine Gegner sein, höchstens wilde Tiere wie in WoW. Gemessen: Ein Ork steht 9 Kacheln vom Haupthaus, die ersten Wölfe ab 19 Kacheln.
+Als Spieler will ich rund um mein Haupthaus Platz haben, damit ich in Ruhe aufbauen kann.
+- [ ] Im Umkreis um das Haupthaus stehen keine Orks oder Ork-Lager, auch nicht nach dem Wiederauftauchen
+- [ ] Wilde Tiere (Wölfe) erst weiter weg
+- [ ] Angriffe auf die Basis (Alarm) bleiben, kommen aber von außen
+
+Status: offen
+
 ## Epic 26 – Neue Grafik (mindestens Counter-Strike 1.6)
 Julian am 2026-12-18: „Den look geiler machen“, dann: „Ich will keinen pixellook. Ich will mindestens counter strike“. Entschieden von Julian: Niveau **CS 1.6**, Vorbild Warcraft 3; **Mischung**: Figuren und Gebäude als kostenlose CC0-Modelle, Welt per Code; **Größe egal** (1-MB-Grenze fällt); **three.js erlaubt** (MIT, eine Datei, kein Build-Schritt).
 Recherche (gemessen): Quaternius-Pakete, Lizenz CC0, als Kopie auf GitHub erreichbar (chibifire-stages/quaternius-stage, Format .usda; J-Ponzo/gltf-universal-animation-library, Format glTF). Die .usda-Dateien muss ich einmalig in .glb umwandeln (Werkzeug: Blender als Python-Paket „bpy“).
