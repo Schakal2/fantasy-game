@@ -423,7 +423,7 @@ function updateRpg(dt) {
 // 3D-Effekte: Lichtsäule beim Level-Aufstieg.
 function rpgMesh(m) {
   const t = performance.now() / 1000;
-  unitMesh(m, merchant, [9, 1]);
+  figOrMesh(m, merchant, [9, 1]);
   questMesh(m);
   for (const l of loot) {                          // Truhe: Kasten, Deckel, goldenes Schloss
     m.box(l.x - 4, 0, l.y - 3, l.x + 4, 4, l.y + 3, 4);
@@ -445,7 +445,7 @@ function drawRpg() {
     g.stroke(); g.globalAlpha = 1;
   }
   if (R3) for (const h of heroes) if (h.hp > 0) {         // Manabalken unter dem Lebensbalken
-    const [sx, sy, k] = toScreen(h.x, h.y, MODEL.hero.hp), w = Math.round(14 * k), bh = Math.max(2, Math.round(2 * k));
+    const [sx, sy, k] = toScreen(h.x, h.y, MODEL.hero.hp + figLift(h)), w = Math.round(14 * k), bh = Math.max(2, Math.round(2 * k));
     const x = Math.round(sx - w / 2), y = Math.round(sy) + bh + 1;
     g.fillStyle = PAL[0]; g.fillRect(x - 1, y, w + 2, Math.max(2, bh >> 1) + 1);
     g.fillStyle = PAL[8]; g.fillRect(x, y, Math.round(w * h.mana / h.maxMana), Math.max(2, bh >> 1));

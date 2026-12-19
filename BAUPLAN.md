@@ -887,13 +887,25 @@ Als Spieler will ich eine Welt mit scharfen Oberflächen, damit sie wie ein echt
 Status: in Arbeit (gebaut, wartet auf Test)
 
 ### NG3 Figuren als CC0-Modelle mit Animation
-Als Spieler will ich echte Figuren mit Lauf-, Angriffs- und Sterbe-Animation, damit Kämpfe nach Warcraft 3 aussehen.
-- [ ] Helden je Rasse und Klasse, Truppen je Rasse, Orks, Häuptlinge, Bosse und Tiere als Modelle (Quaternius, CC0)
-- [ ] Animationen: Stehen, Laufen, Angriff, Zaubern, Treffer, Sterben – passend zum Spielgeschehen
-- [ ] Sichtbare Ausrüstung bleibt (Rüstung, Waffe, Helm/Haare, Farbe)
-- [ ] Quelle und Lizenz in CREDITS.md
+Als Spieler will ich wuchtige Figuren wie in Warcraft 3 mit Lauf-, Angriffs- und Sterbe-Animation, damit Kämpfe und mein Held nach Warcraft 3 aussehen.
+- [x] Wuchtige Figuren (großer Kopf, dicke Hände, Füße, Schultern) aus Quaternius „Ultimate Animated Character“ (CC0)
+- [x] Helden je Rasse und Klasse; Soldat, Schütze, Arbeiter, Händler, Hauptmann, Späher, Ilsa, Hexe; Orks, Goblins, Trolle, Ghule als Modelle
+- [x] Wölfe, Spinnen, Golems und Kanone bleiben vorerst Code-Figuren (Stufe B: passende CC0-Tiermodelle suchen)
+- [x] Animationen: Stehen, Laufen, Schwerthieb, Zaubern/Schießen, Sterben; Arbeiter hacken mit der Axt. Quelle: „Universal Animation Library“ (CC0), auf die Figuren übertragen
+- [x] Waffe in der Hand je Klasse und Art; Teamfarbe auf der Kleidung; Treffer = kurz weiß, Frost = blau
+- [x] Helden: leuchtender Kreis in Teamfarbe unter den Füßen und ein Umhang in Teamfarbe, der beim Laufen weht
+- [x] Sichtbare Ausrüstung: Schulterplatten (Rüstung), Helm (Kopf „Helm“: Zwerg mit Wikinger-Helm, Mensch-Jäger als Soldat mit Helm; Elf/Ork haben kein Helm-Modell), leuchtende Waffe (Krieger: goldenes Schwert)
+- [x] Herausgezoomt, ohne WebGL und solange ein Modell lädt: bisherige Figuren
+- [ ] Handy weiter mindestens 30 FPS (gemessen) – nur im Emulator gemessen, echtes Handy fehlt noch
+- [x] Quelle und Lizenz in CREDITS.md
 
-Status: offen
+Bau-Entscheidungen (v0.73):
+- Die USD-Dateien hatten keine Animationen. Deshalb kommen die Bewegungen aus der „Universal Animation Library“ (CC0) und werden per eigenem Skript übertragen. Alle 15 Figuren haben dasselbe Skelett, darum genügt eine Datei für alle (47 KB gzip).
+- Je Figur 1 Zeichenaufruf (Teile beim Laden zusammengefasst). Gemessen: 0,56 ms JavaScript je Bild bei 37 Figuren.
+- Die Haut war in den Modellen fast schwarz. Sie wird je Rasse neu gefärbt. Teamfarbe nur auf Kleidung (nicht bei Gegnern).
+- Troll/Bergtroll = Zombie-Modell und Ork = Goblin-Modell (größer) sind Notlösungen, bis passende CC0-Modelle da sind.
+
+Status: in Arbeit (gebaut, wartet auf Test)
 
 ### NG4 Gebäude als CC0-Modelle
 Als Spieler will ich richtige Gebäude, damit Basis und Städte wie in einem Strategiespiel aussehen.

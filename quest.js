@@ -302,7 +302,7 @@ function updateQuest(dt) {
   updateBoss(dt);
   updateWitch(dt);
 }
-function questMesh(m) { for (const n of NPCS) unitMesh(m, n, [9, 1]); poolMesh(m); }
+function questMesh(m) { for (const n of NPCS) figOrMesh(m, n, [9, 1]); poolMesh(m); }
 function drawQuest() {
   g.setTransform(DPR, 0, 0, DPR, 0, 0);
   if (R3) for (const n of NPCS) {             // Name und ! / ? über den Figuren

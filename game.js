@@ -1,7 +1,7 @@
 // Fantasy – Stufe 1. Reines JS + Canvas, kein Build.
 'use strict';
 
-const VERSION = 'v0.72';
+const VERSION = 'v0.73';
 
 // DawnBringer 16 (freie Palette). Index -> Farbe.
 const PAL = ['#140c1c', '#442434', '#30346d', '#4e4a4e', '#854c30', '#346524', '#d04648', '#757161',
@@ -563,15 +563,19 @@ function viewRect() {
   VR = [Math.min(...c.map(p => p[0])) - M, Math.min(...c.map(p => p[1])) - M, Math.max(...c.map(p => p[0])) + M, Math.max(...c.map(p => p[1])) + M * 2];
 }
 const LOD_ZOOM = 0.5;      // unter halbem Standard-Zoom: grobe Karte (ein Baum je Kachel, keine Sprenkel)
+// NG3: Modell-Figur (fig3.js), sonst Code-Figur (gl.js). Herausgezoomt immer Code-Figur.
+const figLift = u => typeof FIG !== 'undefined' ? FIG.lift(u) : 0;   // Balken über Hut/Helm der Modell-Figur
+function figOrMesh(m, u, tc) { if (!(typeof FIG !== 'undefined' && !UNIT_LO && FIG.draw(u, tc))) unitMesh(m, u, tc); }
 function draw3d() {
   viewRect();
   UNIT_LO = cam.zoom < zDef() * LOD_ZOOM;
   const m = new Mesh();
-  for (const u of alive()) if (inView(u.x, u.y)) unitMesh(m, u, u.tc || [9, 1]);   // Besiegte verschwinden
+  for (const u of alive()) if (inView(u.x, u.y)) figOrMesh(m, u, u.tc || [9, 1]);   // Besiegte verschwinden
   for (const c of CAMPS) if (inView(c[0], c[1])) campMesh(m, c[0], c[1], performance.now() / 1000);
   for (const a of shots) arrowMesh(m, a);
   rpgMesh(m);
   runHooks('mesh', m);
+  if (typeof FIG !== 'undefined') { if (UNIT_LO) FIG.hideAll(); else FIG.end(); }   // NG3: Modell-Figuren weiterlaufen lassen / Sterbe-Animation
   R3.draw(m, VR, cam.zoom < zDef() * LOD_ZOOM);
   g.setTransform(DPR, 0, 0, DPR, 0, 0);
   g.clearRect(0, 0, W, H);
@@ -591,7 +595,7 @@ function drawGroundRing(m) {
   g.stroke(); g.globalAlpha = 1;
 }
 function drawHpBar3d(u) {
-  const [sx, sy, k] = toScreen(u.x, u.y, MODEL[u.kind || 'hero'].hp), w = Math.round(14 * k), h = Math.max(2, Math.round(2 * k));
+  const [sx, sy, k] = toScreen(u.x, u.y, MODEL[u.kind || 'hero'].hp + figLift(u)), w = Math.round(14 * k), h = Math.max(2, Math.round(2 * k));
   const x = Math.round(sx - w / 2), y = Math.round(sy), f = Math.max(0, u.hp / u.maxHp);
   const [lo, hi, miss] = u.enemy ? [6, 9, 1] : [11, 14, 6];
   g.fillStyle = PAL[0]; g.fillRect(x - 1, y - 1, w + 2, h + 2);

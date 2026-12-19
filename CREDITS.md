@@ -12,6 +12,17 @@ MIT License – Copyright (c) 2019 Frank Force. Permission is hereby granted, fr
 
 MIT License – Copyright © 2010-2026 three.js authors. Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED.
 
+# Fremde Modelle und Animationen (NG3)
+
+| Dateien | Herkunft | Lizenz |
+|---|---|---|
+| `fig/*Male.glb`, `fig/Elf.glb`, `fig/Wizard.glb`, `fig/Witch.glb`, `fig/VikingHelmet.glb` | Quaternius „Ultimate Animated Character Pack“, https://quaternius.com – als USD aus github.com/chibifire-stages/quaternius-stage, mit Blender (bpy 5.3.1) in glb umgewandelt | CC0 1.0 |
+| `fig/W_*.glb` | Quaternius „Medieval Weapons Pack“ (gleiche Quelle) | CC0 1.0 |
+| `fig/K_S_ShoulderPads.glb` | Quaternius „Knight Character“ (gleiche Quelle) | CC0 1.0 |
+| `fig/anims.json` | Quaternius „Universal Animation Library“ (freie Version), glTF aus github.com/J-Ponzo/gltf-universal-animation-library; 9 Bewegungen per eigenem Skript auf das Skelett der Figuren übertragen | CC0 1.0 |
+
+CC0 verlangt keine Nennung; wir nennen die Quelle trotzdem. Danke an Quaternius.
+
 ## Ideen (kein Code übernommen)
 - **Gebäude-Generator** (Sockel/Mittelteil/Spitze, Verjüngung, Asymmetrie, Aufbau in Stufen): Idee aus den Demos von Ctrl-Alt-Test, github.com/ctrl-alt-test/demo-archive, Lizenz Apache 2.0 – vorgesehen für NG4, noch nicht gebaut.
 - **Zellautomat für Waldwände** (GT3): bekannte Technik, u. a. auf dwitter.net gesehen; Dwitter nennt keine Lizenz, daher nur die Idee.

@@ -387,3 +387,14 @@ Stories: GT3 · Erwartete Version: **v0.72** oder höher
 - [ ] 25.5 Arbeiter zum Wald schicken: er fällt Randbäume, nach und nach wird der Wald lichter
 - [ ] 25.6 Gegnerlager liegen auf Lichtungen neben den Wegen
 - [ ] 25.7 Gefällt dir die Dichte? (mehr/weniger Wald, breitere Wege, weniger Wege?)
+
+## TP26 – Figuren wie Warcraft 3 (ca. 6 Min)
+Stories: NG3 · Erwartete Version: **v0.73** oder höher
+- [ ] 26.1 Hineinzoomen: Held, Arbeiter, Händler, Hauptmann sind wuchtige 3D-Figuren (großer Kopf, dicke Hände), keine Klötzchen mehr
+- [ ] 26.2 Dein Held hat einen leuchtenden Kreis in seiner Farbe unter den Füßen und einen Umhang, der beim Laufen nach hinten weht
+- [ ] 26.3 Laufen, Angreifen (Schwerthieb, Zauber/Schuss) und Stehen sehen unterschiedlich aus; Arbeiter hacken mit der Axt
+- [ ] 26.4 Ein Gegner (z. B. Goblin) fällt beim Sterben um, statt einfach zu verschwinden
+- [ ] 26.5 Waffe passt zur Klasse: Krieger Schwert, Jäger Bogen, Magier Stab mit leuchtender Kugel
+- [ ] 26.6 Zwerg mit Kopf „Helm“: Wikinger-Helm; mit Rüstung angelegt: Schulterplatten
+- [ ] 26.7 Weit herausgezoomt: wieder die einfachen Figuren (schnell); läuft das Spiel auf dem Handy flüssig?
+- [ ] 26.8 Gefällt dir der Stil? Welche Figur passt nicht (z. B. Troll als Zombie)?

@@ -332,7 +332,7 @@ HOOKS.mesh.push(m => {
     for (let a = 0; a < 8; a++) { const px = x + Math.cos(a * 0.785) * 18, pz = y + Math.sin(a * 0.785) * 18; if (a !== 2) m.box(px - 1.2, 0, pz - 1.2, px + 1.2, 9, pz + 1.2, 4); }
     m.box(x + 12, 0, y - 12, x + 13, 30, y - 11, 4); m.box(x + 13, 22, y - 12, x + 22, 29, y - 11.5, heroes[0].tc ? heroes[0].tc[0] : 9);
   }
-  for (const u of mins) if (u.hp > 0 && inView(u.x, u.y)) unitMesh(m, u, heroes[0].tc || [9, 1]);
+  for (const u of mins) if (u.hp > 0 && inView(u.x, u.y)) figOrMesh(m, u, heroes[0].tc || [9, 1]);
   for (const a of fshots) arrowMesh(m, a);
 });
 HOOKS.ui.push(() => {
