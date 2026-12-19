@@ -347,3 +347,12 @@ Stories: NG1 · Erwartete Version: **v0.64** oder höher
 - [ ] 21.4 Läuft flüssig. Falls es am Anfang kurz ruckelt: nach ca. 10 s sollte es flüssiger werden (Spiel senkt selbst die Qualität)
 - [ ] 21.5 Sag mir, welches Handy du hast und ob die Schatten nach 30 s noch da sind
 
+## TP22 – Welt mit Texturen (ca. 4 Min)
+Stories: NG2 · Erwartete Version: **v0.65** oder höher
+- [ ] 22.1 Boden hat Muster (Gras, Waldboden, Fels mit Rissen, Sand, Ödland rissig) statt einfarbiger Flächen; keine sichtbaren Kästchen
+- [ ] 22.2 Übergänge zwischen Bodenarten sind weich und unregelmäßig; am Wasser liegt ein Sandstrand
+- [ ] 22.3 Wasser bewegt sich (Wellen, Glanz), am Ufer heller Schaum
+- [ ] 22.4 Tannen haben drei Stufen und wiegen sich leicht im Wind
+- [ ] 22.5 Dächer zeigen Ziegel, Felsen Risse, Holz Bretter; Figuren bleiben glatt
+- [ ] 22.6 Läuft weiter flüssig (wie bei TP21)
+

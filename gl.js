@@ -14,7 +14,10 @@ const SUN = (() => { const l = [-0.45, 0.75, 0.5], n = Math.hypot(...l); return 
 // NG1: Mit three.js (gl3.js) rechnet echtes Licht: dann Normalen mitschreiben (this.n) und Farben nicht vorab aufhellen.
 let LIT3 = false;
 const RGBL = [];              // Palette linear (three.js rechnet in linearem Farbraum)
-function Mesh() { this.a = []; if (LIT3) this.n = []; }
+// NG2: Textur-Art je Palettenfarbe (0 = ohne, 1 Holz, 2 Fels, 3 Mauer, 4 Dachziegel, 5 Laub, 6 Erde, 7 Stoff/Putz).
+// Mesh.L überschreibt das (z. B. Figuren ohne Textur, Ufer = Erde).
+const TEXOF = [0, 4, 0, 2, 1, 5, 4, 2, 0, 1, 0, 5, 3, 4, 0, 7];
+function Mesh() { this.a = []; if (LIT3) { this.n = []; this.t = []; } this.L = null; }
 Mesh.prototype.tri = function (p, q, r, col, flat) {
   if (LIT3) {
     const ux = q[0] - p[0], uy = q[1] - p[1], uz = q[2] - p[2], vx = r[0] - p[0], vy = r[1] - p[1], vz = r[2] - p[2];
@@ -22,6 +25,7 @@ Mesh.prototype.tri = function (p, q, r, col, flat) {
     const c = RGBL[col] || (RGBL[col] = rgbOf(PAL[col]).map(v => v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4))), a = this.a;
     a.push(p[0], p[1], p[2], c[0], c[1], c[2], q[0], q[1], q[2], c[0], c[1], c[2], r[0], r[1], r[2], c[0], c[1], c[2]);
     this.n.push(nx, ny, nz, nx, ny, nz, nx, ny, nz);
+    const L = this.L ?? (typeof col === 'number' ? TEXOF[col] : 0); this.t.push(L, L, L);
     return;
   }
   if (!flat) {           // Flächen-Normale -> hell / mittel / dunkel
@@ -162,14 +166,14 @@ function chunkMesh(xa, ya, xb, yb, hi) {
     for (let x = xa; x < xb;) {
       const t = map[y * MW + x]; let e = x + 1;
       while (e < xb && map[y * MW + e] === t) e++;
-      if (t !== WATER) m.quad([x * T, 0, y * T], [x * T, 0, y * T + T], [e * T, 0, y * T + T], [e * T, 0, y * T], TOP[t], true);
+      if (t !== WATER && !LIT3) m.quad([x * T, 0, y * T], [x * T, 0, y * T + T], [e * T, 0, y * T + T], [e * T, 0, y * T], TOP[t], true);   // NG2: mit three.js zeichnet gl3.js den Boden
       x = e;
     }
     for (let x = xa; x < xb; x++) {
       const t = map[y * MW + x];
       if (t === WATER) continue;
       const x0 = x * T, x1 = x0 + T, z0 = y * T, z1 = z0 + T;
-      if (hi) {
+      if (hi && !LIT3) {
         // Sprenkel (4x4 Teilfelder), damit der Boden nicht glatt wirkt.
         const SP = { [GRASS]: [3, 0.1, 0.985, 5, 14], [SWAMP]: [4, 0.18, 0.94, 4, 1], [DEAD]: [4, 0.18, 0.94, 4, 1], [FORD]: [4, 0.2, 2, 13, 13], [MOUNT]: [8, 0.1, 0.97, 7, 15], [WASTE]: [8, 0.1, 0.97, 9, 4] }[t];
         if (SP) for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) {
@@ -180,16 +184,23 @@ function chunkMesh(xa, ya, xb, yb, hi) {
         }
       }
       // Ufer: senkrechte Kante zum Wasser.
+      m.L = 6;
       if (isWater(x, y + 1)) m.quad([x0, 0, z1], [x0, WATER_H, z1], [x1, WATER_H, z1], [x1, 0, z1], 4, false);
       if (hi && isWater(x, y - 1)) m.quad([x1, 0, z0], [x1, WATER_H, z0], [x0, WATER_H, z0], [x0, 0, z0], 4, false);
       if (hi && isWater(x - 1, y)) m.quad([x0, 0, z0], [x0, WATER_H, z0], [x0, WATER_H, z1], [x0, 0, z1], 4, false);
       if (hi && isWater(x + 1, y)) m.quad([x1, 0, z1], [x1, WATER_H, z1], [x1, WATER_H, z0], [x1, 0, z0], 4, false);
+      m.L = null;
       // Bäume und Felsen (grob: ein Baum je Kachel, ein Block je Fels).
       const r = k => hash2(x, y, SEED + k);
       if (t === FOREST) {
         const v = (r(7) * 3) | 0;
         for (const [cx, cz] of hi ? [[x0 + 4 + v, z0 + 5], [x0 + 11 - v, z0 + 11]] : [[x0 + 8, z0 + 8]]) {
           const s = (hi ? 0.8 : 1.1) + 0.4 * hash2(cx, cz, SEED + 5), w = hash2(cz, cx, SEED + 6) * 2;
+          if (hi && LIT3) {                                   // NG2: Tanne in drei Stufen, Stamm, sechseckig
+            m.box(cx - 0.9, 0, cz - 0.9, cx + 0.9, 7 * s, cz + 0.9, 4);
+            m.cone(cx, cz, 6.4 * s, 3.5 * s, 12 * s, 7, w, 5); m.cone(cx, cz, 5 * s, 8 * s, 17 * s, 7, w + 0.5, 5); m.cone(cx, cz, 3.4 * s, 13 * s, 22 * s, 6, w + 1, 5);
+            continue;
+          }
           if (hi) { m.box(cx - 1, 0, cz - 1, cx + 1, 6 * s, cz + 1, 4); m.cone(cx, cz, 4.5 * s, 10 * s, 21 * s, 5, w + 0.6, 5); }
           m.cone(cx, cz, 6 * s, 4 * s, 15 * s, hi ? 5 : 4, w, 5);
         }
@@ -240,7 +251,8 @@ const MODEL = {
   merchant: { s: 1.2, skin: 12, hat: 9, body: 2, legs: 2, arms: 2, blade: 4, grip: 4, weapon: 'none', hp: 26 },
 };
 let UNIT_LO = false;          // grobe Figuren (game.js setzt es beim Herauszoomen)
-function unitMesh(m, u, tc) {
+function unitMesh(m, u, tc) { m.L = 0; unitMesh0(m, u, tc); m.L = null; }   // NG2: Figuren ohne Textur
+function unitMesh0(m, u, tc) {
   // Blickrichtung weich nachführen: Laufrichtung, sonst Richtung zum Ziel / Angreifer.
   const mx = u.x - (u.px ?? u.x), my = u.y - (u.py ?? u.y); u.px = u.x; u.py = u.y;
   let want = u.rd ?? (u.face > 0 ? 0 : Math.PI);

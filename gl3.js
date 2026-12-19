@@ -30,7 +30,57 @@ function initGL3(canvas) {
   scene.add(sun); scene.add(sun.target);
   const SUND = new THREE.Vector3(-0.62, 0.72, -0.3).normalize();   // Richtung zur Sonne: von West-Nordwest, Schatten fallen sichtbar nach rechts unten
 
-  const mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
+  // NG2: Texturen (tex3.js), Kachelkarte als Textur (Kachelart je Texel), gemeinsame Uniforms.
+  const TX = makeTextures();
+  const mapTex = new THREE.DataTexture(map, MW, MH, THREE.RedFormat, THREE.UnsignedByteType);
+  mapTex.magFilter = mapTex.minFilter = THREE.NearestFilter; mapTex.generateMipmaps = false; mapTex.needsUpdate = true;
+  const UNI = { uT: { value: 0 }, uDet: { value: TX.det }, uTer: { value: TX.ter }, uMap: { value: mapTex }, uMS: { value: new THREE.Vector2(MW, MH) } };
+  const GLSL_TILE = `uniform sampler2D uMap; uniform vec2 uMS;
+    int tileAt(ivec2 i) { if (i.x < 0 || i.y < 0 || i.x >= int(uMS.x) || i.y >= int(uMS.y)) return 2; return int(texelFetch(uMap, i, 0).r * 255.0 + 0.5); }\n`;
+  const hook = (m, key, fn) => { m.onBeforeCompile = sh => { Object.assign(sh.uniforms, UNI); fn(sh); }; m.customProgramCacheKey = () => key; return m; };
+  // Gegenstände: Muster je Textur-Art (Attribut tl), dreiachsig nach Weltlage; wind = Laub wiegt sich.
+  const objMat = wind => hook(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), 'obj' + wind, sh => {
+    sh.vertexShader = 'attribute float tl; varying float vTl; varying vec3 vWp; varying vec3 vWn; uniform float uT;\n' + sh.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\n vTl = tl; vWn = objectNormal;' + (wind ? ' if (tl > 4.5 && tl < 5.5) { float h = max(position.y - 3.0, 0.0); transformed.x += sin(uT * 1.6 + position.x * 0.07 + position.z * 0.05) * 0.035 * h; transformed.z += cos(uT * 1.3 + position.x * 0.05) * 0.025 * h; }' : '') + ' vWp = position;');
+    sh.fragmentShader = 'uniform sampler2DArray uDet; varying float vTl; varying vec3 vWp; varying vec3 vWn;\n' + sh.fragmentShader.replace('#include <color_fragment>',
+      `#include <color_fragment>
+      { float L = floor(vTl + 0.5); if (L > 0.5) { vec3 w = abs(vWn); vec2 uv = w.y > max(w.x, w.z) ? vWp.xz : (w.x > w.z ? vWp.zy : vWp.xy);
+        diffuseColor.rgb *= 0.45 + 1.1 * texture(uDet, vec3(uv / 16.0, L)).r; } }`);
+  });
+  const mat = objMat(false), matW = objMat(true);
+  // Boden: je Pixel die 4 nächsten Kacheln mischen (verrauschte Grenze), Wasser-Nachbarn = Strand (Ebene 2). Wasserkacheln: durchsichtig.
+  const terMat = hook(new THREE.MeshLambertMaterial({ color: 0xffffff }), 'ter', sh => {
+    sh.vertexShader = 'varying vec3 vWp;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vWp = position;');
+    sh.fragmentShader = 'uniform sampler2DArray uTer; uniform sampler2DArray uDet; varying vec3 vWp;\n' + GLSL_TILE + sh.fragmentShader.replace('#include <color_fragment>',
+      `vec2 p = vWp.xz / 16.0;
+      if (tileAt(ivec2(floor(p))) == 2) discard;
+      float nz = texture(uDet, vec3(vWp.xz / 90.0, 7.0)).r - 0.5 + (texture(uDet, vec3(vWp.xz / 23.0, 6.0)).r - 0.5) * 0.6;
+      vec2 q = p - 0.5 + nz * 0.9; ivec2 i = ivec2(floor(q)); vec2 f = smoothstep(0.25, 0.75, fract(q)); vec2 uv = vWp.xz / 32.0;
+      int t00 = tileAt(i), t10 = tileAt(i + ivec2(1, 0)), t01 = tileAt(i + ivec2(0, 1)), t11 = tileAt(i + ivec2(1, 1));
+      vec3 tc;
+      if (t00 == t10 && t00 == t01 && t00 == t11) tc = texture(uTer, vec3(uv, float(t00))).rgb;   // meist: alle gleich, nur einmal lesen
+      else tc = mix(mix(texture(uTer, vec3(uv, float(t00))).rgb, texture(uTer, vec3(uv, float(t10))).rgb, f.x),
+                    mix(texture(uTer, vec3(uv, float(t01))).rgb, texture(uTer, vec3(uv, float(t11))).rgb, f.x), f.y);
+      diffuseColor.rgb = tc * (0.9 + 0.45 * (texture(uDet, vec3(vWp.xz / 211.0, 7.0)).r - 0.5) * 2.0 + nz * 0.25);   // großflächige Helligkeit gegen sichtbare Wiederholung`);
+  });
+  // Wasser: Wellen (bewegte Normale), Glanz der Sonne, Himmelsfarbe in den Wellen, Schaum am Ufer.
+  const waterMat = hook(new THREE.MeshPhongMaterial({ color: 0x1a4a88, specular: 0x5a7896, shininess: 90 }), 'water', sh => {
+    sh.vertexShader = 'varying vec3 vWp;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vWp = position;');
+    sh.fragmentShader = 'uniform sampler2DArray uDet; uniform float uT; varying vec3 vWp;\n' + GLSL_TILE +
+      'float landAt(ivec2 i) { return tileAt(i) == 2 ? 0.0 : 1.0; }\n' + sh.fragmentShader.replace('#include <normal_fragment_begin>',
+      `#include <normal_fragment_begin>
+      { vec2 w = vWp.xz; float t = uT;
+        vec2 g = vec2(cos(w.x * 0.09 + t * 1.3) * 0.5 + cos(w.x * 0.05 - w.y * 0.07 + t * 0.9) * 0.6 + cos((w.x + w.y) * 0.21 + t * 2.1) * 0.25,
+                      cos(w.y * 0.08 + t * 1.1) * 0.5 + cos(w.y * 0.06 + w.x * 0.04 + t * 0.7) * 0.6 + cos((w.y - w.x) * 0.19 + t * 1.9) * 0.25);
+        vec3 nW = normalize(vec3(-g.x * 0.16, 1.0, -g.y * 0.16));
+        normal = normalize((viewMatrix * vec4(nW, 0.0)).xyz);
+        vec2 p = w / 16.0 - 0.5; ivec2 i = ivec2(floor(p)); vec2 f = fract(p);
+        float land = mix(mix(landAt(i), landAt(i + ivec2(1, 0)), f.x), mix(landAt(i + ivec2(0, 1)), landAt(i + ivec2(1, 1)), f.x), f.y);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.36, 0.55, 0.72), clamp(0.05 + (1.0 - nW.y) * 5.0, 0.0, 0.3));
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.12, 0.36, 0.42), smoothstep(0.0, 0.35, land) * 0.45);
+        float fo = smoothstep(0.3, 0.5, land) * (0.55 + 0.45 * sin(t * 2.0 + (w.x + w.y) * 0.15 + texture(uDet, vec3(w / 40.0, 7.0)).r * 12.0));
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.92, 0.96, 1.0), clamp(fo, 0.0, 1.0) * 0.7); }`);
+  });
   // Mesh (gl.js) -> Geometrie: a = x,y,z,r,g,b je Ecke, n = Normale je Ecke.
   const geom = (m, g) => {
     g = g || new THREE.BufferGeometry();
@@ -38,14 +88,15 @@ function initGL3(canvas) {
     g.setAttribute('position', new THREE.InterleavedBufferAttribute(ib, 3, 0));
     g.setAttribute('color', new THREE.InterleavedBufferAttribute(ib, 3, 3));
     g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(m.n), 3));
+    g.setAttribute('tl', new THREE.BufferAttribute(new Float32Array(m.t), 1));
     g.computeBoundingSphere();
     return g;
   };
-  const obj = (m, cast) => { const o = new THREE.Mesh(geom(m), mat); o.castShadow = cast; o.receiveShadow = true; o.matrixAutoUpdate = false; scene.add(o); return o; };
+  const obj = (m, cast, mt) => { const o = new THREE.Mesh(geom(m), mt || mat); o.castShadow = cast; o.receiveShadow = true; o.matrixAutoUpdate = false; scene.add(o); return o; };
 
-  let sea = null, chunks = [];
+  let sea = null, chunks = [], mapTick = 0;
   // Bewegliches (Figuren, Gebäude, Pfeile): ein Puffer, der nur wächst; jedes Bild neu befüllt.
-  let cap = 0, dynIB = null, dynN = null;
+  let cap = 0, dynIB = null, dynN = null, dynT = null;
   const dynG = new THREE.BufferGeometry();
   const dyn = new THREE.Mesh(dynG, mat);
   dyn.castShadow = dyn.receiveShadow = true; dyn.frustumCulled = false; dyn.matrixAutoUpdate = false;
@@ -59,10 +110,12 @@ function initGL3(canvas) {
       dynG.setAttribute('position', new THREE.InterleavedBufferAttribute(dynIB, 3, 0));
       dynG.setAttribute('color', new THREE.InterleavedBufferAttribute(dynIB, 3, 3));
       dynG.setAttribute('normal', dynN);
+      dynT = new THREE.BufferAttribute(new Float32Array(cap), 1); dynT.setUsage(THREE.DynamicDrawUsage); dynG.setAttribute('tl', dynT);
     }
     if (!nv) { dynG.setDrawRange(0, 0); return; }
     dynIB.array.set(m.a); dynIB.clearUpdateRanges(); dynIB.addUpdateRange(0, nv * 6); dynIB.needsUpdate = true;
     dynN.array.set(m.n); dynN.clearUpdateRanges(); dynN.addUpdateRange(0, nv * 3); dynN.needsUpdate = true;
+    dynT.array.set(m.t); dynT.clearUpdateRanges(); dynT.addUpdateRange(0, nv); dynT.needsUpdate = true;
     dynG.setDrawRange(0, nv);
   }
 
@@ -79,30 +132,46 @@ function initGL3(canvas) {
 
   // Automatische Qualität: alle 2 s Bildrate prüfen; unter 48 FPS erst Auflösung senken (bis 1x), dann einfache Schatten, dann keine.
   const Q = { pr: 2, shadow: 2, fps: 60 };   // shadow: 2 = weich, 1 = einfach, 0 = aus
-  let qT = 0, qN = 0, qLast = 0, qWait = 1;
+  try { const q = JSON.parse(localStorage.getItem('fantasy-q')); if (q) { Q.pr = q.pr; Q.shadow = q.shadow; } } catch (e) {}   // gemerkte Qualität vom letzten Mal
+  if (Q.shadow < 2) rd.shadowMap.type = THREE.PCFShadowMap;
+  if (Q.shadow < 1) sun.castShadow = false;
+  const saveQ = () => { try { localStorage.setItem('fantasy-q', JSON.stringify({ pr: Q.pr, shadow: Q.shadow })); } catch (e) {} };
+  let qT = 0, qN = 0, qLast = 0, qWait = 1, qGood = 0, qDown = false;
   function adapt() {
     const now = performance.now() / 1000, dt = now - qLast; qLast = now;
-    if (dt > 0.25) return;                     // Tab war weg / Ladepause
+    if (dt > 0.25 || Q.lock) return;          // Tab war weg / Ladepause / Messung (Q.lock)
     qT += dt; qN++;
     if (qT < 2) return;
     Q.fps = Math.round(qN / qT); qT = qN = 0;
     if (qWait > 0) { qWait--; return; }        // nach dem Start und nach jeder Änderung kurz abwarten
+    if (Q.fps >= 58 && !qDown && Q.pr < Math.min(window.devicePixelRatio || 1, 2) && ++qGood >= 3) {   // läuft locker: Auflösung wieder etwas hoch (nur bis zum ersten Absenken)
+      qGood = 0; Q.pr = Math.min(Math.min(window.devicePixelRatio || 1, 2), Q.pr + 0.25); rd.setPixelRatio(Q.pr); rd.setSize(W, H, false); saveQ(); return;
+    }
     if (Q.fps >= 48) return;
+    qDown = true; qGood = 0;
     const dpr = window.devicePixelRatio || 1;
     if (Math.min(dpr, Q.pr) > 1) { Q.pr = Q.fps < 30 ? 1 : Math.max(1, Math.min(dpr, Q.pr) - 0.25); rd.setPixelRatio(Q.pr); rd.setSize(W, H, false); }   // sehr langsam: gleich auf 1x
     else if (Q.shadow === 2) { Q.shadow = 1; rd.shadowMap.type = THREE.PCFShadowMap; mat.needsUpdate = true; }
     else if (Q.shadow === 1 && Q.fps < 30) { Q.shadow = 0; sun.castShadow = false; mat.needsUpdate = true; }
-    qWait = 0;
+    else if (Q.shadow === 0 && Q.pr > 0.5) { Q.pr = Math.max(0.5, Q.pr - 0.25); rd.setPixelRatio(Q.pr); rd.setSize(W, H, false); }   // letzte Stufe: unter 1x
+    qWait = 0; saveQ();
   }
 
   return {
     setWorld(w) {
       if (sea) scene.remove(sea);
-      sea = obj(w.sea, false); sea.receiveShadow = false;
-      for (const c of chunks) { scene.remove(c.hi); scene.remove(c.lo); c.hi.geometry.dispose(); c.lo.geometry.dispose(); }
-      chunks = w.chunks.map(c => ({ x0: c.x0, z0: c.z0, x1: c.x1, z1: c.z1, hi: obj(c.hi, true), lo: obj(c.lo, true) }));
+      sea = obj(w.sea, false, waterMat); sea.receiveShadow = false;
+      for (const c of chunks) { scene.remove(c.hi); scene.remove(c.lo); scene.remove(c.gr); c.hi.geometry.dispose(); c.lo.geometry.dispose(); }
+      chunks = w.chunks.map(c => {
+        const g = new THREE.BufferGeometry();     // Boden des Kartenstücks: ein Viereck, der Gelände-Shader macht den Rest
+        g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([c.x0, 0, c.z0, c.x0, 0, c.z1, c.x1, 0, c.z1, c.x0, 0, c.z0, c.x1, 0, c.z1, c.x1, 0, c.z0]), 3));
+        g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0]), 3));
+        g.computeBoundingSphere();
+        const gr = new THREE.Mesh(g, terMat); gr.receiveShadow = true; gr.matrixAutoUpdate = false; scene.add(gr);
+        return { x0: c.x0, z0: c.z0, x1: c.x1, z1: c.z1, gr, hi: obj(c.hi, true, matW), lo: obj(c.lo, true, matW) };
+      });
     },
-    setChunk(i, c) { const o = chunks[i]; o.hi.geometry.dispose(); o.lo.geometry.dispose(); o.hi.geometry = geom(c.hi); o.lo.geometry = geom(c.lo); },
+    setChunk(i, c) { mapTex.needsUpdate = true; const o = chunks[i]; o.hi.geometry.dispose(); o.lo.geometry.dispose(); o.hi.geometry = geom(c.hi); o.lo.geometry = geom(c.lo); },
     stats: { tri: 0, chunks: 0 },
     resize() { rd.setPixelRatio(Math.min(window.devicePixelRatio || 1, Q.pr)); rd.setSize(W, H, false); },
     quality: Q,
@@ -115,7 +184,7 @@ function initGL3(canvas) {
       let nc = 0;
       for (const c of chunks) {
         const on = !(vr && (c.x1 < vr[0] || c.x0 > vr[2] || c.z1 < vr[1] || c.z0 > vr[3]));
-        c.hi.visible = on && !lo; c.lo.visible = on && lo; if (on) nc++;
+        c.hi.visible = on && !lo; c.lo.visible = on && lo; c.gr.visible = on; if (on) nc++;
       }
       // Schatten nur im sichtbaren Bereich, auf Schatten-Pixel eingerastet (kein Flimmern beim Laufen).
       const S = Math.min(900, vr ? Math.max(vr[2] - vr[0], vr[3] - vr[1]) * 0.6 : 400);
@@ -124,6 +193,8 @@ function initGL3(canvas) {
       const cx = vr ? (vr[0] + vr[2]) / 2 : cam.x, cz = vr ? (vr[1] + vr[3]) / 2 : cam.y;
       const sx = Math.round(cx / tx) * tx, sz = Math.round(cz / tx) * tx;
       sun.target.position.set(sx, 0, sz); sun.position.set(sx + SUND.x * 1500, SUND.y * 1500, sz + SUND.z * 1500);
+      UNI.uT.value = performance.now() / 1000;
+      if (++mapTick % 60 === 0) mapTex.needsUpdate = true;   // Gebäude/Bäume ändern Kacheln: Karte ab und zu neu hochladen
       if (mesh) fillDyn(mesh);
       rd.render(scene, camera);
       this.stats.tri = rd.info.render.triangles; this.stats.chunks = nc;
@@ -140,6 +211,6 @@ function initGL3(canvas) {
       return [W / 2 + dot(v, R) * k, H / 2 - dot(v, U) * k, k];
     },
     setCam,
-    three: { rd, scene, camera, sun, hemi, mat },
+    three: { rd, scene, camera, sun, hemi, mat, TX, dyn, get chunks() { return chunks; }, get sea() { return sea; } },
   };
 }

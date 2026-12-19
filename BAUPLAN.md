@@ -806,14 +806,14 @@ Reihenfolge: NG1 → NG2 → NG3 → NG4 → NG5 → NG6.
 
 ### NG1 Umstieg auf three.js
 Als Spieler will ich ein scharfes Bild mit echtem Licht und Schatten, damit das Spiel nicht mehr nach Pixel-Grafik aussieht.
-- [ ] Volle Bildschirm-Auflösung statt 320 Pixel hochskaliert (kein Pixel-Look)
-- [ ] Sonne mit echten Schatten (Figuren, Bäume, Häuser werfen Schatten), weiches Licht, freie Farben statt 16er-Palette
-- [ ] Alles Bisherige läuft weiter: Kamera, Zoom, Tippen, Minikarte, Schlacht; ohne WebGL weiter die 2D-Ansicht
-- [ ] Übergang: bisherige Code-Modelle werden zuerst unverändert in three.js gezeigt, dann Schritt für Schritt ersetzt (NG3/NG4)
-- [ ] Handy: mindestens 30 FPS, Ziel 60 (gemessen)
-- [ ] Wird es ruckelig, senkt das Spiel selbst die Auflösung, dann die Schattenqualität
+- [x] Volle Bildschirm-Auflösung statt 320 Pixel hochskaliert (kein Pixel-Look)
+- [x] Sonne mit echten Schatten (Figuren, Bäume, Häuser werfen Schatten), weiches Licht, freie Farben statt 16er-Palette
+- [x] Alles Bisherige läuft weiter: Kamera, Zoom, Tippen, Minikarte, Schlacht; ohne WebGL weiter die 2D-Ansicht
+- [x] Übergang: bisherige Code-Modelle werden zuerst unverändert in three.js gezeigt, dann Schritt für Schritt ersetzt (NG3/NG4)
+- [x] Handy: mindestens 30 FPS, Ziel 60 (gemessen)
+- [x] Wird es ruckelig, senkt das Spiel selbst die Auflösung, dann die Schattenqualität
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: getestet (Julian: „Test sieht super aus“, 2026-12-18)
 
 ### NG2 Welt per Code mit Texturen
 Als Spieler will ich eine Welt mit scharfen Oberflächen, damit sie wie ein echtes 3D-Spiel aussieht.
@@ -822,7 +822,7 @@ Als Spieler will ich eine Welt mit scharfen Oberflächen, damit sie wie ein echt
 - [ ] Wasser mit Wellen, Spiegelung des Himmels und Schaum am Ufer; Himmel mit Farbverlauf und Dunst in der Ferne
 - [ ] Bäume, Felsen, Gras detaillierter, wiegen sich im Wind
 
-Status: offen
+Status: in Arbeit (gebaut, wartet auf Test)
 
 ### NG3 Figuren als CC0-Modelle mit Animation
 Als Spieler will ich echte Figuren mit Lauf-, Angriffs- und Sterbe-Animation, damit Kämpfe nach Warcraft 3 aussehen.
@@ -855,6 +855,12 @@ Als Spieler will ich, dass sich die Welt bewegt, damit sie lebendig wirkt.
 - [ ] Fackeln und Feuer werfen echtes Licht
 
 Status: offen
+
+*Entscheidungen beim Bauen (NG2, von mir, begründet):*
+- *Boden bleibt flach (keine Hügel): Tippen, Laufwege und Figuren rechnen mit Höhe 0; Hügel würden das alles berühren. Vorschlag: später eigene Story, falls gewünscht.*
+- *Himmel-Farbverlauf weggelassen: die Kamera schaut schräg nach unten, der Himmel ist nie im Bild. Stattdessen Dunst in der Ferne.*
+- *Strand entsteht automatisch dort, wo Land ans Wasser grenzt (Sand-Übergang). Ufer-Kanten bekommen Erd-Muster.*
+- *Gras-Büschel als eigene Figuren weggelassen (viele Dreiecke, Handy); die Gras-Textur trägt das Detail.*
 
 *Geschätzt (vor dem Bauen):* three.js ca. 0,7 MB (gzip ca. 0,18 MB, 85 %); Modelle zusammen 5–15 MB (50 %). Bildrate auf dem Handy ist das größte Risiko (Schatten, viele Figuren in der Schlacht): Ziel 60, Untergrenze 30 FPS (Sicherheit 60 %). Aufwand: NG1 ist der größte Umbau seit Stufe 1b.
 
@@ -903,6 +909,7 @@ Bauplan-OK von Julian am 2026-12-18. Status je Story steht unten nach dem Bauen.
 - **TP19:** LM1–LM5
 - **TP20:** FX1, FX2
 - **TP21:** NG1
+- **TP22:** NG2
 
 ---
 
