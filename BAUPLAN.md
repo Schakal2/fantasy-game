@@ -864,6 +864,44 @@ Status: offen
 
 *Geschätzt (vor dem Bauen):* three.js ca. 0,7 MB (gzip ca. 0,18 MB, 85 %); Modelle zusammen 5–15 MB (50 %). Bildrate auf dem Handy ist das größte Risiko (Schatten, viele Figuren in der Schlacht): Ziel 60, Untergrenze 30 FPS (Sicherheit 60 %). Aufwand: NG1 ist der größte Umbau seit Stufe 1b.
 
+## Epic 27 – Gelände wie Summoner's Rift, Struktur wie Warcraft 3
+Julian am 2026-12-19: „Hügel wären cool und eine komplexere map im sinne von terrain. Höchstens so hoch wie in summoners rift aber. Und dass bäume und so wie warcraft 3 die struktur vorgeben.“
+Die Karte bleibt per Code erzeugt (Remix), nur nach neuen Regeln. Keine Karten oder Layouts aus fremden Spielen.
+
+### GT1 Hügel und Senken
+Als Spieler will ich sanfte Hügel und tiefere Flussbetten, damit die Welt nicht wie ein Brett wirkt.
+- [ ] Höhen: höchstens etwa eine Figurengröße Unterschied (wie Summoner's Rift), Flüsse und Seen liegen tiefer
+- [ ] Figuren, Gebäude, Bäume, Truhen, Pfeile, Markierungen stehen auf dem Gelände; Lebensbalken und Namen sitzen richtig
+- [ ] Tippen trifft den Punkt auf dem Hügel (nicht daneben); Kamera folgt der Höhe weich
+- [ ] Ohne WebGL (2D) bleibt alles flach und funktioniert
+
+Status: offen
+
+### GT2 Plateaus, Kanten und Rampen
+Als Spieler will ich erhöhte Plateaus mit Felskanten und Rampen, damit es Engstellen und Aufgänge gibt wie in Warcraft 3.
+- [ ] Felskanten (Klippen) sind nicht begehbar, nur über Rampen erreichbar
+- [ ] Laufwege und Gegner-KI beachten Kanten und Rampen
+- [ ] Felskanten mit Fels-Textur, Rampen mit Erde/Gras
+
+Status: offen
+
+### GT3 Wald gibt die Struktur vor
+Als Spieler will ich Waldwände, Schneisen und Lichtungen, damit die Karte lesbare Wege und Engstellen hat.
+- [ ] Wald bildet dichte Wände entlang von Wegen; Lichtungen für Gegnerlager, Erzvorkommen und Städte
+- [ ] Hauptwege zwischen Lager, Städten und Furten bleiben frei und gut erkennbar; Nebenwege durch den Wald
+- [ ] Jede Welt ist neu erzeugt, aber immer nach diesen Regeln (Remix)
+
+Status: offen
+
+### GT4 Eigene Karten einlesen (optional, nach Julians Antwort)
+Als Spieler will ich eigene Karten-Skizzen ins Spiel bringen, damit ich Level selbst entwerfen kann.
+- [ ] Skizze als Bild (Farbe = Bodenart, Helligkeit = Höhe) wird zur Spielkarte
+- [ ] Unbekannte Farben werden gemeldet statt geraten
+
+Status: offen
+
+*Geschätzt (vor dem Bauen):* GT1 ist der größte Teil (Höhe betrifft Tippen, Kamera, alle Figuren, Schatten, Minikarte), +10–20 KB (60 %). Bildrate: Gelände mit Höhen hat mehr Dreiecke, Risiko gering (70 %).
+
 *Entscheidungen beim Bauen (Epics 23–24, von mir, begründet):*
 - *Ausrüstungsreihe steht direkt über „Held / Talente / Log“ statt in einem eigenen Fenster – auf dem Handy mit einem Tipp erreichbar.*
 - *Alter Spielstand: je Platz wird das erste Teil angelegt, der Rest liegt im Rucksack; was nicht passt, kommt in die Truhe.*
