@@ -7,6 +7,7 @@
 **Zwei Ebenen, auf beiden kann man gewinnen** (Julian: „auf zwei Ebenen sozusagen gewinnen“):
 - **Strategie-Ebene:** Handel, Dorf/Stadt, sich Verstärkung holen („ein bisschen Rome Total War mäßig“).
 - **Schlacht-Ebene (MOBA):** gegen Gegner kämpfen, die vor einem stehen. **Hier soll der Hauptspaß entstehen.**
+**Erkenntnis aus dem Kugel-Test (NT1):** Die reine MOBA-Mechanik macht Spaß, auch mit dem Finger. Der Spaß soll aus unterschiedlichen Fähigkeiten und Helden mit tiefer Identität kommen.
 **Offen:**
 - Wie fühlt sich die Schlacht an? Kandidaten: LoL (3 Wege, kompakt), Warcraft-3-Story-Modus (Held + kleiner Trupp, Abschnitte, Boss), Mischung. Dota-artig (viel Dschungel, ganze Karte ablaufen) eher nicht („fast gar nicht mal so ideal“). → Mit kurzen Proben ausprobieren.
 - Wie fließt die Strategie-Ebene in die Schlacht (Verstärkung, Ausrüstung, Wahl der Schlacht)?
@@ -1129,7 +1130,10 @@ Als Spieler will ich eine kleine 3-Wege-Schlacht nur aus Kugeln und Klötzen, da
 - [x] Anzeige nur das Nötige: Lebensbalken, Gold, Stufe, Zeit, Abklingzeiten, Minikarte
 - [x] Handy: Tippen = laufen/angreifen, Knöpfe für Q/W/E/R/B (zielen auf nächsten Gegner)
 - [x] Erreichbar über Link im Hauptmenü und direkt über `probe.html`
-**Status:** in Arbeit (v0.79, wartet auf Julians Test TP31)
+- [x] Korrektur v0.80: Heilquelle klein (Radius 5 statt 13) in der Ecke hinter dem Kern, als Fläche sichtbar. Julian: „Die Aufladefläche ist nur zu groß … die haben halt unendlich Leben.“ Kaufen geht nur dort.
+*Julians Eindruck (v0.79):* „Das macht mega Bock.“ „An sich hat sich das ganz gut angefühlt.“ „Der Gegner hat eine super Logik.“ Mit dem Finger funktioniert „dieses ganze Kiten … schon ziemlich gut“. Unklar war, wie man kauft und was W ist. Bot bleibt so.
+*Erkenntnis für den Kern:* Der große Spaß liegt laut Julian in „den unterschiedlichen Fähigkeiten“ und darin, „dass die Helden so richtig tiefe Identitäten haben“.
+**Status:** in Arbeit (v0.80, wartet auf Julians Test TP31)
 
 ## Testpakete (je ≤ 10 Min, Details in TESTS.md)
 - **TP1:** G0.1, K1, H1, S1, K2, K3

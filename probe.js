@@ -2,9 +2,9 @@
 // NT1 Nintendo-Test: kleine 3-Wege-Schlacht nur aus Kugeln und Klötzen, nur Mechanik (BAUPLAN Epic 28).
 // Eigene Seite, unabhängig vom Hauptspiel. Eigene schlichte Karte (Genre-Prinzip, kein Nachbau einer echten Karte).
 (() => {
-const MAP = 200, BASE_R = 26, LANE_W = 7, RIVER_W = 5, FOUNT_R = 13;
+const MAP = 200, BASE_R = 26, LANE_W = 7, RIVER_W = 5, FOUNT_R = 5;
 const CORE = [[16, 184], [184, 16]];                 // Team 0 Blau unten links, Team 1 Rot oben rechts
-const FOUNT = [[23, 177], [177, 23]];
+const FOUNT = [[8, 192], [192, 8]];               // Heilquelle klein in der Ecke hinter dem Kern (Julian: Aufladefläche zu groß)
 const LANES = [[CORE[0], [16, 16], CORE[1]], [CORE[0], CORE[1]], [CORE[0], [184, 184], CORE[1]]];
 const LANE_NAME = ['oben', 'Mitte', 'unten'], TEAM = ['Blau', 'Rot'];
 const RIVER = [[16, 16], [184, 184]];
@@ -185,6 +185,7 @@ const ringMe = new THREE.Mesh(geoRing, flat('#facc15', .9)); scene.add(ringMe);
 const ringRange = new THREE.Mesh(geoRing, flat('#ffffff', .18)); scene.add(ringRange);
 const marker = new THREE.Mesh(geoRing, flat('#4ade80', 0)); scene.add(marker);
 let markerT = -9;
+FOUNT.forEach((f, team) => { const m = new THREE.Mesh(geoDisc, flat(team ? '#f87171' : '#60a5fa', .35)); m.scale.setScalar(FOUNT_R); m.position.set(f[0], .08, f[1]); scene.add(m); });
 
 // ---------- Spielzustand ----------
 let now = 0, nextWave = FIRST_WAVE, over = null, uid = 0;
