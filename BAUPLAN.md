@@ -913,6 +913,28 @@ Nachbesserung v0.74 (Julian: „wirkt relativ geraten“ → Vergleich mit Vorbi
 
 Status: in Arbeit (gebaut, wartet auf Test)
 
+### NG3b Eigene Figuren per Code (WC3-Polycount)
+Als Spieler will ich Figuren mit Warcraft-3-Proportionen und -Detailgrad, damit mein Held und die Truppen nicht mehr nach Baukasten aussehen.
+- [x] Figuren-Generator per Code: 1.000–3.000 Dreiecke je Figur (wie die WC3-Modelle von Hive, gemessen 2.600–3.300), ohne fremde Modelle
+- [x] WC3-Proportionen: kleiner Kopf, breite Brust, große Schulterplatten, große Fäuste und Stiefel, lange Beine
+- [x] Gemalt wirkende Schattierung per Code (oben hell, unten dunkel, Goldkanten, Metallglanz), weich schattiert
+- [x] Typen: Ritter (Mensch-Krieger, Soldat, Hauptmann), Magier (Mensch-Magier, Hexe), Waldläufer (Jäger, Schütze, Späher, Ilsa), Zwerg, Elf, Ork (Ork-Held, Orks, Häuptling), Arbeiter/Händler, Goblin, Ghul/Troll
+- [x] Gleiches Skelett wie bisher: alle Animationen (Stehen, Laufen, Angriff, Zauber, Sterben) laufen weiter; Waffe, Umhang, Leuchtscheibe bleiben
+- [x] Teamfarbe auf Wappenrock, Umhang, Robe; Haut je Rasse
+- [x] Quaternius-Figuren fallen weg (Waffen bleiben vorerst)
+
+Bau-Entscheidungen v0.75:
+- Neue Datei `figgen.js`: baut jede Figur aus Röhren, Kugeln und Kegeln (gemessen 1.376–2.444 Dreiecke, 1–10 ms je Typ, nur einmal je Typ). Begründung: ganz eigene Figuren, keine fremden Modelle.
+- Skelett: gleiche Knochen-Namen und Ruhe-Drehungen wie vorher (Quaternius, CC0), aber eigene Längen. Begründung: die 9 Animationen laufen ohne neues Übertragen weiter; nur die Hüft-Verschiebung wird auf die neue Hüfthöhe umgerechnet.
+- 13 Typen: Ritter, Hauptmann (Gold), Magier, Hexe, Waldläufer, Zwerg, Ork, Ork-Häuptling, Goblin, Arbeiter, Händler, Ghul, Troll. Elf = Waldläufer/Ritter/Magier mit Elfen-Haut und -Ohren.
+- Held: Klasse wählt den Typ, Rasse Haut und Proportionen, Kopf-Wahl (Helm, Haare, Kapuze, Grukk) und Bart werden gebaut.
+- Schattierung: Farbe je Ecke, oben heller, unten dunkler, Metall mit Glanzkante, leichte Pinsel-Unruhe; danach weiche Normalen (Kanten über 70° bleiben hart).
+- Die Größen-Werte sy/wide der Rassen gelten nur noch für die einfachen Figuren (gl.js). Begründung: Die Code-Figuren bringen ihre Proportionen selbst mit, sonst wären Zwerge doppelt gestaucht.
+- Entfernt: 15 Quaternius-Figuren und die Schulterplatten-Datei (fig/ von 5,4 MB auf rund 0,2 MB). Waffen und Animationen bleiben.
+- Nicht gebaut, Vorschlag für später: Volks-Truppen aus races.js (Ritter, Priester, Axtkämpfer, Elfen-, Ork-Truppen) zeigen weiter die einfachen Figuren, denn sie stehen nicht in der Story. Die angelegte Rüstung zeigt keine eigenen Schulterplatten mehr; Ritter haben sie immer.
+
+Status: in Arbeit (gebaut, wartet auf Test)
+
 ### NG4 Gebäude als CC0-Modelle
 Als Spieler will ich richtige Gebäude, damit Basis und Städte wie in einem Strategiespiel aussehen.
 - [ ] Haupthaus (3 Stufen), Bauernhof, Kaserne, Turm, Schmiede, Lager, Truhe aus „Ultimate Fantasy RTS“ / „Medieval Village“ (CC0)

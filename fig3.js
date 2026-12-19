@@ -1,5 +1,5 @@
-// Fantasy – NG3: Figuren als CC0-Modelle mit Animation (nur in der three.js-Ansicht).
-// Modelle: Quaternius „Ultimate Animated Character“, „Medieval Weapons“, „Knight Character“ (Schulterplatten) (alle CC0), umgewandelt USD -> glb.
+// Fantasy – NG3/NG3b: animierte Figuren (nur in der three.js-Ansicht).
+// Figuren: eigene, per Code gebaut (figgen.js). Waffen: Quaternius „Medieval Weapons“ (CC0), umgewandelt USD -> glb.
 // Animationen: „Universal Animation Library“ (Quaternius, CC0), offline auf das Quaternius-Skelett übertragen (fig/anims.json).
 // Solange ein Modell lädt, herausgezoomt oder ohne WebGL zeichnet gl.js die bisherige Code-Figur.
 'use strict';
@@ -7,42 +7,46 @@
 const FIG = (() => {
   const F = { on: true, ok: false, lib: {}, wpn: {}, clips: null, inst: new Map(), frame: 0, err: null };
   const DIR = 'fig/';
-  // Art -> Modell (Datei in fig/), Waffe kommt aus MODEL[kind].weapon.
-  const KIND = {
-    soldier: 'SoldierMale', archer: 'BlueSoldierMale', worker: 'WorkerMale', merchant: 'OldClassyMale', captain: 'KnightGoldenMale',
-    scout: 'NinjaMale', ilsa: 'Elf', witch: 'Witch', orc: 'GoblinMale', orkkrieger: 'GoblinMale', orkschuetze: 'GoblinMale',
-    chief: 'GoblinMale', goblin: 'GoblinMale', vgrunt: 'GoblinMale', vspear: 'GoblinMale', ohero: 'GoblinMale',
-    ghoul: 'ZombieMale', troll: 'ZombieMale', bergtroll: 'ZombieMale',
-  };
-  // Held: Rasse + Klasse -> Modell.
-  const HERO = { human: { warrior: 'KnightMale', hunter: 'PirateMale', mage: 'Wizard' }, dwarf: 'VikingMale', elf: 'Elf', orc: 'GoblinMale' };
-  // Teamfarbe färbt diese Materialien (je Modell); Rest behält die Farbe des Modells.
-  const TINT = { SoldierMale: ['Main', 'Helmet'], BlueSoldierMale: ['Main', 'Helmet'], KnightMale: ['Detail', 'Red'], KnightGoldenMale: ['Detail', 'Red'],
-    PirateMale: ['Clothes', 'Red'], Wizard: ['Clothes', 'Hat'], Elf: ['Clothes'], Witch: ['Clothes', 'Hat'], VikingMale: ['Main'], VikingHelmet: ['Main'],
-    GoblinMale: ['Pants'], WorkerMale: ['Shirt'], NinjaMale: ['Details'] };
   const WEAPON = { sword: 'W_Sword', axe: 'W_Axe', bow: 'W_BowWooden', spear: 'W_Spear', club: 'W_HammerSmall', gold: 'W_SwordGolden' };
-  const SKIN = { human: 0xe2a882, dwarf: 0xd99a78, elf: 0xf2bf98, def: 0xdca07c };   // Haut (im Modell fast schwarz verloren gegangen)
   const RANGED = { bow: 1, staff: 1 };
   const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
+  // NG3b: eigene Code-Figuren (figgen.js). Name 'code:Typ:Rasse:Kopf:Bart'.
+  const CKIND = {
+    soldier: ['knight'], archer: ['ranger'], worker: ['worker'], merchant: ['merchant'], captain: ['captain'], scout: ['ranger', 'human', 'hair'],
+    ilsa: ['ranger', 'elf', 'hair'], witch: ['witch'], orc: ['orc', 'orc'], orkkrieger: ['orc', 'orc', 'grukk'], orkschuetze: ['orc', 'orc'],
+    chief: ['orcchief', 'orc'], goblin: ['goblin', 'goblin'], vgrunt: ['orc', 'orc'], vspear: ['orc', 'orc'], ohero: ['orcchief', 'orc'],
+    ghoul: ['ghoul', 'ghoul'], troll: ['troll', 'troll'], bergtroll: ['troll', 'troll'],
+  };
   function modelFor(u) {
     if (u.look && heroes.includes(u)) {
-      const r = u.look.race, helm = u.look.head === 'helm';                 // Kopf „Helm“: Zwerg mit Wikinger-Helm, Mensch-Jäger als Soldat mit Helm
-      if (r === 'dwarf') return helm ? 'VikingHelmet' : 'VikingMale';
-      if (r === 'human' && u.cls === 'hunter' && helm) return 'SoldierMale';
-      const h = HERO[r]; return typeof h === 'string' ? h : h ? h[u.cls] || 'KnightMale' : 'KnightMale';
+      const r = u.look.race || 'human', c = u.cls || 'warrior';
+      let t = c === 'mage' ? 'mage' : c === 'hunter' ? 'ranger' : 'knight', head = u.look.head || '';
+      if (r === 'dwarf' && c !== 'mage') t = 'dwarf';
+      if (r === 'orc') t = c === 'mage' ? 'mage' : 'orc';
+      if (head === 'helm') head = r === 'dwarf' ? 'horned' : r === 'orc' ? 'grukk' : t === 'mage' ? 'hood' : 'helm';
+      return ['code', t, r, head, u.look.beard || r === 'dwarf' ? 1 : 0].join(':');
     }
-    return KIND[u.kind || 'hero'] || (!u.kind ? 'KnightMale' : null);
+    const k = CKIND[u.kind || 'hero'];
+    if (!k) return !u.kind ? 'code:knight:human::0' : null;
+    return ['code', k[0], k[1] || 'human', k[2] || '', ''].join(':');
   }
-
   // ---------- Laden ----------
   let loader = null;
   function load(name, then) {
     const L = F.lib[name];
     if (L) return L.ready ? L : null;
+    if (name.startsWith('code:')) {                          // Code-Figur: sofort gebaut (wenige ms), Animationen auf ihre Hüfthöhe angepasst
+      const [, type, race, head, beard] = name.split(':');
+      try {
+        const B = FIGGEN.build({ type, race, head: head || undefined, beard: beard === '' ? undefined : beard === '1' });
+        smooth(B.root.getObjectByName('FIGMESH').geometry);
+        return (F.lib[name] = { ready: true, code: true, root: B.root, name, capeY: B.capeY, capeZ: B.capeZ, tris: B.tris, clips: clipsFor(B.bodyY) });
+      } catch (e) { F.err = name + ': ' + e.message; return null; }
+    }
     F.lib[name] = { ready: false };
     loader = loader || new THREE.GLTFLoader();
-    loader.load(DIR + name + '.glb', g => { try { F.lib[name] = prep(name, g.scene); } catch (e) { F.err = name + ': ' + e.message; } },
+    loader.load(DIR + name + '.glb', g => { try { F.lib[name] = prep(g.scene); } catch (e) { F.err = name + ': ' + e.message; } },
       undefined, e => { F.err = name + ': ' + (e && e.message || e); });
     return null;
   }
@@ -63,6 +67,20 @@ const FIG = (() => {
     }).catch(e => { F.err = 'anims: ' + e.message; });
   }
 
+  // Animationen für eine andere Hüfthöhe: nur die Körper-Verschiebung (Body.position) wird mitskaliert.
+  const BODY_Y = 1.014, clipCache = {};
+  function clipsFor(y) {
+    const key = y.toFixed(3);
+    if (clipCache[key]) return clipCache[key];
+    const C = {}, k = y / BODY_Y;
+    for (const n in F.clips) {
+      const c = F.clips[n].clone();
+      for (const t of c.tracks) if (t.name === 'Body.position') { t.values = t.values.slice(); for (let i = 0; i < t.values.length; i++) t.values[i] *= k; }
+      C[n] = c;
+    }
+    return (clipCache[key] = C);
+  }
+
   // Ein Material für alle Figuren: Farbe je Ecke, Teamfarbe (Attribut tint), Treffer-Weiß, Frost-Blau.
   function figMat() {
     const m = new THREE.MeshLambertMaterial({ vertexColors: true });
@@ -81,77 +99,52 @@ const FIG = (() => {
     return m;
   }
 
-  // Modell vorbereiten: alle Teile einer Figur zu einem Mesh zusammenfassen (1 Zeichenaufruf je Figur).
-  function prep(name, root) {
-    const parts = [];
-    const stat = [];
-    root.traverse(o => { if (o.isSkinnedMesh) parts.push(o); else if (o.isMesh) stat.push(o); });
-    if (!parts.length) {                                     // Waffe/Schulterplatten: alle Teile zu einem Mesh mit Farbe je Ecke
-      root.updateMatrixWorld(true);
-      const P = [], N = [], Cc = [], I = []; let base = 0;
-      for (const o of stat) {
-        const g = o.geometry.clone().applyMatrix4(o.matrixWorld), n = g.attributes.position.count, c = o.material.color;
-        P.push(...g.attributes.position.array); N.push(...g.attributes.normal.array);
-        for (let i = 0; i < n; i++) Cc.push(c.r, c.g, c.b);
-        for (const k of (g.index ? g.index.array : [...Array(n).keys()])) I.push(k + base);
-        base += n;
-      }
-      const g = new THREE.BufferGeometry();
-      g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
-      g.setAttribute('color', new THREE.Float32BufferAttribute(Cc, 3)); g.setIndex(I); g.computeBoundingSphere();
-      const mesh = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true })); mesh.castShadow = true;
-      const r = new THREE.Group(); r.add(mesh);
-      return { ready: true, root: r, weapon: true };
+  // Weiche Schattierung (wie WC3-Modelle): Normalen gleicher Positionen mitteln, Kanten über 70° bleiben hart.
+  F.SMOOTH = true;
+  function smooth(g) {
+    if (!F.SMOOTH) return;
+    const P = g.attributes.position.array, N = g.attributes.normal.array, I = g.index.array, nv = P.length / 3;
+    const fn = new Float32Array(nv * 3);                       // Flächen-Normale (nach Fläche gewichtet) je Ecke
+    for (let t = 0; t < I.length; t += 3) {
+      const a = I[t] * 3, b = I[t + 1] * 3, c = I[t + 2] * 3;
+      const ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], vx = P[c] - P[a], vy = P[c + 1] - P[a + 1], vz = P[c + 2] - P[a + 2];
+      const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+      for (const k of [a, b, c]) { fn[k] += nx; fn[k + 1] += ny; fn[k + 2] += nz; }
     }
-    const tint = TINT[name] || [];
-    const P = [], N = [], J = [], Wt = [], Cc = [], Tt = [], I = [];
-    let base = 0;
-    for (const p of parts) {
-      const g = p.geometry, mt = p.material, n = g.attributes.position.count;
-      let c = mt.color.clone();
-      const isSkin = mt.name === 'Skin' && c.r + c.g + c.b < 0.1;
-      const tv = tint.includes(mt.name) ? 1 : 0;
+    const key = i => Math.round(P[i * 3] * 2000) + ',' + Math.round(P[i * 3 + 1] * 2000) + ',' + Math.round(P[i * 3 + 2] * 2000);
+    const groups = new Map();
+    for (let i = 0; i < nv; i++) { const k = key(i); (groups.get(k) || groups.set(k, []).get(k)).push(i); }
+    const unit = (x, y, z) => { const l = Math.hypot(x, y, z) || 1; return [x / l, y / l, z / l]; };
+    const COS = Math.cos(70 * Math.PI / 180);
+    for (const ids of groups.values()) {
+      const own = ids.map(i => unit(fn[i * 3], fn[i * 3 + 1], fn[i * 3 + 2]));
+      ids.forEach((i, a) => {
+        let x = 0, y = 0, z = 0;
+        ids.forEach((j, b) => { if (own[a][0] * own[b][0] + own[a][1] * own[b][1] + own[a][2] * own[b][2] > COS) { x += fn[j * 3]; y += fn[j * 3 + 1]; z += fn[j * 3 + 2]; } });
+        const n = unit(x, y, z); N[i * 3] = n[0]; N[i * 3 + 1] = n[1]; N[i * 3 + 2] = n[2];
+      });
+    }
+  }
+
+  // Waffe vorbereiten: alle Teile zu einem Mesh mit Farbe je Ecke (1 Zeichenaufruf).
+  function prep(root) {
+    const stat = [];
+    root.traverse(o => { if (o.isMesh) stat.push(o); });
+    root.updateMatrixWorld(true);
+    const P = [], N = [], Cc = [], I = []; let base = 0;
+    for (const o of stat) {
+      const g = o.geometry.clone().applyMatrix4(o.matrixWorld), n = g.attributes.position.count, c = o.material.color;
       P.push(...g.attributes.position.array); N.push(...g.attributes.normal.array);
-      J.push(...g.attributes.skinIndex.array); Wt.push(...g.attributes.skinWeight.array);
-      for (let i = 0; i < n; i++) { Cc.push(c.r, c.g, c.b, isSkin ? 1 : 0); Tt.push(tv); }
-      const idx = g.index ? g.index.array : [...Array(n).keys()];
-      for (const k of idx) I.push(k + base);
+      for (let i = 0; i < n; i++) Cc.push(c.r, c.g, c.b);
+      for (const k of (g.index ? g.index.array : [...Array(n).keys()])) I.push(k + base);
       base += n;
     }
     const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
-    g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
-    g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(J, 4));
-    g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(Wt, 4));
-    g.setAttribute('color', new THREE.Float32BufferAttribute(Cc, 4));
-    g.setAttribute('tint', new THREE.Float32BufferAttribute(Tt, 1));
-    g.setIndex(I); g.computeBoundingSphere();
-    const first = parts[0];
-    const sm = new THREE.SkinnedMesh(g, figMat());
-    sm.name = 'FIGMESH';
-    first.parent.add(sm);
-    sm.bind(first.skeleton, first.bindMatrix);
-    for (const p of parts) p.parent.remove(p);
-    root.updateMatrixWorld(true);                            // Füße an die Unterschenkel hängen (dann wachsen sie mit längeren Beinen mit)
-    for (const sd of 'LR') root.getObjectByName('LowerLeg_' + sd).attach(root.getObjectByName('Foot_' + sd));
-    return { ready: true, root, name };
-  }
-
-  // Haut-Farbe je Rasse: die Haut-Ecken haben Alpha 1 (siehe prep) -> hier pro Figur umfärben wäre teuer; deshalb je Modell+Rasse eine Kopie der Farben.
-  const skinGeo = {};
-  function geoFor(L, race) {
-    const key = L.name + ':' + race;
-    if (skinGeo[key]) return skinGeo[key];
-    const src = L.root.getObjectByName('FIGMESH').geometry, g = src.clone();
-    const c = new THREE.Color(SKIN[race] || SKIN.def), boot = new THREE.Color(0x4a3426), a = g.attributes.color.array;
-    const bones = L.root.getObjectByName('FIGMESH').skeleton.bones, feet = new Set(bones.map((b, i) => /^Foot_/.test(b.name) ? i : -1).filter(i => i >= 0));
-    const si = g.attributes.skinIndex.array, sw = g.attributes.skinWeight.array, pos = g.attributes.position.array;
-    for (let i = 0, v = 0; i < a.length; i += 4, v++) if (a[i + 3] > 0.5) {
-      let f = 0; for (let j = 0; j < 4; j++) if (feet.has(si[v * 4 + j])) f += sw[v * 4 + j];
-      const k = f > 0.5 || pos[v * 3 + 1] < 0.32 ? boot : c;     // Füße waren im Modell nackt: Stiefel bis über den Knöchel (wie WC3)
-      a[i] = k.r; a[i + 1] = k.g; a[i + 2] = k.b;
-    }
-    return (skinGeo[key] = g);
+    g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(Cc, 3)); g.setIndex(I); g.computeBoundingSphere();
+    const mesh = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true })); mesh.castShadow = true;
+    const r = new THREE.Group(); r.add(mesh);
+    return { ready: true, root: r, weapon: true };
   }
 
   // Teil an einen Knochen hängen; Lage im Ruhe-Stand (T-Pose) als Figuren-Raum angegeben.
@@ -215,46 +208,32 @@ const FIG = (() => {
   }
   const palC = i => new THREE.Color(PAL[i] || '#ffffff');
 
-  // WC3-Proportionen (Vorbild: Jaina/Arthas aus Julians Bildern): kleiner Kopf, große Fäuste und Füße, breiter Oberkörper.
-  // Knochen-Größe je Figur; die Animationen enthalten keine Größen-Spuren, darum bleibt das erhalten.
-  F.PROP = { Head: 0.62, UpperLeg_L: 1.32, UpperLeg_R: 1.32, Foot_L: 1.25, Foot_R: 1.25, Shoulder_L: 1.08, Shoulder_R: 1.08 };
-  const LEG = 0.976;                                         // Hüfte bis Fußsohle im Modell
-  function wc3(root) {
-    const P = F.PROP;
-    for (const b in P) { const o = root.getObjectByName(b); if (o) o.scale.setScalar(P[b]); }
-    return LEG * ((P.UpperLeg_L || 1) - 1);                  // so viel höher stellen, damit die Füße auf dem Boden bleiben
-  }
-
   // ---------- Figur je Einheit ----------
   function make(u, L, tc) {
     const M = u.model || MODEL[u.kind || 'hero'] || {};
     const root = THREE.cloneSkinned(L.root);
     const sm = root.getObjectByName('FIGMESH');
-    const lift = wc3(root);
-    const race = u.look ? u.look.race : (KIND[u.kind] === 'GoblinMale' || KIND[u.kind] === 'ZombieMale' ? null : 'def');
-    if (race) sm.geometry = geoFor(L, race);
     sm.material = figMat(); sm.castShadow = true; sm.receiveShadow = false; sm.frustumCulled = false;
     const hero = heroes.includes(u) || !!u.ohero;
     const team = !u.enemy || hero;                          // Gegner (außer Helden) behalten ihre Farben
     if (team) sm.material.userData.U.uTeam.value.copy(palC(tc[0])); else sm.material.userData.U.uTeam.value.set(-1, -1, -1);
-    const I = { lift, u, root, sm, mixer: new THREE.AnimationMixer(root), act: null, cur: '', swing: 0, hero, dead: 0, seen: 0, glow: null, cape: null, ring: null, model: L.name, wkey: '' };
+    const I = { clips: L.clips, u, root, sm, mixer: new THREE.AnimationMixer(root), act: null, cur: '', swing: 0, hero, dead: 0, seen: 0, glow: null, cape: null, ring: null, model: L.name, wkey: '' };
     // Waffe
     const wt = u.kind === 'worker' ? 'axe' : M.weapon;
     I.wkey = wt + (M.glow ? 'g' : '');
     addWeapon(I, wt, M);
     // Held: Umhang, Leuchtkreis, Schulterplatten, Helm
     if (hero) {
-      I.cape = attach(root, 'Torso', makeCape(palC(tc[0]).multiplyScalar(0.8)), V(0, 1, 0), V(0, 0, 1), V(0, 1.86, -0.36), 1);
+      I.cape = attach(root, 'Torso', makeCape(palC(tc[0]).multiplyScalar(0.8)), V(0, 1, 0), V(0, 0, 1), V(0, L.capeY, L.capeZ), 1.1);
       I.ring = new THREE.Mesh(ringGeo || (ringMat(0xffffff), ringGeo), ringMat(PAL[tc[0]] || '#ffffff'));
       R3.three.scene.add(I.ring);
     }
-    if (M.shoulders && F.lib.K_S_ShoulderPads && F.lib.K_S_ShoulderPads.ready) attach(root, 'Torso', F.lib.K_S_ShoulderPads.root.clone(), V(0, 1, 0), V(0, 0, 1), V(0, 1.74, -0.02), 0.5);
     R3.three.scene.add(root);
     return I;
   }
   // Waffe in die rechte Hand: Richtung im Stand-Pose (Idle) angegeben, Griff in der Faust-Mitte.
-  function inHand(root, part, dirY, dirZ, grip, k) {
-    const tmp = new THREE.AnimationMixer(root); tmp.clipAction(F.clips.Idle_Loop).play(); tmp.update(0);
+  function inHand(root, part, dirY, dirZ, grip, k, clips) {
+    const tmp = new THREE.AnimationMixer(root); tmp.clipAction((clips || F.clips).Idle_Loop).play(); tmp.update(0);
     root.updateMatrixWorld(true);
     const f0 = root.getObjectByName('Fist_R').getWorldPosition(V(0, 0, 0)), f1 = root.getObjectByName('Fist_R_end').getWorldPosition(V(0, 0, 0));
     const rs = root.getWorldScale(V(0, 0, 0)).x;
@@ -268,21 +247,21 @@ const FIG = (() => {
     if (I.weapon) { I.weapon.parent.remove(I.weapon); I.weapon = null; }
     if (!wt || wt === 'none') return;
     if (wt === 'staff') {
-      I.weapon = inHand(I.root, makeStaff(palC(M.orb || 13)), V(0, 1, 0.12), V(0, 0, 1), 0.6, 1.25);
+      I.weapon = inHand(I.root, makeStaff(palC(M.orb || 13)), V(0, 1, 0.12), V(0, 0, 1), 0.6, 1.25, I.clips);
       I.glow = I.weapon.userData.glow; return;
     }
     const f = WEAPON[wt === 'sword' && M.glow ? 'gold' : wt], W = f && F.lib[f];
     if (!W || !W.ready) return;
     const w = W.root.clone();
-    if (wt === 'bow') I.weapon = inHand(I.root, w, V(0, 1, 0.15), V(1, 0, 0), 0, 0.55);
-    else if (wt === 'spear') I.weapon = inHand(I.root, w, V(0, 0.3, 1), V(1, 0, 0), 1.0, 0.36);
-    else if (wt === 'club' || wt === 'axe') I.weapon = inHand(I.root, w, V(0, 0.35, 1), V(1, 0, 0), wt === 'club' ? -0.5 : -1.2, wt === 'club' ? 0.62 : 0.65);
-    else I.weapon = inHand(I.root, w, V(0, -0.35, 1), V(1, 0, 0), 0, 0.5);
+    if (wt === 'bow') I.weapon = inHand(I.root, w, V(0, 1, 0.15), V(1, 0, 0), 0, 0.55, I.clips);
+    else if (wt === 'spear') I.weapon = inHand(I.root, w, V(0, 0.3, 1), V(1, 0, 0), 1.0, 0.36, I.clips);
+    else if (wt === 'club' || wt === 'axe') I.weapon = inHand(I.root, w, V(0, 0.35, 1), V(1, 0, 0), wt === 'club' ? -0.5 : -1.2, wt === 'club' ? 0.62 : 0.65, I.clips);
+    else I.weapon = inHand(I.root, w, V(0, -0.35, 1), V(1, 0, 0), 0, 0.5, I.clips);
     if (M.glow) w.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.emissive = new THREE.Color(0xffa020); o.material.emissiveIntensity = 0.4; I.glow = o.material; } });
   }
 
   function play(I, name, once, fade = 0.15, ts = 1) {
-    const C = F.clips[name]; if (!C) return;
+    const C = I.clips[name]; if (!C) return;
     if (I.cur === name && !once) { I.act.timeScale = ts; return; }
     const a = I.mixer.clipAction(C);
     a.reset(); a.timeScale = ts;
@@ -300,7 +279,6 @@ const FIG = (() => {
     const M = u.model || MODEL[u.kind || 'hero'] || {};
     const wt = u.kind === 'worker' ? 'axe' : M.weapon, wf = WEAPON[wt === 'sword' && M.glow ? 'gold' : wt];
     if (wf && !load(wf)) return false;                     // Waffe noch nicht da: kurz Code-Figur
-    if (M.shoulders && !load('K_S_ShoulderPads')) return false;
     let I = F.inst.get(u);
     const tc = u.tc || tc0 || [9, 1];
     if (I && (I.model !== name || I.tcKey !== String(tc))) { drop(I); I = null; }
@@ -321,8 +299,8 @@ const FIG = (() => {
     let d = want - (u.rd ?? want); d = Math.atan2(Math.sin(d), Math.cos(d));
     u.rd = u.spin > 0 ? (u.rd ?? 0) + 0.6 : (u.rd ?? want) + d * 0.25;
     const k = 6.4 * (M.s || 1) * USC;
-    I.root.scale.set(k * (M.wide || 1), k * (M.sy || 1), k * (M.wide || 1));
-    I.root.position.set(u.x, I.lift * k * (M.sy || 1), u.y);
+    I.root.scale.setScalar(k);                              // Code-Figuren bringen ihre Proportionen selbst mit (sy/wide gelten nur für gl.js)
+    I.root.position.set(u.x, 0, u.y);
     I.root.rotation.set(0, Math.PI / 2 - u.rd, 0);
     I.root.visible = true;
     // Animation wählen

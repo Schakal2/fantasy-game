@@ -399,3 +399,16 @@ Stories: NG3 · Erwartete Version: **v0.74** oder höher
 - [ ] 26.7 Weit herausgezoomt: wieder die einfachen Figuren (schnell); läuft das Spiel auf dem Handy flüssig?
 - [ ] 26.8 Näher an Warcraft 3 als v0.73 (kleiner Kopf, lange Beine, Stiefel, langer Umhang mit Goldrand)?
 - [ ] 26.9 Gefällt dir der Stil? Welche Figur passt nicht (z. B. Troll als Zombie)?
+
+## TP27 – Eigene Figuren per Code (ca. 6 Min)
+Stories: NG3b · Erwartete Version: **v0.75** oder höher
+- [ ] 27.1 Hineinzoomen: Held und Truppen sind neue Figuren mit kleinem Kopf, breiter Brust, großen Schulterplatten, großen Fäusten und Stiefeln
+- [ ] 27.2 Wirkt der Detailgrad jetzt eher wie Warcraft 3 (kein Baukasten mehr)?
+- [ ] 27.3 Laufen, Angreifen, Zaubern, Stehen und Sterben sehen weiter richtig aus (keine abgerissenen Arme/Beine)
+- [ ] 27.4 Held im Editor umstellen: Helm / Haare / Kapuze, Bart an/aus, Rasse (Zwerg mit Hörnerhelm und Bart, Elf mit spitzen Ohren, Ork mit Hauern)
+- [ ] 27.5 Klasse wechseln: Krieger in Rüstung, Jäger mit Kapuze und Köcher, Magier in Robe mit Stab
+- [ ] 27.6 Teamfarbe auf Wappenrock, Robe, Umhang; Gegner behalten ihre Farben
+- [ ] 27.7 Gegner: Ork mit Stachel-Schultern, Goblin mit langen Ohren, Troll blau mit Irokese, Ghul gebückt mit Krallen, Hexe mit spitzem Hut
+- [ ] 27.8 Läuft es auf dem Handy so flüssig wie v0.74?
+- [ ] 27.9 Welche Figur gefällt dir am wenigsten?
+
