@@ -946,7 +946,7 @@ Bau-Entscheidungen v0.75:
 - Entfernt: 15 Quaternius-Figuren und die Schulterplatten-Datei (fig/ von 5,4 MB auf rund 0,2 MB). Waffen und Animationen bleiben.
 - Nicht gebaut, Vorschlag für später: Volks-Truppen aus races.js (Ritter, Priester, Axtkämpfer, Elfen-, Ork-Truppen) zeigen weiter die einfachen Figuren, denn sie stehen nicht in der Story. Die angelegte Rüstung zeigt keine eigenen Schulterplatten mehr; Ritter haben sie immer.
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: getestet (Julian, v0.77: „eigene Figuren sieht auch gut aus“)
 
 ### NG3c Schatten kommen zurück
 Als Spieler will ich die Sonnen-Schatten auch auf dem Handy sehen, damit die Welt Tiefe hat.
