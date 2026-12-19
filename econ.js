@@ -334,8 +334,11 @@ function buildingMesh(m, b) {
   if (b.type === 'hall') {
     const L = b.lvl || 1, hh = 13 + (L - 1) * 4;
     const RL = raceLook();                    // Farben je Rasse (RA5)
+    if (CODETEX && !(b.flash > 0)) m.L = 8;                                   // CT1: Code-Textur Wand (Stein + Fachwerk)
     m.box(x0 + 2, 0, z0 + 2, x1 - 2, hh, z1 - 2, c(RL.wall));
+    if (CODETEX && !(b.flash > 0)) m.L = 9;                                   // CT1: Dachschindeln
     m.cone(cx, cz, b.w * T * (armyRace() === 'elf' ? 0.6 : 0.72), hh, hh + 15, armyRace() === 'elf' ? 6 : 4, armyRace() === 'elf' ? 0 : Math.PI / 4, c(RL.roof));   // Elfen: Sechseck, flache Seite nach vorn, nicht breiter als das Haus (FX2)
+    m.L = null;
     m.box(cx - 3, 0, z1 - 2.5, cx + 3, 8, z1 - 1.5, c(4));                   // Tür
     m.box(x1 - 5, hh, z0 + 4, x1 - 4, hh + 21, z0 + 5, c(4)); m.box(x1 - 4, hh + 15, z0 + 4, x1 + 3, hh + 20, z0 + 4.6, c(8));   // Fahne
     if (L >= 2) for (const [px, pz] of [[x0, z0], [x1 - 6, z0], [x0, z1 - 6], [x1 - 6, z1 - 6]]) {   // Festung: Ecktürme

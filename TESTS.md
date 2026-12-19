@@ -468,3 +468,12 @@ Stories: NT3 · Erwartete Version: **v0.82** oder höher · https://schakal2.git
 - [ ] 33.6 Der gegnerische Dschungel-Bot räumt Lager und überfällt dich manchmal auf deinem Weg
 - [ ] 33.7 Wichtigste Frage: Macht der Dschungel das Spiel besser? Zu groß, zu klein, zu viele Lager?
 
+
+## TP34 – Code-Texturen: Krieger und Haupthaus (ca. 5 Min)
+Stories: CT1 · Erwartete Version: **v0.83** oder höher · https://schakal2.github.io/fantasy-game/
+- [ ] 34.1 Ganz an deinen Krieger und das Haupthaus heranzoomen
+- [ ] 34.2 Krieger: Rüstung hat Platten-Kanten, Kratzer, Nieten; unter dem Rock ein Kettenhemd aus Ringen
+- [ ] 34.3 Haupthaus: unten Steinquader mit dunklen Fugen, darüber Fachwerk, Dach mit Schindeln; unten am Boden dunkler
+- [ ] 34.4 Menü (Zahnrad) → „Code-Texturen: an (ausschalten)“ → Seite lädt neu, alles wie vorher; wieder einschalten
+- [ ] 34.5 Läuft es so flüssig wie vorher?
+- [ ] 34.6 Wichtigste Frage: Mehr davon (alle Figuren und Gebäude)? Zu unruhig, zu dunkel, zu wenig?

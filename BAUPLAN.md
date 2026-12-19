@@ -1015,6 +1015,18 @@ Bau-Entscheidungen v0.76:
 
 Status: getestet (Julian, v0.76: „sieht super aus, funktioniert voll gut“)
 
+### CT1 Code-Texturen im WC3-Stil (Prüfstück: Krieger und Haupthaus)
+*Wunsch (Julian, 2026-12-19): Texturen der geschickten Hive-Modelle „remixen“. Entscheidung: Deren Pixel bleiben tabu (Blizzard-Ableitung, ungeklärte Rechte, Regel „nur Stilvorbild“). Stattdessen gemessene Stil-Regeln nachgebaut: eine 256er-Textur je Figur, sehr dunkle Grundtöne mit harten Lichtkanten (Helligkeit 5 %/50 %/95 %: 0–1 / 27–70 / 149–255), Licht und Schatten fest eingemalt, 5–6 Töne. Julian: „Bau Gebäude und Krieger mal mit Code-Texturen.“*
+Als Spieler will ich Krieger und Haupthaus mit gemalten Fugen, Kanten und Materialien sehen, damit sie nach Warcraft 3 aussehen statt nach glattem Plastik.
+- [x] Krieger (Ritter, Hauptmann, Zwerg): Plattenrüstung mit Segment-Kanten, Kratzern und Nieten; Kettenhemd mit Ringen; Leder mit Naht; Stoff mit Webung und Falten
+- [x] Haupthaus: unten Quader mit schwarzen Fugen und hellen Oberkanten, darüber Fachwerk (dunkle Balken, Putz), Dach mit Schindeln; gemalter Schatten am Boden
+- [x] Alles per Code erzeugt (tex3.js), kein Bild aus dem Internet, keine Datei von Hive
+- [x] Menü „Code-Texturen: an/aus“ zum Vergleichen (lädt die Seite neu)
+
+*Bau-Entscheidungen v0.83:* Die Material-Art je Ecke ergibt sich aus der Grundfarbe (Metall, Dunkel = Kettenhemd, Lederfarben, Teamfarbe = Stoff, Haut), damit kein Bauteil umgebaut werden musste. Das Muster liegt in der Ruhe-Pose-Lage und wandert so mit dem Körper mit. Andere Figuren und Gebäude bleiben vorerst wie bisher – erst Julians Urteil zum Prüfstück. Vergleichsbild: Julian bekommt es im Chat.
+
+Status: in Arbeit (v0.83, wartet auf Julians Test TP34)
+
 ### NG4 Gebäude als CC0-Modelle
 Als Spieler will ich richtige Gebäude, damit Basis und Städte wie in einem Strategiespiel aussehen.
 - [ ] Haupthaus (3 Stufen), Bauernhof, Kaserne, Turm, Schmiede, Lager, Truhe aus „Ultimate Fantasy RTS“ / „Medieval Village“ (CC0)

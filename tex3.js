@@ -45,7 +45,66 @@ const DET_FN = [
   (x, y) => { const n = tfbm(x, y, 8, 3, 27), b = vnoise(x * 32, y * 32, 32, 28); return clamp01(0.25 + n * 0.4 + (b > 0.65 ? 0.25 : b < 0.3 ? -0.15 : 0)); },   // Laub/Nadeln
   (x, y) => 0.3 + tfbm(x, y, 8, 4, 29) * 0.4,                                                                                        // Erde
   (x, y) => 0.42 + tfbm(x, y, 16, 3, 30) * 0.16,                                                                                     // Stoff / Putz
+  // CT1: gemalt wirkende Muster im WC3-Stil (dunkle Fugen, helle Kanten, wenige Töne). Liefern [Wert, Holz-Maske] – Maske 1 = Balken (braun).
+  (x, y) => houseWall(x, y),                                                                                                          // 8: Haupthaus-Wand (unten Stein, oben Fachwerk)
+  (x, y) => roofShingle(x, y),                                                                                                        // 9: Dachschindeln
 ];
+// CT1: Ein-/Ausschalter (Menü), damit man vorher/nachher vergleichen kann.
+const CODETEX = (() => { try { return localStorage.getItem('fantasy-codetex') !== '0'; } catch (e) { return true; } })();
+// Wand: y = Höhe / 32 Welt-Pixel (0 = Boden). Unten (bis ca. 5 px) Quader mit schwarzen Fugen und hellen Oberkanten, oben Putz mit dunklen Fachwerk-Balken.
+function houseWall(x, y) {
+  const n = tfbm(x, y, 16, 3, 51);
+  if (y < 0.15) {
+    const row = Math.floor(y / 0.05), fy = (y / 0.05) % 1, bx = (x * 5 + (row % 2) * 0.5) % 1, id = hashT(Math.floor(x * 5 + (row % 2) * 0.5), row, 52);
+    if (fy < 0.12 || bx < 0.035) return 0.06;                                                       // Fuge
+    let v = 0.36 + id * 0.18 + n * 0.12;
+    if (fy > 0.82) v += 0.28; else if (fy < 0.26) v -= 0.12;                                          // Licht oben, Schatten unten am Stein
+    if (bx > 0.93) v -= 0.1; else if (bx < 0.1) v += 0.08;
+    return clamp01(v);
+  }
+  if (y < 0.18) return [0.22 + vnoise(x * 40, y * 4, 40, 53, 4) * 0.25 + (y > 0.17 ? 0.25 : 0), 1];   // Schwelle
+  const u = (x * 4) % 1, cell = Math.floor(x * 4), yy = (y - 0.18) / 0.26, fy2 = yy % 1;
+  const beam = u < 0.07 || fy2 > 0.93 || (Math.abs(((cell % 2) ? u : 1 - u) - fy2) < 0.045 && fy2 > 0.05 && fy2 < 0.9);
+  if (beam) return [0.18 + vnoise(x * 6, y * 64, 6, 54, 64) * 0.3 + (u < 0.02 ? 0.25 : 0), 1];
+  const edge = Math.min(u - 0.07, 0.93 - fy2);                                                         // Putz dunkler direkt am Balken (gemalter Schatten)
+  return clamp01(0.62 + n * 0.16 - (edge < 0.04 ? 0.22 : 0) - (hashT(x * TEX_N | 0, y * TEX_N | 0, 55) > 0.97 ? 0.15 : 0));
+}
+function roofShingle(x, y) {
+  const row = Math.floor(y * 12), fy = (y * 12) % 1, bx = (x * 7 + (row % 2) * 0.5) % 1, id = hashT(Math.floor(x * 7 + (row % 2) * 0.5), row, 56);
+  if (fy < 0.14 || bx < 0.05) return 0.05;                                                           // Spalt
+  let v = 0.24 + 0.42 * fy + id * 0.16 + tfbm(x, y, 16, 2, 57) * 0.1;                                    // unten (Spalt) dunkel, Unterkante der nächsten Reihe hell
+  if (fy > 0.86) v += 0.18;
+  return clamp01(v);
+}
+// CT1: Muster für Figuren (Krieger). Ebene 0 Platte, 1 Kettenhemd, 2 Leder, 3 Stoff, 4 Haut. Wert 0,55 ≈ Farbe unverändert.
+const FIG_FN = [
+  (x, y) => { const seg = (y * 6) % 1, n = tfbm(x, y, 4, 3, 61), sc = ridge(x, y * 0.3, 24, 62);       // Platte: Segmente, Kanten, Kratzer, Nieten
+    let v = 0.46 + n * 0.16 + vnoise(x * 64, y * 4, 64, 63, 4) * 0.08;
+    if (seg < 0.07) v = 0.08; else if (seg < 0.16) v += 0.32; else if (seg > 0.88) v -= 0.16;
+    if (sc > 0.97) v += 0.22;
+    const rx = (x * 8) % 1; if (seg > 0.2 && seg < 0.32 && Math.hypot(rx - 0.5, (seg - 0.26) * 3) < 0.12) v = 0.9;
+    return clamp01(v); },
+  (x, y) => { const row = Math.floor(y * 14), fy = (y * 14) % 1, fx = (x * 14 + (row % 2) * 0.5) % 1, d = Math.hypot(fx - 0.5, fy - 0.5);   // Kettenhemd: Ringe
+    return d > 0.46 ? 0.04 : d > 0.3 ? 0.62 + (fy < 0.5 ? 0.25 : 0) : 0.12; },
+  (x, y) => { const n = tfbm(x, y, 8, 4, 64), g = vnoise(x * 48, y * 48, 48, 65), st = (y * 4) % 1, dash = (x * 24) % 1;   // Leder: Narben, Flecken, Naht
+    let v = 0.36 + n * 0.3 + (g > 0.75 ? 0.1 : g < 0.2 ? -0.1 : 0);
+    if (st > 0.47 && st < 0.53) v = dash < 0.5 ? 0.82 : 0.12;
+    return clamp01(v); },
+  (x, y) => { const w = ((x * 64) % 1 < 0.5) !== ((y * 64) % 1 < 0.5) ? 0.06 : -0.06, f = Math.sin(x * 6.283 * 5 + tfbm(x, y, 4, 2, 66) * 4);   // Stoff: Webung, Falten
+    return clamp01(0.5 + w + f * 0.18 + (f < -0.8 ? -0.18 : 0)); },
+  (x, y) => clamp01(0.5 + (tfbm(x, y, 8, 3, 67) - 0.5) * 0.25),                                      // Haut: leicht fleckig
+];
+function makeFigTex() {
+  const N = TEX_N, NL = FIG_FN.length, d = new Uint8Array(N * N * 4 * NL);
+  for (let l = 0; l < NL; l++) for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const v = clamp01(FIG_FN[l](x / N, y / N)) * 255, o = ((l * N + y) * N + x) * 4;
+    d[o] = d[o + 1] = d[o + 2] = v; d[o + 3] = 255;
+  }
+  const t = new THREE.DataArrayTexture(d, N, N, NL);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true;
+  return t;
+}
 
 function makeTextures() {
   const N = TEX_N, NT = TER_FN.length, ND = DET_FN.length;
@@ -55,8 +114,8 @@ function makeTextures() {
     ter[o] = c[0]; ter[o + 1] = c[1]; ter[o + 2] = c[2]; ter[o + 3] = 255;
   }
   for (let l = 0; l < ND; l++) for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-    const v = clamp01(DET_FN[l](x / N, y / N)) * 255, o = ((l * N + y) * N + x) * 4;
-    det[o] = det[o + 1] = det[o + 2] = v; det[o + 3] = 255;
+    const r = DET_FN[l](x / N, y / N), v = clamp01(Array.isArray(r) ? r[0] : r) * 255, o = ((l * N + y) * N + x) * 4;
+    det[o] = det[o + 1] = det[o + 2] = v; det[o + 3] = Array.isArray(r) && r[1] ? 0 : 255;          // Alpha 0 = Holz-Maske (CT1)
   }
   const mk = (data, n, srgb) => {
     const t = new THREE.DataArrayTexture(data, N, N, n);

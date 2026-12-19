@@ -48,7 +48,10 @@ function initGL3(canvas) {
     sh.fragmentShader = 'uniform sampler2DArray uDet; varying float vTl; varying vec3 vWp; varying vec3 vWn;\n' + sh.fragmentShader.replace('#include <color_fragment>',
       `#include <color_fragment>
       { float L = floor(vTl + 0.5); if (L > 0.5) { vec3 w = abs(vWn); vec2 uv = w.y > max(w.x, w.z) ? vWp.xz : (w.x > w.z ? vWp.zy : vWp.xy);
-        diffuseColor.rgb *= 0.45 + 1.1 * texture(uDet, vec3(uv / 16.0, L)).r; } }`);
+        if (L > 7.5) { vec4 d = texture(uDet, vec3(uv / 32.0, L));                       // CT1: WC3-Stil – starker Kontrast, Holz-Maske, gemalter Schatten unten
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.16, 0.08, 0.035), 1.0 - d.a);
+          diffuseColor.rgb *= (0.2 + 1.55 * d.r) * mix(0.45, 1.0, smoothstep(0.0, 7.0, vWp.y)) * (vWn.y > 0.6 ? 1.15 : 1.0);
+        } else diffuseColor.rgb *= 0.45 + 1.1 * texture(uDet, vec3(uv / 16.0, L)).r; } }`);
   });
   const mat = objMat(false), matW = objMat(true);
   // Boden: je Pixel die 4 nächsten Kacheln mischen (verrauschte Grenze), Wasser-Nachbarn = Strand (Ebene 2). Wasserkacheln: durchsichtig.

@@ -133,6 +133,23 @@ const FIGGEN = (() => {
     }
   }
 
+  // CT1: Material-Art je Ecke für die Code-Texturen (nur Krieger mit Plattenrüstung): 0 ohne, 1 Platte, 2 Kettenhemd, 3 Leder, 4 Stoff, 5 Haut.
+  // Bestimmt über die Grundfarbe der Ecke (vor der Schattierung), damit kein Bauteil einzeln umgebaut werden muss.
+  function matKinds(G, T, skin, metal, trim) {
+    const n = G.T.length, out = new Float32Array(n);
+    if (typeof CODETEX === 'undefined' || !CODETEX || T.torso !== 'plate') return out;
+    const ref = [[metal, 1], [COL.metal, 1], [COL.gold, 1], [trim, 1], [COL.dark, 2], [COL.leather, 3], [COL.leatherD, 3], [COL.boot, 3], [COL.wood, 3], [COL.fur, 3],
+      [COL.cloth, 4], [COL.cloth2, 4], [skin, 5]].map(([c, k]) => [new THREE.Color(c), k]);
+    for (let v = 0; v < n; v++) {
+      if (G.T[v]) { out[v] = 4; continue; }
+      const r = G.C[v * 4], g = G.C[v * 4 + 1], b = G.C[v * 4 + 2];
+      let best = 0, bd = 0.004;
+      for (const [c, k] of ref) { const d = (c.r - r) ** 2 + (c.g - g) ** 2 + (c.b - b) ** 2; if (d < bd) { bd = d; best = k; } }
+      out[v] = best;
+    }
+    return out;
+  }
+
   // ---------- Farben ----------
   const COL = {
     metal: 0x9ba4ae, dark: 0x3a3c44, gold: 0xd9a43c, leather: 0x6a4428, leatherD: 0x4a2e1c, boot: 0x3e2a1c, cloth: 0xb03a36,
@@ -366,6 +383,7 @@ const FIGGEN = (() => {
     g.setAttribute('position', new THREE.Float32BufferAttribute(G.P, 3));
     g.setAttribute('color', new THREE.Float32BufferAttribute(G.C, 4));
     g.setAttribute('tint', new THREE.Float32BufferAttribute(G.T, 1));
+    g.setAttribute('mt', new THREE.Float32BufferAttribute(matKinds(G, T, skin, metal, trim), 1));
     g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(G.J, 4));
     g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(G.W, 4));
     g.setIndex(G.I);

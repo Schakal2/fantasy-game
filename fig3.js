@@ -82,15 +82,21 @@ const FIG = (() => {
   }
 
   // Ein Material für alle Figuren: Farbe je Ecke, Teamfarbe (Attribut tint), Treffer-Weiß, Frost-Blau.
+  let FIGTEX = null;
+  const figTex = () => FIGTEX || (FIGTEX = typeof makeFigTex === 'function' ? makeFigTex() : null);
   function figMat() {
     const m = new THREE.MeshLambertMaterial({ vertexColors: true });
-    const U = { uTeam: { value: new THREE.Color(1, 1, 1) }, uFx: { value: new THREE.Vector3(0, 0, 0) } };   // uFx: Treffer, Frost, Ausblenden
+    const U = { uTeam: { value: new THREE.Color(1, 1, 1) }, uFx: { value: new THREE.Vector3(0, 0, 0) }, uFig: { value: figTex() } };   // uFx: Treffer, Frost, Ausblenden; uFig: CT1-Muster
     m.userData.U = U;
     m.onBeforeCompile = sh => {
       Object.assign(sh.uniforms, U);
-      sh.vertexShader = 'attribute float tint; varying float vTint;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vTint = tint;');
-      sh.fragmentShader = 'uniform vec3 uTeam; uniform vec3 uFx; varying float vTint;\n' + sh.fragmentShader.replace('#include <color_fragment>',
+      sh.vertexShader = 'attribute float tint; attribute float mt; varying float vTint; varying float vMt; varying vec3 vRp; varying vec3 vRn;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vTint = tint; vMt = mt; vRp = position; vRn = normal;');
+      sh.fragmentShader = 'uniform vec3 uTeam; uniform vec3 uFx; uniform sampler2DArray uFig; varying float vTint; varying float vMt; varying vec3 vRp; varying vec3 vRn;\n' + sh.fragmentShader.replace('#include <color_fragment>',
         `#include <color_fragment>
+        { float L = floor(vMt + 0.5); if (L > 0.5) {                     // CT1: Muster in Ruhe-Pose-Lage (wandert mit dem Körper mit), WC3-Kontrast
+          vec3 w = abs(vRn); vec2 uv = w.y > max(w.x, w.z) ? vRp.xz : (w.x > w.z ? vRp.zy : vRp.xy);
+          float t = texture(uFig, vec3(uv * 0.9, L - 1.0)).r;
+          diffuseColor.rgb *= L > 4.5 ? 0.6 + 0.8 * t : 0.18 + 1.5 * t; } }
         diffuseColor.rgb = mix(diffuseColor.rgb, uTeam * (0.35 + 0.9 * dot(diffuseColor.rgb, vec3(0.6))), vTint * step(0.0, uTeam.r));
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.55, 0.8, 1.2), uFx.y * 0.6);
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.6), uFx.x);`);
