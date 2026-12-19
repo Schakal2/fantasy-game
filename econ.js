@@ -108,7 +108,8 @@ function removeNode(n) {
 // Start: Goldmine und Steinbruch nah am Lager (ohne Gegner), dann per Seed verteilt: [Gebiet, Art, Anzahl, Mindestabstand zum Lager]
 (function placeNodes() {
   makeNode('gold', ...safeSpot('hall', CAMP[0], CAMP[1], 7, 16, 9));
-  makeNode('stone', ...safeSpot('hall', CAMP[0] - 160, CAMP[1], 3, 16, 9));
+  makeNode('stone', ...safeSpot('hall', CAMP[0] - 96, CAMP[1], 3, 16, 9));   // FX7: näher am Lager (vorher 16 Kacheln vom Haupthaus)
+  nodes[0].start = nodes[1].start = true;
   const PLAN = [[0, 'gold', 3, 25], [0, 'stone', 1, 20], [0, 'iron', 1, 30], [1, 'gold', 3, 10], [1, 'stone', 1, 10],
     [2, 'gold', 3, 8], [2, 'stone', 5, 8], [2, 'iron', 4, 8], [3, 'gold', 3, 8], [3, 'stone', 2, 8], [3, 'iron', 2, 8]];
   PLAN.forEach(([z, r, cnt, dmin], pi) => {
@@ -123,6 +124,14 @@ function removeNode(n) {
   });
 })();
 const MINE = nodes[0];                       // Start-Goldmine (Name aus Stufe 3)
+// FX7: einen Arbeiter zum Vorkommen schicken – zuerst einen freien, sonst den nächsten, der nicht schon hier arbeitet.
+function sendWorker(n) {
+  const ws = allies.filter(u => u.kind === 'worker' && u.hp > 0 && !(u.job && u.job.node === n));
+  const w = ws.filter(u => !u.job && u.tx === null).sort((a, b) => dist(a, n) - dist(b, n))[0] || ws.sort((a, b) => dist(a, n) - dist(b, n))[0];
+  if (!w) { sfx('lose'); return; }
+  orderUnits([w], n.x, n.y); sfx('swing');
+  floats.push({ x: w.x, y: w.y, h: 24, t: 1, txt: '→ ' + NODE_T[n.res].name, c: 15 });
+}
 const nodeAt = (wx, wy) => nodes.find(n => Math.abs(wx - n.x) < n.r + 4 && wy > n.y - n.r - 16 && wy < n.y + n.r + 4);
 // ---------- Bäume gehen aus (WK2): 6 Ladungen je Waldkachel, dann wird sie zu Boden ----------
 const WOOD_PER_TILE = 6;
@@ -415,7 +424,9 @@ function panelSpec() {                        // {title, text, btns: [{label, su
   }
   if (pick.node) {
     const n = pick.node, N = NODE_T[n.res];
-    return { title: N.name, text: 'Noch ' + n.amount + ' ' + RES_NAME[n.res] + ' von ' + N.amount + ' · Arbeiter wählen, dann antippen', btns: [{ label: '✕', ok: true, fn: () => { pick = null; } }] };
+    const ws = allies.filter(u => u.kind === 'worker' && u.hp > 0), here = ws.filter(u => u.job && u.job.node === n).length, free = ws.filter(u => !u.job && u.tx === null);
+    return { title: N.name, text: 'Noch ' + n.amount + ' ' + RES_NAME[n.res] + ' von ' + N.amount + ' · hier arbeiten: ' + here,
+      btns: [{ label: 'Arbeiter schicken', sub: free.length ? free.length + ' frei' : 'nächster', ok: ws.length > here, fn: () => sendWorker(n) }, { label: '✕', ok: true, fn: () => { pick = null; } }] };
   }
   if (pick.units) {
     const n = pick.units.length, workers = pick.units.filter(u => u.kind === 'worker');
@@ -529,7 +540,7 @@ window.addEventListener('pagehide', () => saveEcon());
     if (d.world !== MW) d.b = d.u = [];   // Spielstand von der alten, kleineren Karte: Vorräte bleiben, Basis startet neu
     else {
       if (d.n) {                             // Vorkommen: Restmengen, erschöpfte weg (WK2)
-        for (const n of [...nodes]) { const o = d.n.find(o => o[0] === n.res && o[1] === n.tx && o[2] === n.ty); if (!o) removeNode(n); else n.amount = o[3]; }
+        for (const n of [...nodes]) { const o = d.n.find(o => o[0] === n.res && o[1] === n.tx && o[2] === n.ty); if (!o) { if (!n.start) removeNode(n); } else n.amount = o[3]; }   // FX7: verschobener Start-Steinbruch bleibt
         floats.length = 0;
       }
       for (const i of d.cut || []) if (map[i] === FOREST || map[i] === DEAD) { map[i] = FLOOR[zoneT(i % MW, i / MW | 0)]; cutTiles.push(i); }

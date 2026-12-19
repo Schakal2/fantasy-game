@@ -358,7 +358,7 @@ Stories: NG2 · Erwartete Version: **v0.65** oder höher
 
 
 ## TP23 – Arbeiter schicken, ruhiger Wald (ca. 4 Min)
-Stories: FX3, FX4, FX5 · Erwartete Version: **v0.68** oder höher
+Stories: FX3, FX4, FX5, FX7 · Erwartete Version: **v0.69** oder höher
 - [ ] 23.1 Herangezoomt (Held-Ansicht): Arbeiter antippen → Goldmine antippen → Arbeiter laufen hin, pendeln zum Haupthaus, „+10 Gold“ erscheint
 - [ ] 23.2 Dasselbe mit Wald → „+10 Holz“; ist der Baum weg, nimmt der Arbeiter den nächsten
 - [ ] 23.3 Ohne gewählten Arbeiter läuft der Held beim Tippen wie gewohnt
@@ -366,3 +366,4 @@ Stories: FX3, FX4, FX5 · Erwartete Version: **v0.68** oder höher
 - [ ] 23.5 Im ganzen Wald nur Wölfe und weit draußen Goblins – keine Orks oder Trolle; die Ork-Stadt Grünzahn liegt jetzt im Sumpf (Südwesten)
 - [ ] 23.6 Kapitel 1 geht weiter: Späher Rokk steht Richtung Westen/Grukk, Goblin-Bögen sammelbar
 - [ ] 23.7 Herangezoomt: Haupthaus antippen → Menü mit „Arbeiter“ → Arbeiter wird gebaut (50 Nahrung); Tipp auf freien Boden schließt das Menü, der Held läuft
+- [ ] 23.8 Steinbruch liegt gleich neben dem Lager, Name steht darüber; antippen → „Arbeiter schicken“ → Arbeiter geht hin, „+10 Stein“ am Haupthaus

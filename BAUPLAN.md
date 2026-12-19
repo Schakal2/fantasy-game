@@ -830,6 +830,15 @@ Als Spieler will ich in der Held-Ansicht Gebäude und Vorkommen antippen, damit 
 
 Status: in Arbeit (gebaut, wartet auf Test)
 
+### FX7 Steinbruch erreichbar und erkennbar
+Julian am 2026-12-19: „Steinbruch funktioniert nicht“. Gemessen (v0.68): Der Steinbruch lag 16 Kacheln vom Haupthaus hinter Wasser und sah aus wie die Felsen daneben. Herangezoomt passen Arbeiter und Steinbruch nicht gleichzeitig ins Bild, und ein Tipp auf den Boden schickt dann die Arbeiter statt den Helden – so kam man nicht hin. Herausgezoomt ging es (+10 Stein in 30 s).
+Als Spieler will ich Arbeiter vom Vorkommen aus losschicken und es sofort erkennen, damit Stein und Gold auch herangezoomt einfach gehen.
+- [ ] Goldmine/Steinbruch/Eisenader antippen → Knopf „Arbeiter schicken“ (zuerst ein freier, sonst der nächste), mehrfach drückbar; zeigt, wie viele dort arbeiten
+- [ ] Name über jedem Vorkommen (wie „Truhe“)
+- [ ] Erster Steinbruch nah beim Lager (wie die Goldmine), alter Spielstand behält ihn
+
+Status: in Arbeit (gebaut, wartet auf Test)
+
 ## Epic 26 – Neue Grafik (mindestens Counter-Strike 1.6)
 Julian am 2026-12-18: „Den look geiler machen“, dann: „Ich will keinen pixellook. Ich will mindestens counter strike“. Entschieden von Julian: Niveau **CS 1.6**, Vorbild Warcraft 3; **Mischung**: Figuren und Gebäude als kostenlose CC0-Modelle, Welt per Code; **Größe egal** (1-MB-Grenze fällt); **three.js erlaubt** (MIT, eine Datei, kein Build-Schritt).
 Recherche (gemessen): Quaternius-Pakete, Lizenz CC0, als Kopie auf GitHub erreichbar (chibifire-stages/quaternius-stage, Format .usda; J-Ponzo/gltf-universal-animation-library, Format glTF). Die .usda-Dateien muss ich einmalig in .glb umwandeln (Werkzeug: Blender als Python-Paket „bpy“).
@@ -979,7 +988,7 @@ Bauplan-OK von Julian am 2026-12-18. Status je Story steht unten nach dem Bauen.
 - **TP20:** FX1, FX2
 - **TP21:** NG1
 - **TP22:** NG2
-- **TP23:** FX3, FX4, FX5
+- **TP23:** FX3, FX4, FX5, FX7
 
 ---
 

@@ -110,6 +110,11 @@ HOOKS.ui.push(() => {
     g.setTransform(DPR, 0, 0, DPR, 0, 0); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '11px monospace';
     g.fillStyle = PAL[0]; g.fillText('Truhe', sx + 1, sy + 1); g.fillStyle = PAL[14]; g.fillText('Truhe', sx, sy);
   }
+  if (R3) for (const n of nodes) if (inView(n.x, n.y)) {          // FX7: Name über Goldmine, Steinbruch, Eisenader
+    const [sx, sy] = toScreen(n.x, n.y, 18), t = NODE_T[n.res].name;
+    g.setTransform(DPR, 0, 0, DPR, 0, 0); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = (heroView() ? 11 : 9) + 'px monospace';
+    g.fillStyle = PAL[0]; g.fillText(t, sx + 1, sy + 1); g.fillStyle = PAL[NODE_T[n.res].c]; g.fillText(t, sx, sy);
+  }
   if (!gearWin) return;
   g.setTransform(DPR, 0, 0, DPR, 0, 0);
   const L = gearLayout(), h = sel;
