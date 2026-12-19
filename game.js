@@ -1,7 +1,7 @@
 // Fantasy – Stufe 1. Reines JS + Canvas, kein Build.
 'use strict';
 
-const VERSION = 'v0.77';
+const VERSION = 'v0.78';
 
 // DawnBringer 16 (freie Palette). Index -> Farbe.
 const PAL = ['#140c1c', '#442434', '#30346d', '#4e4a4e', '#854c30', '#346524', '#d04648', '#757161',
@@ -447,7 +447,7 @@ const ENEMY_ZONES = [
       const x = tx * T + 8, y = ty * T + 8, d = Math.hypot(x - Z.camp[0], y - Z.camp[1]) / T;
       if (d < (z ? 7 : SAFE_R) || !camps.every(([a, b]) => Math.hypot(a - x, b - y) > 6 * T)) continue;
       camps.push([x, y]);
-      Z.groups(d, hash2(k, 3, SEED + 40 + z)).forEach((kind, i) => enemies.push(makeEnemy(kind, ...findTile(fl, tx + [0, 1, -1][i], ty + [0, 1, 1][i]))));
+      Z.groups(d, hash2(k, 3, SEED + 40 + z)).forEach((kind, i) => { const e = makeEnemy(kind, ...findTile(fl, tx + [0, 1, -1][i], ty + [0, 1, 1][i])); e.wild = z; e.camp = [x, y]; enemies.push(e); });
     }
   });
 })();
@@ -626,7 +626,12 @@ function frame(now) {
   draw();
   requestAnimationFrame(frame);
 }
+let peaceDone = false;
 function update(dt) {
+  if (!peaceDone) {                            // FX11: nach dem Laden stehen Gruppen sonst wieder neben deinen Gebäuden
+    peaceDone = true;
+    for (const e of enemies) if (e.wild !== undefined && e.hp > 0 && nearOwn(e.home[0], e.home[1], PEACE_R) && moveCamp(e)) { [e.x, e.y] = e.home; e.tx = e.ty = null; e.target = null; e.pathKey = null; }
+  }
   updateMusic();
   updateFx(dt);
   updateJoy();
@@ -687,7 +692,32 @@ function guard(e, dt) {
     else hit(t, e.st.dmg, e);
   }
 }
+// FX11: Wilde Monster kommen nicht neben deinen Gebäuden (auch Baustellen) wieder: ihre Gruppe zieht weg an einen freien Platz im selben Gebiet.
+const PEACE_R = 12 * T;
+const nearOwn = (x, y, r) => structures.some(b => b.hp > 0 && Math.hypot(b.x - x, b.y - y) < r);
+const moved = new Map();                       // altes Lager -> neues Lager (die ganze Gruppe zieht zusammen um)
+function moveCamp(e) {
+  const key = e.camp.join(',');
+  let to = moved.get(key);
+  if (!to || nearOwn(to[0], to[1], PEACE_R + 4 * T)) {
+    to = null;
+    const fl = FLOOR[e.wild], Z = ENEMY_ZONES[e.wild];
+    for (let k = 0; k < 400 && !to; k++) {
+      const tx = (Math.random() * MW) | 0, ty = (Math.random() * MH) | 0;
+      if (map[ty * MW + tx] !== fl || zoneT(tx, ty) !== e.wild) continue;
+      const x = tx * T + 8, y = ty * T + 8;
+      if (nearOwn(x, y, PEACE_R + 4 * T) || Math.hypot(x - Z.camp[0], y - Z.camp[1]) < (e.wild ? 7 : SAFE_R) * T) continue;
+      to = [x, y];
+    }
+    if (!to) return false;
+    moved.set(key, to);
+  }
+  const i = enemies.filter(o => o.camp && o.camp.join(',') === key).indexOf(e);
+  e.home = findTile(FLOOR[e.wild], (to[0] / T | 0) + [0, 1, -1][i % 3], (to[1] / T | 0) + [0, 1, 1][i % 3]);
+  return true;
+}
 function respawnEnemy(e) {
+  if (e.wild !== undefined && nearOwn(e.home[0], e.home[1], PEACE_R) && !moveCamp(e)) { e.respawn = 60; return; }   // kein Platz: später nochmal
   [e.x, e.y] = e.home; e.hp = e.maxHp; e.back = false; e.target = null; e.tx = e.ty = null; e.pathKey = null; e.flash = 0;
 }
 // Pfeile fliegen zum Ziel und treffen dort.

@@ -430,3 +430,10 @@ Stories: FX10 · Erwartete Version: **v0.77** oder höher
 - [ ] 29.3 Die Orks greifen Gebäude und Truppen an; deine Armee kann sie besiegen
 - [ ] 29.4 Ist jetzt klar, was bei einem Ork-Angriff passiert?
 
+## TP30 – Ruhe neben eigenen Gebäuden (ca. 4 Min)
+Stories: FX11 · Erwartete Version: **v0.78** oder höher
+- [ ] 30.1 Neben die Eisenader eine Baustelle setzen (z. B. Bauernhof oder Turm), die Wölfe dort besiegen
+- [ ] 30.2 Eine Minute warten: An der Eisenader erscheinen keine Wölfe mehr
+- [ ] 30.3 Spiel neu laden: Die Wölfe stehen nicht wieder an der Eisenader
+- [ ] 30.4 Wölfe weit weg von deinen Gebäuden kommen weiter nach 30 s wieder
+

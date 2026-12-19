@@ -874,6 +874,19 @@ Bau-Entscheidungen v0.77:
 - Ist das Haupthaus zerstört, laufen die Orks zum nächsten stehenden Gebäude (vorher zur Ruine).
 Status: in Arbeit (gebaut, wartet auf Test)
 
+### FX11 Ruhe neben eigenen Gebäuden
+Als Spieler will ich, dass neben meinen Gebäuden keine Monster mehr erscheinen, damit ich Rohstoffe wie die Eisenader in Ruhe anschließen kann.
+- [x] Wilde Monster, deren Lager höchstens 12 Kacheln neben einem eigenen Gebäude liegt, kommen dort nicht wieder: die ganze Gruppe zieht an einen freien Platz im selben Gebiet (Julian: „Die können sich aber auch wegbewegen, das fände ich in Ordnung.“)
+- [x] Baustellen zählen mit. Begründung: Julian hat zu wenig Zeit, erst ein Haupthaus oder Lager fertig zu bauen; so reicht Baustelle hinsetzen und die Wölfe einmal besiegen.
+- [x] Auch nach dem Neuladen stehen solche Gruppen nicht wieder an der alten Stelle
+- [x] Weiter weg kommen Monster wie bisher nach 30 s wieder (zum Leveln)
+
+Bau-Entscheidungen v0.78:
+- Gemessen im Test: An der Eisenader (Kachel 75,74) standen 10 Wölfe aus 4 Gruppen. Nach Baustelle + Besiegen: 0 Wölfe in 12 Kacheln, die Gruppen tauchten 18–69 Kacheln entfernt wieder auf.
+- Quest-Gegner (Boss, Hexe) und Ork-Festung sind ausgenommen, weil sie für Geschichte und Angriffe gebraucht werden.
+
+Status: in Arbeit (gebaut, wartet auf Test)
+
 ## Epic 26 – Neue Grafik (mindestens Counter-Strike 1.6)
 Julian am 2026-12-18: „Den look geiler machen“, dann: „Ich will keinen pixellook. Ich will mindestens counter strike“. Entschieden von Julian: Niveau **CS 1.6**, Vorbild Warcraft 3; **Mischung**: Figuren und Gebäude als kostenlose CC0-Modelle, Welt per Code; **Größe egal** (1-MB-Grenze fällt); **three.js erlaubt** (MIT, eine Datei, kein Build-Schritt).
 Recherche (gemessen): Quaternius-Pakete, Lizenz CC0, als Kopie auf GitHub erreichbar (chibifire-stages/quaternius-stage, Format .usda; J-Ponzo/gltf-universal-animation-library, Format glTF). Die .usda-Dateien muss ich einmalig in .glb umwandeln (Werkzeug: Blender als Python-Paket „bpy“).
