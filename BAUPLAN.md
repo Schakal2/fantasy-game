@@ -958,6 +958,7 @@ Als Spieler will ich Waldwände, Schneisen und Lichtungen, damit die Karte lesba
 - Abseits der Wege Wald (Gebirge: Wald + Fels, Ödland: Fels + tote Bäume), dann 3 Runden Zellautomat (≥ 5 Wand-Nachbarn → Wand, ≤ 2 → Boden).
 - **Tiefer Wald blockiert** (wie in WC3): ein Baum mit 8 Baum-Nachbarn ist nicht begehbar; Holz gibt es am Waldrand, gefällte Bäume öffnen den Wald nach und nach. Tipp in tiefen Wald → Arbeiter nimmt den nächsten Randbaum.
 - Gegnerlager kommen zuerst in die Lichtungen. Wege sind im Boden (Erde) und hell auf der Minikarte zu sehen.
+- **Nachjustiert (v0.72)**, Julian: „Auf jeden Fall weniger Wege … es gibt nicht so viele Teiche“: Lichtungen mind. 26 statt 17 Kacheln auseinander (91 → 35), Rundwege nur an Hauptorten, Platz ums Lager größer (Radius 12), Lichtungen größer (5–8); Teiche seltener. Gemessen: Wegkacheln 6.941 → 4.563, Wasser 5.791 → 3.607 Kacheln.
 - Alter Spielstand: Karte ist neu → Gebäude und Einheiten werden erstattet (Kosten zurück, erstes Haupthaus war geschenkt), Basis startet neu; Banner „Neue Karte“.
 
 Status: in Arbeit (gebaut, wartet auf Test)
@@ -1024,6 +1025,7 @@ Bauplan-OK von Julian am 2026-12-18. Status je Story steht unten nach dem Bauen.
 ---
 
 ## Spätere Stufen (nur Stichworte)
+- **Komplexe Städte (Julian 2026-12-19, später):** richtige Städte bauen können; Vorbild-Prinzip aus einer komplexen WC3-RPG-Karte: Städte gerade und in Blöcken (Plätze, Mauern, Viertel), Natur ringsum gewachsen, Viertel durch Klippen/Mauern getrennt. Vorrang hat aber der LoL-Teil und das Erkunden (Julian: „Der Strategieaspekt ist mir nicht so wichtig wie der League-of-Legends-Aspekt“).
 - **Jahreszeiten und Dorf über die Jahre (Julian 2026-12-19, nach GT3):** Zellautomat lässt Wald wachsen und schrumpfen, Jahreszeiten wechseln, das Dorf wird über Jahre begleitet. Wird das eigene Dorf komplett zerstört, gewähren umliegende Dörfer und Städte Schutz und geben Rohstoffe für den Wiederaufbau.
 - **Letzte Stufe – Eigenbau in Assembly (Julian 2026-12-18):** alles von außen (three.js, CC0-Modelle, Blender-Umwandlung) am Ende selbst nachbauen, z. B. als WebAssembly.
 - **Stufe 1b – 3D-Ansicht (entschieden 2026-12-18: echtes 3D per WebGL, wie LoL/Warcraft 3):** schräge Kamera, Low-Poly-Modelle per Code, niedrig aufgelöst gerendert und hochskaliert (Pixel-Look, Palette bleibt), Zoom = Kamera fährt heran. Spiellogik aus Stufe 1 bleibt, nur das Zeichnen wird ersetzt. Größe geschätzt +30–80 KB (70 %).

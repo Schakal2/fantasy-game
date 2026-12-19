@@ -379,7 +379,7 @@ Stories: FX8, FX9 · Erwartete Version: **v0.70** oder höher
 - [ ] 24.7 PC: Taste A + Linksklick wirkt genauso; Esc bricht ab
 
 ## TP25 – Karte mit Struktur (ca. 6 Min)
-Stories: GT3 · Erwartete Version: **v0.71** oder höher
+Stories: GT3 · Erwartete Version: **v0.72** oder höher
 - [ ] 25.1 Beim ersten Start mit altem Spielstand: Banner „Neue Karte – Gebäude und Einheiten wurden erstattet“, Rohstoffe sind höher
 - [ ] 25.2 Herausgezoomt: Erdwege verbinden Lager, Lichtungen, Furten und Pässe; dazwischen dichter Wald (nicht mehr wild durcheinander)
 - [ ] 25.3 Minikarte zeigt die Wege hell

@@ -1,7 +1,7 @@
 // Fantasy – Stufe 1. Reines JS + Canvas, kein Build.
 'use strict';
 
-const VERSION = 'v0.71';
+const VERSION = 'v0.72';
 
 // DawnBringer 16 (freie Palette). Index -> Farbe.
 const PAL = ['#140c1c', '#442434', '#30346d', '#4e4a4e', '#854c30', '#346524', '#d04648', '#757161',
@@ -66,7 +66,7 @@ const ROAD = new Uint8Array(MW * MH);         // Weg (Bodenbild + Minikarte); di
 const DEEP = new Uint8Array(MW * MH);         // tiefer Wald: Baum mit 8 Baum-Nachbarn = nicht begehbar (Holz gibt es am Waldrand)
 const CLEARINGS = [];                         // Lichtungen {x, y, r, z} in Kacheln – Plätze für Gegnerlager
 const WALL = [FOREST, DEAD, FOREST, ROCK];    // Wandart je Gebiet
-const MAPV = 2;                               // Kartenversion (GT3): alter Spielstand → Basis wird erstattet und neu gesetzt
+const MAPV = 3;                               // Kartenversion (GT3): alter Spielstand → Basis wird erstattet und neu gesetzt
 const isTreeT = t => t === FOREST || t === DEAD;
 function calcDeep(x0 = 0, y0 = 0, x1 = MW - 1, y1 = MH - 1) {
   for (let y = Math.max(1, y0); y <= Math.min(MH - 2, y1); y++) for (let x = Math.max(1, x0); x <= Math.min(MW - 2, x1); x++) {
@@ -79,13 +79,13 @@ const riverT = (x, y) => (y >= RIDGE && x >= FW - 1 && x <= FW + 1) || (x >= EW 
 function structureMap(gates) {
   const H = (a, b, c) => hash2(a, b, SEED + c), dd = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
   const N = [[], [], [], []];                 // Knoten je Gebiet: Hauptlager, Übergänge, Lichtungen
-  [[50, 100], [150, 100], [100, 24], [250, 75]].forEach(([x, y], z) => N[z].push({ x, y, r: 9, main: 1 }));
+  [[50, 100], [150, 100], [100, 24], [250, 75]].forEach(([x, y], z) => N[z].push({ x, y, r: 12, main: 1 }));   // GT3b: größerer Platz ums Lager
   for (const [x, y, z] of gates) N[z].push({ x, y, r: 3, main: 1 });
   for (let k = 0; k < 5000; k++) {           // Lichtungen per Seed, mindestens 17 Kacheln auseinander, nicht an Flüssen/Kamm
     const x = 5 + (H(k, 1, 300) * (MW - 10) | 0), y = 5 + (H(k, 2, 300) * (MH - 10) | 0), z = zoneT(x, y);
     if ((y >= RIDGE - 4 && Math.abs(x - FW) < 6) || Math.abs(x - EW) < 6 || (x < EW && Math.abs(y - RIDGE + 1) < 6)) continue;
-    if (N[z].some(n => Math.hypot(n.x - x, n.y - y) < 17)) continue;
-    const c = { x, y, r: 4 + (H(k, 3, 300) * 3 | 0) }; N[z].push(c); CLEARINGS.push({ ...c, z });
+    if (N[z].some(n => Math.hypot(n.x - x, n.y - y) < 26)) continue;   // GT3b: weniger Lichtungen = weniger Wege
+    const c = { x, y, r: 5 + (H(k, 3, 300) * 4 | 0) }; N[z].push(c); CLEARINGS.push({ ...c, z });
   }
   // Wege: Spannbaum je Gebiet (alles verbunden) plus ein paar Zusatzwege für Rundwege.
   const edges = [];
@@ -98,7 +98,8 @@ function structureMap(gates) {
     }
     L.forEach((a, i) => {
       const nb = L.filter(b => b !== a).sort((p, q) => dd(p, a) - dd(q, a))[1];
-      if (nb && H(i, z, 310) < 0.35 && !edges.some(e => (e[0] === a && e[1] === nb) || (e[1] === a && e[0] === nb))) edges.push([a, nb, z, 0]);
+      if (nb && L[i].main && H(i, z, 310) < 0.5 &&   // GT3b: Rundwege nur an Hauptorten
+         !edges.some(e => (e[0] === a && e[1] === nb) || (e[1] === a && e[0] === nb))) edges.push([a, nb, z, 0]);
     });
   });
   const road = (x, y, z, w) => {
@@ -170,13 +171,13 @@ function genMap() {
     let t;
     if (z === 0) {                      // Wald (wie Stufe 1)
       const h = fbm(x / 9, y / 9, SEED) * k, m = fbm(x / 6, y / 6, SEED + 99);
-      t = h < 0.32 ? WATER : h > 0.62 ? ROCK : m > 0.55 ? FOREST : GRASS;
+      t = h < 0.24 ? WATER : h > 0.62 ? ROCK : m > 0.55 ? FOREST : GRASS;   // GT3b: weniger Teiche
     } else if (z === 1) {               // Sumpf (WE3)
       const h = fbm(x / 8, y / 8, SEED + 500) * k, m = fbm(x / 5, y / 5, SEED + 599);
-      t = h < 0.34 ? WATER : h > 0.66 ? ROCK : m > 0.6 ? DEAD : SWAMP;
+      t = h < 0.28 ? WATER : h > 0.66 ? ROCK : m > 0.6 ? DEAD : SWAMP;
     } else if (z === 2) {               // Gebirge: viel Fels, Bergseen, Nadelwald
       const h = fbm(x / 7, y / 7, SEED + 700) * k, m = fbm(x / 5, y / 5, SEED + 799);
-      t = h < 0.28 ? WATER : h > 0.56 ? ROCK : m > 0.62 ? FOREST : MOUNT;
+      t = h < 0.22 ? WATER : h > 0.56 ? ROCK : m > 0.62 ? FOREST : MOUNT;
     } else {                            // Ödland: trockener Sand, Felsen, tote Bäume, kaum Wasser
       const h = fbm(x / 10, y / 10, SEED + 900) * k, m = fbm(x / 4, y / 4, SEED + 999);
       t = h < 0.25 ? WATER : h > 0.64 ? ROCK : m > 0.7 ? DEAD : WASTE;
