@@ -20,7 +20,7 @@ Individualisierung wie WoW + Mechanik wie LoL. Keine gekauften Skins: Aussehen u
 
 **Technik-Rahmen:** eine `index.html` + eine `game.js`, Canvas, keine Frameworks, kein Build, keine Bilddateien (Pixel-Art als Code-Daten), Hosting GitHub Pages.
 Techniken aus der Recherche (`ANALYSE.md`, Rohdaten lokal in `research/`): Sprites als Code-Daten, feste Palette + Farbtausch, Karte aus Seed, Karte als `Uint8Array`, Pointer Events, Effekte per Code.
-**Fremder Code:** erlaubt, wenn die Lizenz es erlaubt (MIT, BSD, CC0). Quelle + Lizenz stehen in `CREDITS.md`. Keine Grafiken/Sounds aus kommerziellen Spielen.
+**Fremder Code:** erlaubt, wenn die Lizenz es erlaubt (MIT, BSD, CC0, Apache 2.0 – Apache seit 2026-12-19, Julian: „Apache auf die Liste“; alles Fremde wird am Ende in Assembly nachgebaut). Quelle + Lizenz stehen in `CREDITS.md`. Keine Grafiken/Sounds aus kommerziellen Spielen.
 
 **Reihenfolge:** G0.1 → K1 → H1 → S1 → K2 → K3 → H2 → H3 → Z1–Z3 → S2 → S3 → C1–C4 → V1–V2 → A1–A2.
 
@@ -953,7 +953,14 @@ Als Spieler will ich Waldwände, Schneisen und Lichtungen, damit die Karte lesba
 - [ ] Hauptwege zwischen Lager, Städten und Furten bleiben frei und gut erkennbar; Nebenwege durch den Wald
 - [ ] Jede Welt ist neu erzeugt, aber immer nach diesen Regeln (Remix)
 
-Status: offen
+*Gebaut (v0.71), Entscheidungen:* Julian: „Vorschlag für GT3 … klingt erstmal gut“ + Draufsicht einer WC3-Kampfkarte als Vorlage für die Prinzipien (nicht nachgebaut): Erdwege mit Grassaum, dichte Waldwände dazwischen, Lichtungen an den Wegen, Rundwege.
+- Wege = Spannbaum je Gebiet zwischen Hauptlager, Furten/Pässen und Lichtungen (mind. 17 Kacheln auseinander) + ca. 35 % Zusatzwege für Rundwege; leicht geschwungen; Hauptwege 3 breit, Nebenwege 2; daneben 2 Kacheln Saum.
+- Abseits der Wege Wald (Gebirge: Wald + Fels, Ödland: Fels + tote Bäume), dann 3 Runden Zellautomat (≥ 5 Wand-Nachbarn → Wand, ≤ 2 → Boden).
+- **Tiefer Wald blockiert** (wie in WC3): ein Baum mit 8 Baum-Nachbarn ist nicht begehbar; Holz gibt es am Waldrand, gefällte Bäume öffnen den Wald nach und nach. Tipp in tiefen Wald → Arbeiter nimmt den nächsten Randbaum.
+- Gegnerlager kommen zuerst in die Lichtungen. Wege sind im Boden (Erde) und hell auf der Minikarte zu sehen.
+- Alter Spielstand: Karte ist neu → Gebäude und Einheiten werden erstattet (Kosten zurück, erstes Haupthaus war geschenkt), Basis startet neu; Banner „Neue Karte“.
+
+Status: in Arbeit (gebaut, wartet auf Test)
 
 ### GT4 Eigene Karten einlesen (optional, nach Julians Antwort)
 Als Spieler will ich eigene Karten-Skizzen ins Spiel bringen, damit ich Level selbst entwerfen kann.
@@ -1012,10 +1019,12 @@ Bauplan-OK von Julian am 2026-12-18. Status je Story steht unten nach dem Bauen.
 - **TP22:** NG2
 - **TP23:** FX3, FX4, FX5, FX7
 - **TP24:** FX8, FX9
+- **TP25:** GT3
 
 ---
 
 ## Spätere Stufen (nur Stichworte)
+- **Jahreszeiten und Dorf über die Jahre (Julian 2026-12-19, nach GT3):** Zellautomat lässt Wald wachsen und schrumpfen, Jahreszeiten wechseln, das Dorf wird über Jahre begleitet. Wird das eigene Dorf komplett zerstört, gewähren umliegende Dörfer und Städte Schutz und geben Rohstoffe für den Wiederaufbau.
 - **Letzte Stufe – Eigenbau in Assembly (Julian 2026-12-18):** alles von außen (three.js, CC0-Modelle, Blender-Umwandlung) am Ende selbst nachbauen, z. B. als WebAssembly.
 - **Stufe 1b – 3D-Ansicht (entschieden 2026-12-18: echtes 3D per WebGL, wie LoL/Warcraft 3):** schräge Kamera, Low-Poly-Modelle per Code, niedrig aufgelöst gerendert und hochskaliert (Pixel-Look, Palette bleibt), Zoom = Kamera fährt heran. Spiellogik aus Stufe 1 bleibt, nur das Zeichnen wird ersetzt. Größe geschätzt +30–80 KB (70 %).
 - **Stufe 2 – Held wie LoL:** Erfahrung & Level, Items/Inventar, 2–3 Fähigkeiten, mehrere Gegnertypen, Wegsuche (A*), Speichern (`localStorage`).

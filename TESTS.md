@@ -377,3 +377,13 @@ Stories: FX8, FX9 · Erwartete Version: **v0.70** oder höher
 - [ ] 24.5 A, dann hinter ein Wolfsrudel auf den Boden tippen → Held läuft, kämpft unterwegs, läuft danach weiter
 - [ ] 24.6 Kiten mit der Jägerin: A + Gegner, nach dem Schuss wegtippen, wieder A + Gegner – fühlt sich flüssig an?
 - [ ] 24.7 PC: Taste A + Linksklick wirkt genauso; Esc bricht ab
+
+## TP25 – Karte mit Struktur (ca. 6 Min)
+Stories: GT3 · Erwartete Version: **v0.71** oder höher
+- [ ] 25.1 Beim ersten Start mit altem Spielstand: Banner „Neue Karte – Gebäude und Einheiten wurden erstattet“, Rohstoffe sind höher
+- [ ] 25.2 Herausgezoomt: Erdwege verbinden Lager, Lichtungen, Furten und Pässe; dazwischen dichter Wald (nicht mehr wild durcheinander)
+- [ ] 25.3 Minikarte zeigt die Wege hell
+- [ ] 25.4 Mitten in dichten Wald laufen geht nicht; am Waldrand schon
+- [ ] 25.5 Arbeiter zum Wald schicken: er fällt Randbäume, nach und nach wird der Wald lichter
+- [ ] 25.6 Gegnerlager liegen auf Lichtungen neben den Wegen
+- [ ] 25.7 Gefällt dir die Dichte? (mehr/weniger Wald, breitere Wege, weniger Wege?)

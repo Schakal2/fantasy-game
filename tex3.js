@@ -31,6 +31,8 @@ const TER_FN = [
   (x, y) => { const n = tfbm(x, y, 4, 4, 15), g = hashT(x * TEX_N | 0, y * TEX_N | 0, 16); return mixc(mixc([104, 80, 54], [140, 112, 76], n), [80, 60, 40], g > 0.92 ? 0.6 : 0); },                         // Gebäudeboden
   (x, y) => { const n = tfbm(x, y, 8, 4, 17), s = vnoise(x * 24, y * 24, 24, 18); return mixc(mixc([112, 104, 92], [150, 142, 128], n), s > 0.72 ? [168, 164, 156] : [86, 80, 72], s > 0.72 || s < 0.2 ? 0.5 : 0); },   // Bergboden, Geröll
   (x, y) => { const n = tfbm(x, y, 4, 4, 19), r = ridge(x, y, 6, 20); return mixc(mixc([150, 98, 68], [188, 136, 96], n), [92, 56, 40], r > 0.93 ? 0.85 : 0); },                                             // Ödland mit Rissen
+  (x, y) => { const n = tfbm(x, y, 8, 4, 41), s = vnoise(x * 40, y * 40, 40, 42), g = hashT(x * TEX_N | 0, y * TEX_N | 0, 43);   // 10: Weg (GT3) – festgetretene Erde, Kiesel, Fahrspuren
+    let c = mixc([112, 86, 58], [146, 116, 80], n); if (s > 0.74) c = mixc(c, [168, 152, 124], 0.6); if (g > 0.93) c = mixc(c, [70, 54, 38], 0.6); return c; },
 ];
 // Muster für Gegenstände: Grauwert 0..1 (0,5 = Farbe unverändert).
 const DET_FN = [

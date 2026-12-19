@@ -140,6 +140,7 @@ const cutTiles = [];                           // gefällte Kacheln (für den Sp
 function fellTile(i) {
   const tx = i % MW, ty = i / MW | 0;
   map[i] = FLOOR[zoneT(tx, ty)]; cutTiles.push(i);
+  calcDeep(tx - 1, ty - 1, tx + 1, ty + 1);   // GT3: Nachbarn werden zum Waldrand (begehbar, fällbar)
   retile(tx, ty);
 }
 // ---------- Einheiten ----------
@@ -206,7 +207,7 @@ function nextTree(j) {                       // nächste Waldkachel im Umkreis v
   for (let r = 1; r <= 8; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
     if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
     const x = cx + dx, y = cy + dy;
-    if (x >= 0 && y >= 0 && x < MW && y < MH && isTree(y * MW + x)) { j.i = y * MW + x; j.x = x * T + 8; j.y = y * T + 8; return true; }
+    if (x >= 0 && y >= 0 && x < MW && y < MH && isTree(y * MW + x) && !DEEP[y * MW + x]) { j.i = y * MW + x; j.x = x * T + 8; j.y = y * T + 8; return true; }
   }
   return false;
 }
@@ -218,7 +219,7 @@ function orderUnits(units, wx, wy) {
   units.forEach((u, i) => {
     u.target = null; u.job = null; u.carry = null; u.amove = null;
     if (u.kind === 'worker' && nd) u.job = { t: 'gather', res: nd.res, node: nd, x: nd.x + ((i % 3) - 1) * 8, y: nd.y + nd.r + 6, ph: 'go' };
-    else if (u.kind === 'worker' && (t === FOREST || t === DEAD)) u.job = { t: 'gather', res: 'wood', i: tileKey(wx, wy), x: Math.floor(wx / T) * T + 8, y: Math.floor(wy / T) * T + 8, ph: 'go' };
+    else if (u.kind === 'worker' && (t === FOREST || t === DEAD)) { u.job = { t: 'gather', res: 'wood', i: tileKey(wx, wy), x: Math.floor(wx / T) * T + 8, y: Math.floor(wy / T) * T + 8, ph: 'go' }; if (DEEP[u.job.i] && !nextTree(u.job)) u.job = null; }   // GT3: tiefer Wald → nächster Randbaum
     else if (u.kind === 'worker' && site && site.built < 1) u.job = { t: 'build', b: site };
     else if (foe && u.kind !== 'worker') u.target = foe;
     else { const ox = (i % cols - (cols - 1) / 2) * 12, oy = ((i / cols | 0) - (Math.ceil(n / cols) - 1) / 2) * 12; u.tx = wx + ox; u.ty = wy + oy; u.pathKey = null; }
@@ -524,7 +525,7 @@ HOOKS.down.push((sx, sy) => {
 // ---------- Speichern (WI3) ----------
 const ESAVE = 'fantasy-econ-1';
 function saveEcon() {
-  try { localStorage.setItem(ESAVE, JSON.stringify({ v: 1, world: MW, wood: res.wood, food: res.food, stone: res.stone, iron: res.iron, upg: UPG,
+  try { localStorage.setItem(ESAVE, JSON.stringify({ v: 1, world: MW, mapv: MAPV, wood: res.wood, food: res.food, stone: res.stone, iron: res.iron, upg: UPG,
     b: structures.map(b => [b.type, b.tx, b.ty, +b.built.toFixed(3), Math.round(b.hp), b.lvl, b.up ? Math.round(b.up.t) : 0, b.res ? [b.res.k, Math.round(b.res.t)] : 0]),
     u: allies.map(u => [u.kind, Math.round(u.x), Math.round(u.y), Math.round(u.hp)]),
     n: nodes.map(n => [n.res, n.tx, n.ty, n.amount]), cut: cutTiles })); } catch (e) {}
@@ -536,6 +537,16 @@ window.addEventListener('pagehide', () => saveEcon());
   if (d && d.v === 1) {
     res.wood = +d.wood || 0; res.food = +d.food || 0; res.stone = +d.stone || 0; res.iron = +d.iron || 0;
     if (d.upg) { UPG.weapons = Math.min(3, d.upg.weapons | 0); UPG.armor = Math.min(3, d.upg.armor | 0); }
+    if (d.world === MW && d.mapv !== MAPV) {   // GT3: Karte neu aufgebaut – Gebäude und Einheiten werden erstattet, Basis startet neu
+      const add = c => { for (const k in c) if (k === 'gold') gold += c[k]; else res[k] += c[k]; };
+      let freeHall = true;                     // das erste Haupthaus war geschenkt
+      for (const [type, , , , , lvl] of d.b || []) if (BTYPES[type]) {
+        if (type === 'hall' && freeHall) freeHall = false; else add(BTYPES[type].cost);
+        if (type === 'hall') for (let l = 2; l <= Math.min(3, lvl || 1); l++) add(HALL_LV[l].cost);
+      }
+      for (const [kind] of d.u || []) if (UNITS[kind]) add(UNITS[kind].cost);
+      d.b = d.u = []; d.n = null; d.cut = []; d.world = -1; setTimeout(() => showBanner('Neue Karte', 'Gebäude und Einheiten wurden erstattet', 6), 1500);
+    }
     if (d.world !== MW) d.b = d.u = [];   // Spielstand von der alten, kleineren Karte: Vorräte bleiben, Basis startet neu
     else {
       if (d.n) {                             // Vorkommen: Restmengen, erschöpfte weg (WK2)
@@ -544,6 +555,7 @@ window.addEventListener('pagehide', () => saveEcon());
       }
       for (const i of d.cut || []) if (map[i] === FOREST || map[i] === DEAD) { map[i] = FLOOR[zoneT(i % MW, i / MW | 0)]; cutTiles.push(i); }
       const done = new Set();                // je Kartenstück nur einmal neu bauen
+      calcDeep();
       for (const i of cutTiles) { const k = Math.floor((i % MW) / CH) + ',' + Math.floor((i / MW | 0) / CH); retile(i % MW, i / MW | 0, !done.has(k)); done.add(k); }
     }
     for (const [type, tx, ty, built, hp, lvl, up, rs] of d.b || []) if (BTYPES[type] && placeOk(type, tx, ty)) {

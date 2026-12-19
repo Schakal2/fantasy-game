@@ -331,7 +331,7 @@ const mmPos = () => [W - 8 - MM, 16 + 2 * GEAR + 8];    // unter Zahnrad und Ton
 const mmImg = (() => {                                  // Kachelfarben einmal vorgemalt
   const c = document.createElement('canvas'); c.width = MW; c.height = MH;
   const q = c.getContext('2d');
-  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { q.fillStyle = PAL[TOP[map[y * MW + x]]]; q.fillRect(x, y, 1, 1); }
+  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { const i = y * MW + x; q.fillStyle = ROAD[i] && FLOOR.includes(map[i]) ? '#b08a58' : PAL[TOP[map[i]]]; q.fillRect(x, y, 1, 1); }   // GT3: Wege hell
   return c;
 })();
 const MMH = MM * MH / MW;                               // Höhe der Minikarte (Welt ist breiter als hoch)

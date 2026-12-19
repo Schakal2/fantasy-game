@@ -11,3 +11,7 @@ MIT License – Copyright (c) 2019 Frank Force. Permission is hereby granted, fr
 
 
 MIT License – Copyright © 2010-2026 three.js authors. Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED.
+
+## Ideen (kein Code übernommen)
+- **Gebäude-Generator** (Sockel/Mittelteil/Spitze, Verjüngung, Asymmetrie, Aufbau in Stufen): Idee aus den Demos von Ctrl-Alt-Test, github.com/ctrl-alt-test/demo-archive, Lizenz Apache 2.0 – vorgesehen für NG4, noch nicht gebaut.
+- **Zellautomat für Waldwände** (GT3): bekannte Technik, u. a. auf dwitter.net gesehen; Dwitter nennt keine Lizenz, daher nur die Idee.

@@ -32,8 +32,11 @@ function initGL3(canvas) {
 
   // NG2: Texturen (tex3.js), Kachelkarte als Textur (Kachelart je Texel), gemeinsame Uniforms.
   const TX = makeTextures();
-  const mapTex = new THREE.DataTexture(map, MW, MH, THREE.RedFormat, THREE.UnsignedByteType);
-  mapTex.magFilter = mapTex.minFilter = THREE.NearestFilter; mapTex.generateMipmaps = false; mapTex.needsUpdate = true;
+  // GT3: Bodenkarte für den Shader = Kachelart, Wege auf Boden als eigene Schicht 10 (Erde).
+  const RMAP = new Uint8Array(MW * MH), FL = new Uint8Array(16); for (const f of FLOOR) FL[f] = 1;
+  const syncMap = () => { for (let i = 0; i < MW * MH; i++) { const t = map[i]; RMAP[i] = ROAD[i] && FL[t] ? 10 : t; } mapTex.needsUpdate = true; };
+  const mapTex = new THREE.DataTexture(RMAP, MW, MH, THREE.RedFormat, THREE.UnsignedByteType);
+  mapTex.magFilter = mapTex.minFilter = THREE.NearestFilter; mapTex.generateMipmaps = false; syncMap();
   const UNI = { uT: { value: 0 }, uDet: { value: TX.det }, uTer: { value: TX.ter }, uMap: { value: mapTex }, uMS: { value: new THREE.Vector2(MW, MH) } };
   const GLSL_TILE = `uniform sampler2D uMap; uniform vec2 uMS;
     int tileAt(ivec2 i) { if (i.x < 0 || i.y < 0 || i.x >= int(uMS.x) || i.y >= int(uMS.y)) return 2; return int(texelFetch(uMap, i, 0).r * 255.0 + 0.5); }\n`;
@@ -171,7 +174,7 @@ function initGL3(canvas) {
         return { x0: c.x0, z0: c.z0, x1: c.x1, z1: c.z1, gr, hi: obj(c.hi, true, matW), lo: obj(c.lo, true, matW) };
       });
     },
-    setChunk(i, c) { mapTex.needsUpdate = true; const o = chunks[i]; o.hi.geometry.dispose(); o.lo.geometry.dispose(); o.hi.geometry = geom(c.hi); o.lo.geometry = geom(c.lo); },
+    setChunk(i, c) { syncMap(); const o = chunks[i]; o.hi.geometry.dispose(); o.lo.geometry.dispose(); o.hi.geometry = geom(c.hi); o.lo.geometry = geom(c.lo); },
     stats: { tri: 0, chunks: 0 },
     resize() { rd.setPixelRatio(Math.min(window.devicePixelRatio || 1, Q.pr)); rd.setSize(W, H, false); },
     quality: Q,
@@ -194,7 +197,7 @@ function initGL3(canvas) {
       const sx = Math.round(cx / tx) * tx, sz = Math.round(cz / tx) * tx;
       sun.target.position.set(sx, 0, sz); sun.position.set(sx + SUND.x * 1500, SUND.y * 1500, sz + SUND.z * 1500);
       UNI.uT.value = performance.now() / 1000;
-      if (++mapTick % 60 === 0) mapTex.needsUpdate = true;   // Gebäude/Bäume ändern Kacheln: Karte ab und zu neu hochladen
+      if (++mapTick % 60 === 0) syncMap();   // Gebäude/Bäume ändern Kacheln: Karte ab und zu neu hochladen
       if (mesh) fillDyn(mesh);
       rd.render(scene, camera);
       this.stats.tri = rd.info.render.triangles; this.stats.chunks = nc;

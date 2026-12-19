@@ -1,7 +1,7 @@
 // Fantasy – Stufe 1. Reines JS + Canvas, kein Build.
 'use strict';
 
-const VERSION = 'v0.70';
+const VERSION = 'v0.71';
 
 // DawnBringer 16 (freie Palette). Index -> Farbe.
 const PAL = ['#140c1c', '#442434', '#30346d', '#4e4a4e', '#854c30', '#346524', '#d04648', '#757161',
@@ -60,6 +60,107 @@ const GRASS = 0, FOREST = 1, WATER = 2, ROCK = 3, SWAMP = 4, DEAD = 5, FORD = 6,
 const TOP = [11, 5, 2, 7, 5, 3, 8, 4, 10, 12];   // Grundfarbe je Kachelart (Minikarte, 3D-Boden)
 const FLOOR = [GRASS, SWAMP, MOUNT, WASTE];      // Boden je Gebiet
 const map = new Uint8Array(MW * MH);
+// ---------- GT3: Wald gibt die Struktur vor (Prinzipien wie in Warcraft 3) ----------
+// Wege verbinden Lager, Lichtungen, Furten und Pässe; daneben dichte Waldwände; Gegnerlager in Lichtungen abseits der Wege.
+const ROAD = new Uint8Array(MW * MH);         // Weg (Bodenbild + Minikarte); die Kachel bleibt Boden
+const DEEP = new Uint8Array(MW * MH);         // tiefer Wald: Baum mit 8 Baum-Nachbarn = nicht begehbar (Holz gibt es am Waldrand)
+const CLEARINGS = [];                         // Lichtungen {x, y, r, z} in Kacheln – Plätze für Gegnerlager
+const WALL = [FOREST, DEAD, FOREST, ROCK];    // Wandart je Gebiet
+const MAPV = 2;                               // Kartenversion (GT3): alter Spielstand → Basis wird erstattet und neu gesetzt
+const isTreeT = t => t === FOREST || t === DEAD;
+function calcDeep(x0 = 0, y0 = 0, x1 = MW - 1, y1 = MH - 1) {
+  for (let y = Math.max(1, y0); y <= Math.min(MH - 2, y1); y++) for (let x = Math.max(1, x0); x <= Math.min(MW - 2, x1); x++) {
+    const i = y * MW + x; let d = isTreeT(map[i]) ? 1 : 0;
+    for (let k = 0; d && k < 8; k++) { const [dx, dy] = [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]][k]; if (!isTreeT(map[i + dy * MW + dx])) d = 0; }
+    DEEP[i] = d;
+  }
+}
+const riverT = (x, y) => (y >= RIDGE && x >= FW - 1 && x <= FW + 1) || (x >= EW - 1 && x <= EW + 1) || (x < EW - 1 && y >= RIDGE - 2 && y <= RIDGE);
+function structureMap(gates) {
+  const H = (a, b, c) => hash2(a, b, SEED + c), dd = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  const N = [[], [], [], []];                 // Knoten je Gebiet: Hauptlager, Übergänge, Lichtungen
+  [[50, 100], [150, 100], [100, 24], [250, 75]].forEach(([x, y], z) => N[z].push({ x, y, r: 9, main: 1 }));
+  for (const [x, y, z] of gates) N[z].push({ x, y, r: 3, main: 1 });
+  for (let k = 0; k < 5000; k++) {           // Lichtungen per Seed, mindestens 17 Kacheln auseinander, nicht an Flüssen/Kamm
+    const x = 5 + (H(k, 1, 300) * (MW - 10) | 0), y = 5 + (H(k, 2, 300) * (MH - 10) | 0), z = zoneT(x, y);
+    if ((y >= RIDGE - 4 && Math.abs(x - FW) < 6) || Math.abs(x - EW) < 6 || (x < EW && Math.abs(y - RIDGE + 1) < 6)) continue;
+    if (N[z].some(n => Math.hypot(n.x - x, n.y - y) < 17)) continue;
+    const c = { x, y, r: 4 + (H(k, 3, 300) * 3 | 0) }; N[z].push(c); CLEARINGS.push({ ...c, z });
+  }
+  // Wege: Spannbaum je Gebiet (alles verbunden) plus ein paar Zusatzwege für Rundwege.
+  const edges = [];
+  N.forEach((L, z) => {
+    const inT = [0], out = L.map((_, i) => i).slice(1);
+    while (out.length) {
+      let best = null;
+      for (const a of inT) for (const b of out) { const d = dd(L[a], L[b]); if (!best || d < best[2]) best = [a, b, d]; }
+      edges.push([L[best[0]], L[best[1]], z, L[best[0]].main && L[best[1]].main]); inT.push(best[1]); out.splice(out.indexOf(best[1]), 1);
+    }
+    L.forEach((a, i) => {
+      const nb = L.filter(b => b !== a).sort((p, q) => dd(p, a) - dd(q, a))[1];
+      if (nb && H(i, z, 310) < 0.35 && !edges.some(e => (e[0] === a && e[1] === nb) || (e[1] === a && e[0] === nb))) edges.push([a, nb, z, 0]);
+    });
+  });
+  const road = (x, y, z, w) => {
+    for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) {
+      const X = x + dx, Y = y + dy;
+      if (X < 2 || Y < 2 || X >= MW - 2 || Y >= MH - 2 || zoneT(X, Y) !== z || riverT(X, Y)) continue;
+      const d = Math.hypot(dx, dy), i = Y * MW + X, t = map[i];
+      if (d <= w) { if (t !== FORD) map[i] = FLOOR[z]; ROAD[i] = 1; }
+      else if (d <= w + 2.5 && (t === ROCK || isTreeT(t))) map[i] = FLOOR[z];       // Saum: Boden neben dem Weg
+    }
+  };
+  for (const [a, b, z, main] of edges) {      // Weg leicht geschwungen (Mittelpunkt-Verschiebung)
+    let P = [[a.x, a.y], [b.x, b.y]];
+    for (let lv = 0; lv < 3; lv++) {
+      const Q = [P[0]];
+      for (let i = 1; i < P.length; i++) {
+        const [x0, y0] = P[i - 1], [x1, y1] = P[i], L = Math.hypot(x1 - x0, y1 - y0) || 1, o = (H(a.x * 7 + b.y * 13, lv * 100 + i, 320) - 0.5) * L * 0.35;
+        Q.push([(x0 + x1) / 2 - (y1 - y0) / L * o, (y0 + y1) / 2 + (x1 - x0) / L * o], P[i]);
+      }
+      P = Q;
+    }
+    for (let i = 1; i < P.length; i++) {
+      const [x0, y0] = P[i - 1], [x1, y1] = P[i], n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 2);
+      for (let k = 0; k <= n; k++) road(Math.round(x0 + (x1 - x0) * k / n), Math.round(y0 + (y1 - y0) * k / n), z, main ? 1.6 : 1.1);
+    }
+  }
+  // Lichtungen und Hauptlager freiräumen (ausgefranster Rand).
+  const prot = new Uint8Array(MW * MH);
+  N.forEach((L, z) => L.forEach(c => {
+    for (let dy = -c.r - 3; dy <= c.r + 3; dy++) for (let dx = -c.r - 3; dx <= c.r + 3; dx++) {
+      const X = c.x + dx, Y = c.y + dy;
+      if (X < 2 || Y < 2 || X >= MW - 2 || Y >= MH - 2 || zoneT(X, Y) !== z || riverT(X, Y)) continue;
+      const i = Y * MW + X, d = Math.hypot(dx, dy) + (fbm(X / 3, Y / 3, SEED + 340) - 0.5) * 3;
+      if (d <= c.r) { const t = map[i]; if (t === ROCK || isTreeT(t) || (t === WATER && c.main)) map[i] = FLOOR[z]; }
+      if (d <= c.r + 1) prot[i] = 1;
+    }
+  }));
+  // Abstand zum Weg (Breitensuche); bis 2 Kacheln am Weg bleibt alles frei.
+  const dist = new Uint8Array(MW * MH).fill(255), q = new Int32Array(MW * MH); let qa = 0, qb = 0;
+  for (let i = 0; i < MW * MH; i++) if (ROAD[i]) { dist[i] = 0; q[qb++] = i; }
+  while (qa < qb) { const c = q[qa++], cx = c % MW; if (dist[c] >= 12) continue;
+    for (const n of [c - MW, c + MW, cx > 0 ? c - 1 : -1, cx < MW - 1 ? c + 1 : -1]) if (n >= 0 && n < MW * MH && dist[n] === 255) { dist[n] = dist[c] + 1; q[qb++] = n; } }
+  const free = i => !prot[i] && dist[i] > 2 && !riverT(i % MW, i / MW | 0) && map[i] !== WATER && map[i] !== FORD;
+  // Wände: abseits der Wege viel Wald (Gebirge: Wald und Fels, Ödland: Fels), offene Wiesen bleiben.
+  for (let i = 0; i < MW * MH; i++) if (free(i)) {
+    const x = i % MW, y = i / MW | 0, z = zoneT(x, y), m = fbm(x / 7, y / 7, SEED + 330);
+    if (m > (dist[i] > 6 ? 0.36 : 0.44)) map[i] = z === 2 && fbm(x / 5, y / 5, SEED + 350) > 0.58 ? ROCK : z === 3 && m < 0.5 ? DEAD : WALL[z];
+    else if (isTreeT(map[i]) || (map[i] === ROCK && z !== 2)) map[i] = FLOOR[z];
+  }
+  // Zellautomat: aus Flecken werden zusammenhängende Wände und Wiesen (keine Einzelbäume, keine Löcher).
+  const wallish = t => t === ROCK || isTreeT(t);
+  for (let it = 0; it < 3; it++) {
+    const nx = map.slice();
+    for (let y = 1; y < MH - 1; y++) for (let x = 1; x < MW - 1; x++) {
+      const i = y * MW + x; if (!free(i)) continue;
+      let c = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if ((dx || dy) && wallish(map[i + dy * MW + dx])) c++;
+      const z = zoneT(x, y);
+      if (c >= 5 && !wallish(map[i])) nx[i] = WALL[z]; else if (c <= 2 && wallish(map[i])) nx[i] = FLOOR[z];
+    }
+    map.set(nx);
+  }
+}
 
 function genMap() {
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
@@ -93,6 +194,7 @@ function genMap() {
       const cx = Math.round(x0 + (x1 - x0) * i / n), cy = Math.round(y0 + (y1 - y0) * i / n);
       for (let d = 0; d < w; d++) {
         const x = cx + (y0 === y1 ? 0 : d), y = cy + (y0 === y1 ? d : 0), t = map[y * MW + x];
+        ROAD[y * MW + x] = 1;                          // GT3: Furten und Pässe gehören zum Wegenetz
         if (t === WATER || t === ROCK) set(x, y, ford && t === WATER && (x >= FW - 1 && x <= FW + 1 && y >= RIDGE || x >= EW - 1 && x <= EW + 1) ? FORD : FLOOR[zoneT(x, y)]);
       }
     }
@@ -105,15 +207,19 @@ function genMap() {
   carve(150, RIDGE - 9, 150, RIDGE + 9, 3, false);     // Pass Sumpf → Gebirge
   FORD_AT = [FW * T + 8, (FY + 1) * T];
   PASSES = [[EW * T + 8, 25 * T], [EW * T + 8, 113 * T], [61 * T + 8, RIDGE * T], [151 * T + 8, RIDGE * T]];
+  // GT3: Wege, Lichtungen, Waldwände. Übergänge = Enden der Furten/Pässe im jeweiligen Gebiet.
+  structureMap([[FW - 8, FY], [FW + 8, FY], [EW - 8, 112], [EW + 8, 112], [EW - 8, 24], [EW + 8, 24], [61, RIDGE + 8], [61, RIDGE - 9], [151, RIDGE + 8], [151, RIDGE - 9]].map(([x, y]) => [x, y, zoneT(x, y)]));
+  calcDeep();
   // Abgeschnittene Inseln (vom Start nicht erreichbar) werden zu Fels: kein Gegner und kein Bauplatz an unerreichbaren Stellen.
-  const seen = new Uint8Array(MW * MH), wk = i => map[i] !== WATER && map[i] !== ROCK;
+  const seen = new Uint8Array(MW * MH), wk = i => map[i] !== WATER && map[i] !== ROCK && !DEEP[i];
   let s = (FY) * MW + (FW >> 1); while (!wk(s)) s++;
   const q = new Int32Array(MW * MH); let qa = 0, qb = 0; q[qb++] = s; seen[s] = 1;
   while (qa < qb) {
     const c = q[qa++], cx = c % MW;
     for (const n of [c - MW, c + MW, cx > 0 ? c - 1 : -1, cx < MW - 1 ? c + 1 : -1]) if (n >= 0 && n < MW * MH && !seen[n] && wk(n)) { seen[n] = 1; q[qb++] = n; }
   }
-  for (let i = 0; i < MW * MH; i++) if (wk(i) && !seen[i]) map[i] = ROCK;
+  for (let i = 0; i < MW * MH; i++) if (wk(i) && !seen[i]) map[i] = isTreeT(map[i]) ? map[i] : WALL[zoneT(i % MW, i / MW | 0)];   // GT3: Wald statt Fels
+  calcDeep();
 }
 // Kachel hat sich geändert (Baum gefällt): 3D-Kartenstück, 2D-Bild und Minikarte nachziehen.
 function retile(tx, ty, mesh = true) {
@@ -333,8 +439,9 @@ const ENEMY_ZONES = [
 (function placeCamps() {
   ENEMY_ZONES.forEach((Z, z) => {
     const camps = [Z.camp], fl = FLOOR[z];
-    for (let k = 0; k < Z.n * 40 && camps.length < Z.n; k++) {
-      const tx = (hash2(k, 1, SEED + 40 + z) * MW) | 0, ty = (hash2(k, 2, SEED + 40 + z) * MH) | 0;
+    const CL = CLEARINGS.filter(c => c.z === z);   // GT3: zuerst die Lichtungen (Lager abseits der Wege), dann verstreut
+    for (let k = 0; k < Z.n * 40 + CL.length && camps.length < Z.n; k++) {
+      const tx = k < CL.length ? CL[k].x : (hash2(k, 1, SEED + 40 + z) * MW) | 0, ty = k < CL.length ? CL[k].y : (hash2(k, 2, SEED + 40 + z) * MH) | 0;
       if (map[ty * MW + tx] !== fl || zoneT(tx, ty) !== z) continue;
       const x = tx * T + 8, y = ty * T + 8, d = Math.hypot(x - Z.camp[0], y - Z.camp[1]) / T;
       if (d < (z ? 7 : SAFE_R) || !camps.every(([a, b]) => Math.hypot(a - x, b - y) > 6 * T)) continue;
@@ -705,9 +812,9 @@ function moveUnit(u, dt) {
   u.x = nx; u.y = ny;
 }
 // ---------- Wegsuche (A* auf den Kacheln, 8 Richtungen, keine Ecken schneiden) ----------
-const free = (x, y) => walkable(tileAt(x - 4, y)) && walkable(tileAt(x + 4, y));   // Füße links und rechts
+const free = (x, y) => walkable(tileAt(x - 4, y)) && walkable(tileAt(x + 4, y)) && !DEEP[tileKey(x - 4, y)] && !DEEP[tileKey(x + 4, y)];   // Füße links und rechts; GT3: tiefer Wald blockiert
 const tileKey = (x, y) => Math.floor(x / T) + Math.floor(y / T) * MW;
-const walkT = (tx, ty) => tx >= 0 && ty >= 0 && tx < MW && ty < MH && walkable(map[ty * MW + tx]);
+const walkT = (tx, ty) => tx >= 0 && ty >= 0 && tx < MW && ty < MH && walkable(map[ty * MW + tx]) && !DEEP[ty * MW + tx];
 // Gerade Linie frei? (für Abkürzungen zwischen Wegpunkten)
 function lineFree(ax, ay, bx, by) {
   const n = Math.ceil(Math.hypot(bx - ax, by - ay) / 3);
