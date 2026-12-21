@@ -16,14 +16,16 @@ Object.assign(FTYPES, {
 Object.assign(STATS, {
   vgrunt: { hp: 130, speed: 34, dmg: 9, range: 14, cd: 1.2, xp: 18, gold: 0 },     // Ork-Vasall (Nahkampf)
   vspear: { hp: 80, speed: 34, dmg: 10, range: 60, cd: 1.5, xp: 14, gold: 0 },      // Ork-Vasall (Fernkampf)
-  ohero: { hp: 300, speed: 46, dmg: 18, range: 16, cd: 1.0, xp: 120, gold: 150 },   // Werte werden je Stufe neu gesetzt
+  ohero: { hp: 300, speed: 46, dmg: 18, range: 16, cd: 1.0, xp: 120, gold: 150 },
+  ohero2: { hp: 220, speed: 48, dmg: 14, range: 70, cd: 1.3, xp: 120, gold: 150, shot: 15 },   // NT6: Speerwerferin   // Werte werden je Stufe neu gesetzt
 });
-Object.assign(SPR_COL, { vgrunt: [11, 1], vspear: [11, 3], ohero: [11, 6] });
+Object.assign(SPR_COL, { vgrunt: [11, 1], vspear: [11, 3], ohero: [11, 6], ohero2: [11, 9] });
 MODEL.vgrunt = Object.assign({}, MODEL.orc, { s: 1.1, hp: 20 });
 MODEL.vspear = Object.assign({}, MODEL.orkschuetze, { s: 1.0, hp: 19 });
+MODEL.ohero2 = Object.assign({}, MODEL.orkschuetze, { s: 1.6, body: 9, hat: 14, hp: 30 });
 MODEL.siege = Object.assign({}, MODEL.soldier, { s: 1.7, hp: 30 });
 MODEL.ohero = Object.assign({}, MODEL.orkkrieger, { s: 1.8, body: 6, hat: 14, hp: 32 });
-if (typeof ENEMY_NAMES !== 'undefined') Object.assign(ENEMY_NAMES, { vgrunt: 'Ork-Vasall', vspear: 'Ork-Speerträger', ohero: 'Ork-Häuptling' });
+if (typeof ENEMY_NAMES !== 'undefined') Object.assign(ENEMY_NAMES, { vgrunt: 'Ork-Vasall', vspear: 'Ork-Speerträger', ohero: 'Ork-Häuptling', ohero2: 'Ork-Speerwerferin' });
 
 // ---------- LM1 Städte ----------
 const CITY_DEF = [
@@ -43,19 +45,23 @@ function citySpot(d) {                                                // nächst
 }
 const cities = CITY_DEF.map(d => ({ ...d, spot: d.fort ? FORT : citySpot(d), hall: null, barr: null, towers: [], heroes: [], dead: 0 }));
 const zoneCamp = z => CAMPS[z];
-function towerSpots(c) {                                              // 3 Türme vor der Stadt, zur Seite des eigenen Lagers hin
+function towerSpots(c) {                                              // NT7: je Weg 2 Türme hintereinander (innen 7, außen 12 Felder vor der Halle), zur Seite des eigenen Lagers hin
   const [hx, hy] = [(c.spot[0] + 1) * T, (c.spot[1] + 1) * T], cp = zoneCamp(c.zone), a0 = Math.atan2(cp[1] - hy, cp[0] - hx), out = [];
-  for (const da of [-0.95, 0, 0.95]) {
-    const px = hx + Math.cos(a0 + da) * 7 * T, py = hy + Math.sin(a0 + da) * 7 * T;
+  for (const [rad, sp, outer] of [[7, 0.95, false], [12, 0.6, true]]) [-1, 0, 1].forEach((k, lane) => {
+    const px = hx + Math.cos(a0 + k * sp) * rad * T, py = hy + Math.sin(a0 + k * sp) * rad * T;
     let best = null, bd = 1e9;
     for (let ty = Math.floor(py / T) - 5; ty <= Math.floor(py / T) + 5; ty++) for (let tx = Math.floor(px / T) - 5; tx <= Math.floor(px / T) + 5; tx++) {
       if (!spotOk(tx, ty, c.zone) || out.some(([ox, oy]) => Math.abs(ox - tx) < 3 && Math.abs(oy - ty) < 3)) continue;
+      if (Math.abs(tx - c.spot[0]) < 4 && Math.abs(ty - c.spot[1]) < 4 || Math.abs(tx - c.spot[0] + 3) < 3 && Math.abs(ty - c.spot[1] - 1) < 3) continue;   // nicht auf Halle/Kaserne
       const dd = Math.hypot(tx * T - px, ty * T - py); if (dd < bd) { bd = dd; best = [tx, ty]; }
     }
-    if (best) out.push(best);
-  }
+    if (best) out.push([...best, lane, outer]);
+  });
   return out;
 }
+const twAlive = w => w.hp > 0 && foeStructs.includes(w);
+const laneOpen = (c, i) => !c.towers.some(w => w.lane === i && twAlive(w));          // alle Türme dieses Wegs gefallen
+const hallOpen = c => !c.towers.length || [0, 1, 2].some(i => laneOpen(c, i));
 function buildCity(c) {
   if (!c.spot) return;
   const [tx, ty] = c.spot;
@@ -63,10 +69,10 @@ function buildCity(c) {
     if (!foeStructs.some(b => b.type === 'ohall')) { makeFoe('ohall', tx, ty); makeFoe('obarr', tx - 3, ty + 1); A.won = false; }
     c.hall = foeStructs.find(b => b.type === 'ohall'); c.barr = foeStructs.find(b => b.type === 'obarr') || null;
   } else { c.hall = makeFoe('chall', tx, ty); c.barr = makeFoe('obarr', tx - 3, ty + 1); }
-  c.towers = towerSpots(c).map(([x, y]) => makeFoe('otower', x, y));
+  c.towers = towerSpots(c).map(([x, y, lane, outer]) => Object.assign(makeFoe('otower', x, y), { lane, outer }));
   for (const b of [c.hall, c.barr, ...c.towers]) if (b) b.city = c;
-  c.heroes = []; c.heroT = [0, 0];
-  for (let i = 0; i < 2; i++) spawnOHero(c, i);
+  c.heroes = []; c.heroT = [0, 0, 0];
+  for (let i = 0; i < OH_N; i++) spawnOHero(c, i);
   c.dead = 0;
 }
 function ruinCity(c) {                                                // Stadt fällt: Rest verschwindet, baut sich später neu auf
@@ -78,16 +84,17 @@ const cityAlive = c => c.hall && c.hall.hp > 0 && foeStructs.includes(c.hall);
 const heroLvl = () => Math.max(...heroes.map(h => h.lvl));
 
 // ---------- LM3 Gegner-Helden ----------
+const OH_N = 3;
 function oheroStats(e) {
-  const L = heroLvl(), st = { ...STATS.ohero, hp: 160 + 30 * L, dmg: 11 + 2.4 * L, xp: 60 + 15 * L };
+  const L = heroLvl(), st = e.kite ? { ...STATS.ohero2, hp: 120 + 22 * L, dmg: 9 + 2 * L, xp: 60 + 15 * L } : { ...STATS.ohero, hp: 160 + 30 * L, dmg: 11 + 2.4 * L, xp: 60 + 15 * L };
   const f = e.hp > 0 ? e.hp / e.maxHp : 1;
   e.st = st; e.maxHp = st.hp; e.hp = Math.round(st.hp * f); e.speed = st.speed; e.lvl = L;
 }
 function spawnOHero(c, i) {
   if (!cityAlive(c)) return;
-  const e = makeEnemy('ohero', ...nearFree(c.hall.x + (i ? 20 : -20), c.hall.y + c.hall.r + 10));
-  e.ohero = true; e.city = c; e.raid = true; e.respawn = Infinity; e.ai = oheroAI; e.lane = i ? 2 : 1; e.cds = { Q: 2, W: 0, E: 4 };
-  oheroStats(e); e.hp = e.maxHp; e.name = (i ? 'Krazz' : 'Urgul') + ' von ' + c.name;
+  const e = makeEnemy(i === 0 ? 'ohero2' : 'ohero', ...nearFree(c.hall.x + (i - 1) * 22, c.hall.y + c.hall.r + 10));
+  e.ohero = true; e.city = c; e.raid = true; e.respawn = Infinity; e.ai = oheroAI; e.lane = i; e.kite = i === 0; e.cds = { Q: 2, W: 0, E: 4 };   // NT6: je Weg ein Häuptling, Weg 0 = Speerwerferin (kitet)
+  oheroStats(e); e.hp = e.maxHp; e.name = ['Zira', 'Urgul', 'Krazz'][i] + ' von ' + c.name;
   c.heroes[i] = e; enemies.push(e);
 }
 const fshots = [];                                                    // Geschosse der Gegner-Helden: fliegen gerade, man kann ausweichen
@@ -118,13 +125,19 @@ function oheroAI(e, dt) {
   e.target = t;
   if (t && heroes.includes(t)) {
     const a = Math.atan2(t.y - e.y, t.x - e.x);
-    if (e.cds.Q <= 0 && dist(t, e) < 110) {                           // Q: Wurfaxt fliegt gerade zur aktuellen Stelle des Helden
+    if (e.cds.Q <= 0 && dist(t, e) < (e.kite ? 140 : 110)) {                           // Q: Wurfaxt fliegt gerade zur aktuellen Stelle des Helden
       e.cds.Q = 7; e.swing = 0.25;
-      fshots.push({ x: e.x, y: e.y, h: 10, a, left: 120, dmg: Math.round(e.st.dmg * 2.5), src: e, c: 6, t: { x: e.x + Math.cos(a) * 99, y: e.y + Math.sin(a) * 99, hp: 1 } });
+      fshots.push({ x: e.x, y: e.y, h: 10, a, left: e.kite ? 150 : 120, slow: e.kite, dmg: Math.round(e.st.dmg * (e.kite ? 1.8 : 2.5)), src: e, c: e.kite ? 13 : 6, t: { x: e.x + Math.cos(a) * 99, y: e.y + Math.sin(a) * 99, hp: 1 } });
     }
-    if (e.cds.E <= 0 && t.hp < t.maxHp * 0.4 && dist(t, e) < 90) { e.cds.E = 12; e.speed = e.st.speed * 3.5; e.dashT = 0.6; floats.push({ x: e.x, y: e.y, h: 30, t: 0.8, txt: 'Ansturm!', c: 6 }); }
+    if (!e.kite && e.cds.E <= 0 && t.hp < t.maxHp * 0.4 && dist(t, e) < 90) { e.cds.E = 12; e.speed = e.st.speed * 3.5; e.dashT = 0.6; floats.push({ x: e.x, y: e.y, h: 30, t: 0.8, txt: 'Ansturm!', c: 6 }); }
   }
   if ((e.dashT -= dt) <= 0) e.speed = e.st.speed;
+  if (battle && t) {                                                  // NT6 wie die Kugel-Test-Bots: nicht allein in eine Welle laufen, Fernkämpfer hält Abstand
+    const own = enemies.filter(o => o.minion && o.front === fr && o.hp > 0 && dist(o, e) < 90).length, foe = mins.filter(u => u.hp > 0 && dist(u, e) < 80).length;
+    const back = () => { const L = fr.lanes[e.lane], q = L[L.length - 1], a = Math.atan2(q[1] - e.y, q[0] - e.x); e.target = null; return goTo(e, e.x + Math.cos(a) * 40, e.y + Math.sin(a) * 40); };
+    if (!own && foe >= 3 && dist(e, home) > 140) return back();
+    if (e.kite && e.cool > 0.25) { const m = [...heroes, ...mins].find(u => u.hp > 0 && !u.ranged && dist(u, e) < 46); if (m && dist(e, home) > 60) return back(); }
+  }
   if (!t) {
     if (!battle) { if (dist(e, e.home ? { x: e.home[0], y: e.home[1] } : home) > 8) goTo(e, e.home[0], e.home[1]); else e.tx = e.ty = null; return; }
     const L = fr.lanes[e.lane], front = laneFront(fr, e.lane);        // Krieg: an der Front des eigenen Wegs stehen
@@ -134,7 +147,7 @@ function oheroAI(e, dt) {
   if (!battle && dist(e, { x: e.home[0], y: e.home[1] }) > 220) { e.target = null; return goTo(e, e.home[0], e.home[1]); }
   if (dist(t, e) - (t.r || 0) > e.st.range) return goTo(e, t.x, t.r ? t.y + t.r + 6 : t.y);
   e.tx = e.ty = null; e.face = t.x < e.x ? -1 : 1;
-  if (e.cool <= 0) { e.cool = e.st.cd; e.swing = 0.12; hit(t, Math.round(e.st.dmg), e); }
+  if (e.cool <= 0) { e.cool = e.st.cd; e.swing = 0.12; if (e.kite) shots.push({ x: e.x, y: e.y, h: 12, t, dmg: Math.round(e.st.dmg), src: e, c: 13 }); else hit(t, Math.round(e.st.dmg), e); }
 }
 function laneFront(f, i) {                                            // vorderster Ork-Vasall auf dem Weg (von der Kaserne aus gesehen hinten)
   let best = null, bw = 1e9;
@@ -161,13 +174,17 @@ function makePost(c) {                                                // eingeno
   c.post = { type: 'outpost', kind: 'outpost', outpost: true, city: c, tx, ty, w: 2, h: 2, x: (tx + 1) * T, y: (ty + 1) * T, r: T, hp: 1, maxHp: 1, built: 1 };
   occupy(c.post, true); c.own = true; c.dead = 0;
 }
-function makeLanes(c, src) {                                          // 3 Wege: eigene Kaserne → vor jeden Turm → Halle (Gelände formt sie)
+function makeLanes(c, src) {                                          // 3 Wege: eigener Startpunkt → äußerer Turm → innerer Turm → Halle (Gelände formt sie)
   const goal = [c.hall.x, c.hall.y + c.hall.r + 8];
-  const tw = c.towers.length ? c.towers : [c.hall, c.hall, c.hall];
   const a0 = Math.atan2(c.hall.y - src.y, c.hall.x - src.x), s0 = nearFree(src.x + Math.cos(a0) * (src.r + 14), src.y + Math.sin(a0) * (src.r + 14));
   return [0, 1, 2].map(i => {
-    const t = tw[i] || c.hall, a = Math.atan2(s0[1] - t.y, s0[0] - t.x), via = nearFree(t.x + Math.cos(a) * (t.r + 14), t.y + Math.sin(a) * (t.r + 14));
-    return [[s0[0], s0[1]], ...findPath(s0[0], s0[1], via[0], via[1]).map(p => [p[0], p[1]]), ...findPath(via[0], via[1], goal[0], goal[1]).map(p => [p[0], p[1]])];
+    const tw = c.towers.filter(w => w.lane === i).sort((a, b) => (b.outer ? 1 : 0) - (a.outer ? 1 : 0));
+    const pts = [s0];
+    for (const t of tw.length ? tw : [c.hall]) { const q = pts[pts.length - 1], a = Math.atan2(q[1] - t.y, q[0] - t.x); pts.push(nearFree(t.x + Math.cos(a) * (t.r + 14), t.y + Math.sin(a) * (t.r + 14))); }
+    pts.push(goal);
+    const L = [[s0[0], s0[1]]];
+    for (let k = 1; k < pts.length; k++) L.push(...findPath(pts[k - 1][0], pts[k - 1][1], pts[k][0], pts[k][1]).map(p => [p[0], p[1]]));
+    return L;
   });
 }
 function laneMid(l) {                                                 // Punkt auf 45 % des Wegs, von der Ork-Stadt aus: so weit gehen die Häuptlinge höchstens
@@ -281,8 +298,8 @@ HOOKS.down.push((sx, sy) => {
 const _hitB = hit;
 hit = function (t, dmg, src, crit) {
   if (t.city && src && heroes.includes(src) && !frontOf(t.city) && cityAlive(t.city)) startFront(t.city);   // NT5: Held greift die Stadt an = Krieg
-  if (t.city && t === t.city.hall && t.city.towers.length && t.city.towers.every(w => w.hp > 0 && foeStructs.includes(w))) {   // NT5: Halle offen, sobald ein Turm gefallen ist (ein Weg ist frei)
-    const now = performance.now(); if (now - (t.invT || 0) > 1500) { t.invT = now; floats.push({ x: t.x, y: t.y, h: 40, t: 1, txt: 'erst einen Turm zerstören', c: 15 }); }
+  if (t.city && (t === t.city.hall && !hallOpen(t.city) || t.type === 'otower' && !t.outer && t.city.towers.some(w => w.outer && w.lane === t.lane && twAlive(w)))) {   // NT7: Halle offen, wenn auf einem Weg beide Türme gefallen sind; innerer Turm erst nach dem äußeren
+    const now = performance.now(); if (now - (t.invT || 0) > 1500) { t.invT = now; floats.push({ x: t.x, y: t.y, h: 40, t: 1, txt: t.type === 'otower' ? 'erst den äußeren Turm' : 'erst beide Türme eines Wegs', c: 15 }); }
     return;
   }
   const before = t.hp;
@@ -309,7 +326,7 @@ HOOKS.update.push(dt => {
     if (!c.hall) continue;
     if (!cityAlive(c) && !frontOf(c)) { ruinCity(c); saveCities(); continue; }
     c.heroes.forEach((e, i) => { if (e && e.hp <= 0) { const j = enemies.indexOf(e); if (j >= 0) enemies.splice(j, 1); c.heroes[i] = null; c.heroT[i] = c.heroT[i] || 10 + 2 * heroLvl(); } });
-    for (let i = 0; i < 2; i++) if (!c.heroes[i] && c.heroT[i] > 0 && (c.heroT[i] -= dt) <= 0) { c.heroT[i] = 0; spawnOHero(c, i); }
+    for (let i = 0; i < OH_N; i++) if (!c.heroes[i] && c.heroT[i] > 0 && (c.heroT[i] -= dt) <= 0) { c.heroT[i] = 0; spawnOHero(c, i); }
   }
   // Türme: Vasallen zuerst; Helden, wenn sie Gegner-Helden angreifen oder nichts anderes da ist
   const now = performance.now();
@@ -322,12 +339,13 @@ HOOKS.update.push(dt => {
       shots.push({ x: b.x, y: b.y, h: 34, t, dmg: Math.round((OTOWER.dmg + 2 * heroLvl()) * (1 + 0.3 * b.ramp)), src: b, c: 6 });
     }
   }
+  for (const u of [...heroes, ...mins]) if (u.slowT > 0) u.slowT -= dt;
   // Gegner-Geschosse
   for (let i = fshots.length - 1; i >= 0; i--) {
     const a = fshots[i], st = 200 * dt; a.x += Math.cos(a.a) * st; a.y += Math.sin(a.a) * st; a.left -= st;
     a.t.x = a.x + Math.cos(a.a) * 99; a.t.y = a.y + Math.sin(a.a) * 99;
     const t = [...heroes, ...mins, ...allies].find(u => u.hp > 0 && Math.hypot(u.x - a.x, u.y - a.y) < LINE_R);
-    if (t) { hit(t, a.dmg, a.src); fshots.splice(i, 1); } else if (a.left <= 0) fshots.splice(i, 1);
+    if (t) { hit(t, a.dmg, a.src); if (a.slow && t.hp > 0) { t.slowK = 0.55; t.slowT = 2; floats.push({ x: t.x, y: t.y, h: 30, t: 0.8, txt: 'verlangsamt', c: 13 }); } fshots.splice(i, 1); } else if (a.left <= 0) fshots.splice(i, 1);
   }
   // Rückruf
   if (recall) {
@@ -385,6 +403,8 @@ HOOKS.ui.push(() => {
   }
   for (const c of cities) if (c.own && c.post && inView(c.post.x, c.post.y, 40)) { const [sx, sy] = toScreen(c.post.x, c.post.y, 48); g.font = 'bold 12px monospace';
     g.fillStyle = PAL[0]; g.fillText(c.name + ' (eingenommen)', sx + 1, sy + 1); g.fillStyle = PAL[13]; g.fillText(c.name + ' (eingenommen)', sx, sy); }
+  if (shopPost() && !panelOn()) { const [x, y, w, h] = shopBtn(); g.font = 'bold 13px monospace'; g.fillStyle = PAL[0]; g.fillRect(x - 2, y - 2, w + 4, h + 4); g.fillStyle = PAL[9]; g.fillRect(x, y, w, h);
+    g.fillStyle = PAL[15]; g.fillText('Laden', x + w / 2, y + h / 2 + 1); }
   const wc = warCity();
   if (wc) { const [x, y, w, h] = warBtn(); g.font = 'bold 13px monospace'; g.fillStyle = PAL[0]; g.fillRect(x - 2, y - 2, w + 4, h + 4); g.fillStyle = PAL[6]; g.fillRect(x, y, w, h);
     g.fillStyle = PAL[15]; g.fillText('⚔ Krieg gegen ' + wc.name, x + w / 2, y + h / 2 + 1); }
@@ -405,6 +425,31 @@ HOOKS.ui.push(() => {
 });
 
 // ---------- Stadt antippen (Strategie-Ansicht): Fenster mit „Angreifen“ ----------
+// LD1: Laden im Außenposten (wie im Kugel-Test: Schaden, Leben, Tempo gegen Gold)
+const LADEN = { dmg: ['Schaden', 4, '+4 Schaden'], hp: ['Leben', 40, '+40 Leben'], speed: ['Tempo', 3, '+3 Tempo'] }, LADEN_MAX = 10, SHOPSAVE = 'fantasy-shop-1';
+const shopCost = n => 100 + 50 * n;
+for (const h of heroes) h.shop = { dmg: 0, hp: 0, speed: 0 };
+try { const d = JSON.parse(localStorage.getItem(SHOPSAVE)); if (d && d.v === 1) heroes.forEach((h, i) => { if (d.h[i]) Object.assign(h.shop, d.h[i]); }); } catch (e) {}
+const _heroStatsS = heroStats;
+heroStats = function (h) {
+  _heroStatsS(h);
+  const s = h.shop; if (!s) return;
+  const f = h.maxHp ? h.hp / h.maxHp : 1;
+  h.dmg += LADEN.dmg[1] * s.dmg; h.maxHp += LADEN.hp[1] * s.hp; if (h.hp > 0) h.hp = Math.round(h.maxHp * f);
+  h.baseSpeed += LADEN.speed[1] * s.speed; if (!h.dash) h.speed = h.baseSpeed;
+};
+for (const h of heroes) heroStats(h);
+function shopBuy(h, k) {
+  const n = h.shop[k], c = shopCost(n);
+  if (n >= LADEN_MAX || gold < c) return sfx('lose');
+  gold -= c; h.shop[k]++; heroStats(h); sfx('win'); floats.push({ x: h.x, y: h.y, h: 40, t: 1.2, txt: LADEN[k][2], c: 14 });
+  try { localStorage.setItem(SHOPSAVE, JSON.stringify({ v: 1, h: heroes.map(h => h.shop) })); } catch (e) {}
+}
+const LADEN_NEAR = 110;
+const shopPost = () => heroView() && sel && sel.hp > 0 ? cities.find(c => c.own && c.post && dist(sel, c.post) < LADEN_NEAR) || null : null;
+const shopBtn = () => [W / 2 - 60, 62 + fronts.length * 22, 120, 30];
+HOOKS.down.unshift((sx, sy) => { if (panelOn() || !shopPost() || !inBox(sx, sy, shopBtn())) return false; pick = { shop: sel }; buildMenu = false; return true; });
+HOOKS.update.push(() => { if (pick && pick.shop && !shopPost()) pick = null; });   // weggelaufen: Laden zu
 // NT5: in der Held-Ansicht erscheint nahe einer Stadt der Knopf „Krieg gegen …“
 const WAR_NEAR = 340;
 const warCity = () => heroView() && !panelOn() && fronts.length < FRONT_MAX && sel && sel.hp > 0 ? cities.find(c => cityAlive(c) && !frontOf(c) && dist(sel, c.hall) < WAR_NEAR) || null : null;
@@ -420,10 +465,14 @@ HOOKS.cmd.unshift((wx, wy) => {
 HOOKS.left.unshift((wx, wy) => { if (heroView() || (pick && pick.units)) return false; const c = cityAt(wx, wy); if (!c) return false; pick = { city: c }; return true; });
 const _panelB = panelSpec;
 panelSpec = function () {
+  if (pick && pick.shop) { const h = pick.shop;
+    return { title: 'Laden · Gold ' + Math.floor(gold), text: 'Für ' + (h.name || 'den gewählten Helden') + ' · bleibt dauerhaft',
+      btns: [...Object.keys(LADEN).map(k => ({ label: LADEN[k][2], sub: h.shop[k] >= LADEN_MAX ? 'voll' : shopCost(h.shop[k]) + ' Gold · ' + h.shop[k] + '/' + LADEN_MAX, ok: h.shop[k] < LADEN_MAX && gold >= shopCost(h.shop[k]), fn: () => shopBuy(h, k) })),
+        { label: '✕', ok: true, fn: () => { pick = null; } }] }; }
   if (!pick || !pick.city) return _panelB();
   const c = pick.city, f = frontOf(c), alive = cityAlive(c), tw = c.towers.filter(t => t.hp > 0 && foeStructs.includes(t)).length;
   return { title: c.name + ' · Stufe ' + c.lvl,
-    text: alive ? (f ? 'Krieg läuft · ' : '') + 'Türme ' + tw + '/' + c.towers.length + ' · 2 Häuptlinge · Halle ' + Math.ceil(c.hall.hp) + '/' + c.hall.maxHp : 'Zerstört – baut sich in ' + Math.ceil(c.dead / 60) + ' min neu auf',
+    text: alive ? (f ? 'Krieg läuft · ' : '') + 'Türme ' + tw + '/' + c.towers.length + ' · 3 Häuptlinge · Halle ' + Math.ceil(c.hall.hp) + '/' + c.hall.maxHp : 'Zerstört – baut sich in ' + Math.ceil(c.dead / 60) + ' min neu auf',
     btns: [f ? { label: '☮ Frieden', sub: 'Krieg beenden', ok: true, fn: () => { endFront(f, null); pick = null; } }
              : { label: '⚔ Krieg erklären', sub: fronts.length >= FRONT_MAX ? 'höchstens ' + FRONT_MAX + ' Kriege' : 'Vasallen: je 1 Nahrung', ok: alive && fronts.length < FRONT_MAX, fn: () => startFront(c) },
            { label: '✕', ok: true, fn: () => { pick = null; } }] };

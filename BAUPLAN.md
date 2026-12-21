@@ -1255,12 +1255,38 @@ Als Spieler will ich eine Ork-Stadt Schritt für Schritt einnehmen (Turm, Kasern
 - Status: in Arbeit (v0.90)
 - Prüfpunkte:
   - In der Held-Ansicht erscheint nahe einer Stadt (340 px) der Knopf „⚔ Krieg gegen …“. Ein Angriff des Helden auf ein Stadtgebäude erklärt den Krieg ebenfalls.
-  - Die Halle ist angreifbar, sobald ein Turm gefallen ist (ein Weg ist frei). Vorher: alle Türme.
+  - Die Halle ist angreifbar, sobald ein Weg frei ist (seit NT7: beide Türme eines Wegs).
   - Ist die Ork-Kaserne der Stadt zerstört, läuft in jeder eigenen Welle je Weg ein Belagerer mit (wie Super-Vasallen nach dem Inhibitor). Zeichen ★ in der Kriegszeile.
   - Fällt die Halle, ist die Stadt eingenommen: Außenposten mit eigener Fahne, 1 Gold alle 3 s, baut sich nicht neu auf, bleibt nach Neuladen.
   - Neue Kriege starten vom nächstgelegenen eigenen Punkt (Kaserne/Haupthaus oder Außenposten).
   - Gor eingenommen = Ork-Überfälle enden.
 - Entscheidungen (von mir, bitte prüfen): „Einnehmen“ statt „zerstören und 20 min später neu“; Orks erobern Außenposten nicht zurück.
+
+### NT6 Häuptlinge wie die Bots im Kugel-Test
+Als Spieler will ich auf jedem Weg einen Gegner-Helden, der klug kämpft, damit ich wie im Kugel-Test einen Gegenspieler habe.
+- Status: in Arbeit (v0.91)
+- Prüfpunkte:
+  - Je Stadt 3 Häuptlinge, je Weg einer: Zira (Weg 0, Speerwerferin), Urgul (Weg 1), Krazz (Weg 2).
+  - Zira schießt aus der Ferne (Reichweite 70), weicht vor Nahkämpfern zurück, ihr Wurfspeer (Q) verlangsamt 2 s.
+  - Kein Häuptling läuft ohne eigene Vasallen in eine Welle aus 3 oder mehr Vasallen.
+  - Unverändert: Flucht unter 30 % Leben, Heilung, Wurfaxt, Ansturm, höchstens 45 % des Wegs.
+
+### NT7 Zwei Türme je Weg
+Als Spieler will ich je Weg zwei Türme hintereinander, damit sich der Vormarsch wie im Kugel-Test in Etappen anfühlt.
+- Status: in Arbeit (v0.91)
+- Prüfpunkte:
+  - Je Weg ein äußerer (12 Felder vor der Halle) und ein innerer Turm (7 Felder). Findet sich kein Platz, fehlt der äußere (Moorfang: 5 Türme).
+  - Der innere Turm ist erst angreifbar, wenn der äußere desselben Wegs gefallen ist.
+  - Die Halle ist angreifbar, wenn auf einem Weg beide Türme gefallen sind (ersetzt die Regel aus NT5).
+
+### LD1 Laden im Außenposten
+Als Spieler will ich im Außenposten Gold gegen Werte tauschen, damit Gold aus dem Krieg wie im Kugel-Test direkt stärker macht.
+- Status: in Arbeit (v0.91)
+- Prüfpunkte:
+  - Nahe einem Außenposten (110 px) erscheint in der Held-Ansicht der Knopf „Laden“.
+  - 3 Käufe für den gewählten Helden: +4 Schaden, +40 Leben, +3 Tempo; Preis 100 Gold, je Kauf +50; höchstens 10 je Wert.
+  - Käufe bleiben nach Neuladen.
+- Entscheidung (von mir): Käufe bleiben dauerhaft, weil Partien bei uns nicht bei 0 anfangen.
 
 ### FX13 Ork-Überfälle ohne Kapitel-Sperre
 Als Spieler will ich, dass die Ork-Überfälle sicher kommen und angekündigt werden, damit ich sie nicht verpasse.

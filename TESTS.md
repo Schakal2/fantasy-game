@@ -525,9 +525,19 @@ Story NT5, FX13 · v0.90
 1. Spiel starten und warten: Unten in der Mitte erscheint „☠ Ork-Überfall in …“. Nach 3 min kommen 2 Orks zum Haupthaus.
 2. Mit dem Helden zu Grünzahn laufen (Sumpf). Nahe der Stadt erscheint oben der rote Knopf „⚔ Krieg gegen Grünzahn“. Antippen: Krieg beginnt, Vasallen kommen.
 3. Halle angreifen, solange alle Türme stehen: Text „erst einen Turm zerstören“.
-4. Mit den Vasallen einen Turm zerstören. Danach nimmt die Halle Schaden.
+4. Mit den Vasallen auf einem Weg erst den äußeren, dann den inneren Turm zerstören. Danach nimmt die Halle Schaden.
 5. Die Ork-Kaserne neben der Halle zerstören: Meldung „Ork-Kaserne gefallen!“, ab der nächsten Welle läuft je Weg ein großer Belagerer mit, in der Kriegszeile steht ★.
 6. Halle zerstören: „Grünzahn eingenommen!“. Dort steht ein Haus mit deiner Fahne und dem Namen „(eingenommen)“. Gold steigt langsam.
 7. Seite neu laden: Grünzahn ist weiter eingenommen.
 8. Krieg gegen Moorfang erklären: Die Vasallen starten jetzt in Grünzahn.
+
+## TP41 – Häuptlinge, zwei Türme, Laden (ca. 10 Min)
+Story NT6, NT7, LD1 · v0.91
+1. Zu Grünzahn laufen und Krieg erklären. Vor der Stadt stehen je Weg zwei Türme hintereinander (oben in der Zeile „Türme 6/6“).
+2. Inneren Turm angreifen, solange der äußere steht: Text „erst den äußeren Turm“.
+3. Auf jedem Weg kommt ein Häuptling. Zira (Weg mit der Speerwerferin) schießt aus der Ferne und weicht zurück, wenn du nah herangehst. Ihr Speer macht dich kurz langsam.
+4. Fühlen: Wirken die Häuptlinge wie ein Gegenspieler? Zu stark, zu schwach?
+5. Stadt einnehmen (beide Türme eines Wegs, dann Halle).
+6. Am Außenposten erscheint oben der Knopf „Laden“. Antippen, „+4 Schaden“ kaufen: Gold sinkt um 100, der nächste Kauf kostet 150.
+7. Seite neu laden: Der Kauf ist noch da (Held-Fenster zeigt den höheren Schaden).
 
