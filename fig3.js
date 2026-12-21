@@ -93,11 +93,16 @@ const FIG = (() => {
       sh.vertexShader = 'attribute float tint; attribute float mt; varying float vTint; varying float vMt; varying vec3 vRp; varying vec3 vRn;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vTint = tint; vMt = mt; vRp = position; vRn = normal;');
       sh.fragmentShader = 'uniform vec3 uTeam; uniform vec3 uFx; uniform sampler2DArray uFig; varying float vTint; varying float vMt; varying vec3 vRp; varying vec3 vRn;\n' + sh.fragmentShader.replace('#include <color_fragment>',
         `#include <color_fragment>
+        float tf = 1.0;
         { float L = floor(vMt + 0.5); if (L > 0.5) {                     // CT1: Muster in Ruhe-Pose-Lage (wandert mit dem Körper mit), WC3-Kontrast
           vec3 w = abs(vRn); vec2 uv = w.y > max(w.x, w.z) ? vRp.xz : (w.x > w.z ? vRp.zy : vRp.xy);
           float t = texture(uFig, vec3(uv * 0.9, L - 1.0)).r;
-          diffuseColor.rgb *= L > 4.5 ? 0.6 + 0.8 * t : 0.18 + 1.5 * t; } }
+          tf = abs(L - 5.0) < 0.5 ? 0.6 + 0.8 * t : abs(L - 10.0) < 0.5 ? 0.3 + 1.3 * t : 0.18 + 1.5 * t;   // Haut weich, Ork-Haut kräftiger, Rest harter Kontrast
+          tf *= mix(0.68, 1.12, smoothstep(-0.7, 0.7, vRn.y));                                             // CT2: gemaltes Licht von oben (Unterseiten dunkel)
+          float rim = 1.0 - abs(dot(normalize(vNormal), normalize(vViewPosition)));
+          tf *= 1.0 + 1.1 * rim * rim * rim * step(0.0, vRn.y + 0.35); } }                                  // helle Lichtkante am Umriss
         diffuseColor.rgb = mix(diffuseColor.rgb, uTeam * (0.35 + 0.9 * dot(diffuseColor.rgb, vec3(0.6))), vTint * step(0.0, uTeam.r));
+        diffuseColor.rgb *= tf;                                           // CT2: Muster erst nach der Teamfarbe (sonst schluckt sie den Kontrast)
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.55, 0.8, 1.2), uFx.y * 0.6);
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.6), uFx.x);`);
     };

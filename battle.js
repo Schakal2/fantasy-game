@@ -341,9 +341,11 @@ HOOKS.mesh.push(m => {
   for (const b of foeStructs) if (b.type === 'otower') {
     const x0 = b.tx * T, z0 = b.ty * T, cx = x0 + 16, cz = z0 + 16, c = k => (b.flash > 0 ? 15 : k);
     if (b.type === 'otower') {
-      m.box(cx - 7, 0, cz - 7, cx + 7, 30, cz + 7, c(3)); m.box(cx - 9, 30, cz - 9, cx + 9, 34, cz + 9, c(1));
-      for (const [dx, dz] of [[-9, -9], [5, -9], [-9, 5], [5, 5]]) m.box(cx + dx, 34, cz + dz, cx + dx + 4, 38, cz + dz + 4, c(1));   // Zinnen
-      m.box(cx - 1, 38, cz - 1, cx + 1, 50, cz + 1, c(4)); m.box(cx + 1, 44, cz - 0.5, cx + 9, 49, cz + 0.5, c(6));   // Fahne
+      const CT = typeof CODETEX !== 'undefined' && CODETEX && !(b.flash > 0), tx = n => { m.L = CT ? n : null; };   // CT2: Code-Texturen im Ork-Stil (13 Palisade, 11 Bohlen)
+      tx(13); m.box(cx - 7, 0, cz - 7, cx + 7, 30, cz + 7, c(3)); tx(11); m.box(cx - 9, 30, cz - 9, cx + 9, 34, cz + 9, c(1));
+      tx(13); for (const [dx, dz] of [[-9, -9], [5, -9], [-9, 5], [5, 5]]) { m.box(cx + dx, 34, cz + dz, cx + dx + 4, 38, cz + dz + 4, c(1));   // Zinnen
+        if (CT) { m.L = 0; m.cone(cx + dx + 2, cz + dz + 2, 1.6, 38, 46, 4, 0, 15); m.L = 13; } }                                   // Knochen-Stacheln
+      m.L = null; m.box(cx - 1, 38, cz - 1, cx + 1, 50, cz + 1, c(4)); tx(7); m.box(cx + 1, 44, cz - 0.5, cx + 9, 49, cz + 0.5, c(6)); m.L = null;   // Fahne
     }
   }
   for (const u of mins) if (u.hp > 0 && inView(u.x, u.y)) figOrMesh(m, u, heroes[0].tc || [9, 1]);

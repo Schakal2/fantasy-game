@@ -1063,6 +1063,22 @@ Als Spieler will ich Krieger und Haupthaus mit gemalten Fugen, Kanten und Materi
 
 Status: in Arbeit (v0.83, wartet auf Julians Test TP34)
 
+### CT2 Code-Texturen für alles
+Julian am 2026-12-21: „Die Texturen sollen besser werden.“
+Als Spieler will ich, dass alle Figuren, Gebäude und der Boden gemalt aussehen wie in Warcraft 3 / LoL, damit die Welt aus einem Guss ist.
+- [x] Alle Figuren-Typen (Ork, Troll, Goblin, Ghul, Magier, Hexe, Waldläufer, Arbeiter, Händler …): Haut, Leder, Stoff/Robe, Fell, Knochen mit großen gemalten Formen; gemaltes Licht von oben und helle Umrisskante
+- [x] Alle Gebäude: Kaserne, Turm, Schmiede, Bauernhof (Acker, Scheune, Strohdach), Baustelle; Ork-Halle, Kriegslager und Wachtürme mit Palisade, Felldach und Knochen-Stacheln; Putz am Fachwerk cremefarben
+- [x] Boden: gemalte Gras-, Wald-, Sumpf-, Fels- und Ödland-Flächen mit Büscheln und Steinen, Wege mit dunkler Kante; Bäume mit Laubbüscheln und Rinde
+- [x] Doppelte Muster-Auflösung (256 statt 128); Schalter „Code-Texturen“ im Menü zeigt weiter den alten Look
+- [x] Alles per Code, keine Bilddateien, nichts Fremdes
+
+*Bau-Entscheidungen v0.89 (von einem zweiten Agenten gebaut, von mir an Bildern geprüft und zusammengeführt):*
+- Gemessen: Texturen erzeugen dauert beim Start 461 ms statt 75 ms (Testbrowser), also ca. +0,4 s; auf schwachen Handys geschätzt +1 s oder mehr.
+- Mit ausgeschaltetem Schalter weichen unter 1 % der Pixel vom alten Stand ab.
+- Nicht gemacht: Waffen, Stab und Umhang ohne Muster; Elfen- und Zwergen-Gebäude nicht eigens angesehen; Schindeln am Haupthaus wirken von oben leicht wie Stufen; Flimmern nur an Standbildern geprüft, nicht in Bewegung.
+
+Status: in Arbeit (v0.89, wartet auf Julians Test TP39)
+
 ### NG4 Gebäude als CC0-Modelle
 Als Spieler will ich richtige Gebäude, damit Basis und Städte wie in einem Strategiespiel aussehen.
 - [ ] Haupthaus (3 Stufen), Bauernhof, Kaserne, Turm, Schmiede, Lager, Truhe aus „Ultimate Fantasy RTS“ / „Medieval Village“ (CC0)

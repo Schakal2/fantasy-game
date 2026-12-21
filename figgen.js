@@ -47,11 +47,11 @@ const FIGGEN = (() => {
 
   // ---------- Geometrie-Bausteine (Ruhe-Pose, Welt-Koordinaten) ----------
   function Geo(boneIdx) {
-    const G = { P: [], C: [], T: [], J: [], W: [], I: [], M: [], bi: boneIdx, metal: false };
+    const G = { P: [], C: [], T: [], J: [], W: [], I: [], M: [], K: [], bi: boneIdx, metal: false, kind: 0 };
     const col = c => (c instanceof THREE.Color ? c : new THREE.Color(c));
     // Ecke: Position, Farbe, Teamfarbe (0/1), Knochen (ein Name oder [[Name, Gewicht], …]).
     G.v = (p, c, tint, bone) => {
-      G.P.push(p.x, p.y, p.z); G.C.push(c.r, c.g, c.b, 0); G.T.push(tint ? 1 : 0); G.M.push(G.metal ? 1 : 0);
+      G.P.push(p.x, p.y, p.z); G.C.push(c.r, c.g, c.b, 0); G.T.push(tint ? 1 : 0); G.M.push(G.metal ? 1 : 0); G.K.push(G.kind);
       const bw = Array.isArray(bone) ? bone : [[bone, 1]];
       for (let k = 0; k < 4; k++) { const e = bw[k]; G.J.push(e ? G.bi[e[0]] : 0); G.W.push(e ? e[1] : 0); }
       return G.P.length / 3 - 1;
@@ -133,19 +133,22 @@ const FIGGEN = (() => {
     }
   }
 
-  // CT1: Material-Art je Ecke für die Code-Texturen (nur Krieger mit Plattenrüstung): 0 ohne, 1 Platte, 2 Kettenhemd, 3 Leder, 4 Stoff, 5 Haut.
-  // Bestimmt über die Grundfarbe der Ecke (vor der Schattierung), damit kein Bauteil einzeln umgebaut werden muss.
-  function matKinds(G, T, skin, metal, trim) {
+  // CT1/CT2: Material-Art je Ecke für die Code-Texturen (alle Typen): 0 ohne, 1 Platte, 2 Schuppen/Kette, 3 Leder, 4 Stoff, 5 Haut, 6 Robe,
+  // 7 Fell, 8 Knochen/Horn, 9 Holz, 10 Ork-Haut (Muskeln), 11 Haar/Bart. Ebene in tex3.js FIG_FN = Art − 1.
+  // Bestimmt über die Grundfarbe der Ecke (vor der Schattierung), damit kein Bauteil einzeln umgebaut werden muss; G.kind (G.K) geht vor.
+  function matKinds(G, T, skin, metal, trim, race) {
     const n = G.T.length, out = new Float32Array(n);
-    if (typeof CODETEX === 'undefined' || !CODETEX || T.torso !== 'plate') return out;
-    const ref = [[metal, 1], [COL.metal, 1], [COL.gold, 1], [trim, 1], [COL.dark, 2], [COL.leather, 3], [COL.leatherD, 3], [COL.boot, 3], [COL.wood, 3], [COL.fur, 3],
-      [COL.cloth, 4], [COL.cloth2, 4], [skin, 5]].map(([c, k]) => [new THREE.Color(c), k]);
+    if (typeof CODETEX === 'undefined' || !CODETEX) return out;
+    const SK = race === 'orc' || race === 'goblin' || race === 'troll' || race === 'ghoul' ? 10 : 5, robe = T.robeC || COL.robe;
+    const ref = [[metal, 1], [COL.metal, 1], [COL.gold, 1], [trim, 1], [COL.dark, T.skirt === 'mail' ? 2 : 1], [robe, 6], [COL.leather, 3], [COL.leatherD, 3], [COL.boot, 3],
+      [COL.wood, 9], [COL.fur, 7], [COL.bone, 8], [COL.cloth, 4], [COL.cloth2, 4], [0x5a4a38, 4], [0x4a3a30, 4], [0xe8d070, 11], [0x6a3a1a, 11], [0x8a4a1c, 11], [0x8a8478, 11], [0xc04030, 11],
+      [skin, SK], [lerpC(skin, 0x000000, 0.08), SK], [lerpC(skin, 0x000000, 0.1), SK]].map(([c, k]) => [new THREE.Color(c), k]);
     for (let v = 0; v < n; v++) {
-      if (G.T[v]) { out[v] = 4; continue; }
+      if (G.K[v]) { out[v] = G.K[v]; continue; }
       const r = G.C[v * 4], g = G.C[v * 4 + 1], b = G.C[v * 4 + 2];
       let best = 0, bd = 0.004;
       for (const [c, k] of ref) { const d = (c.r - r) ** 2 + (c.g - g) ** 2 + (c.b - b) ** 2; if (d < bd) { bd = d; best = k; } }
-      out[v] = best;
+      out[v] = best || (G.T[v] ? 4 : 0);
     }
     return out;
   }
@@ -243,8 +246,10 @@ const FIGGEN = (() => {
       G.box([0, h - 0.35, 0.33 * tw], [0.16, 0.7, 0.04], skirtBW(0.3), trim);   // Goldstreifen vorn
     }
     if (T.skirt === 'loin') {
+      G.kind = SKIN[race] && race !== 'human' && race !== 'elf' && race !== 'dwarf' ? 7 : 0;     // CT2: Fell-Schurz bei Orks, Trollen, Goblins, Ghulen
       for (const z of [1, -1]) G.loft([[[0, h + 0.02, 0.2 * z], 0.15, 0.03], [[0, h - 0.45, 0.24 * z], 0.17, 0.03]], 4, (t, p) => [['Hips', 1 - t * 0.4], ['UpperLeg_L', t * 0.2], ['UpperLeg_R', t * 0.2]], skirtC, { tint: 1, rot: Math.PI / 4 });
       G.loft([[[0, h + 0.05, 0], 0.27 * tw, 0.21], [[0, h - 0.12, 0], 0.29 * tw, 0.23]], 10, 'Hips', COL.leather, { capA: false, capB: false });
+      G.kind = 0;
     }
     if (T.tabard) {                                                     // Wappenrock vorn und hinten (Teamfarbe)
       for (const z of [1, -1]) G.loft([[[0, ch + 0.0, (0.25 * z + zc(ch)) * tw], 0.17 * tw, 0.02], [[0, h - 0.5, 0.29 * z * tw], 0.19 * tw, 0.02]], 4,
@@ -383,7 +388,7 @@ const FIGGEN = (() => {
     g.setAttribute('position', new THREE.Float32BufferAttribute(G.P, 3));
     g.setAttribute('color', new THREE.Float32BufferAttribute(G.C, 4));
     g.setAttribute('tint', new THREE.Float32BufferAttribute(G.T, 1));
-    g.setAttribute('mt', new THREE.Float32BufferAttribute(matKinds(G, T, skin, metal, trim), 1));
+    g.setAttribute('mt', new THREE.Float32BufferAttribute(matKinds(G, T, skin, metal, trim, race), 1));
     g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(G.J, 4));
     g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(G.W, 4));
     g.setIndex(G.I);

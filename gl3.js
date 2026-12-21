@@ -42,15 +42,20 @@ function initGL3(canvas) {
     int tileAt(ivec2 i) { if (i.x < 0 || i.y < 0 || i.x >= int(uMS.x) || i.y >= int(uMS.y)) return 2; return int(texelFetch(uMap, i, 0).r * 255.0 + 0.5); }\n`;
   const hook = (m, key, fn) => { m.onBeforeCompile = sh => { Object.assign(sh.uniforms, UNI); fn(sh); }; m.customProgramCacheKey = () => key; return m; };
   // Gegenstände: Muster je Textur-Art (Attribut tl), dreiachsig nach Weltlage; wind = Laub wiegt sich.
+  const CT = typeof CODETEX !== 'undefined' && CODETEX;
   const objMat = wind => hook(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), 'obj' + wind, sh => {
     sh.vertexShader = 'attribute float tl; varying float vTl; varying vec3 vWp; varying vec3 vWn; uniform float uT;\n' + sh.vertexShader.replace('#include <begin_vertex>',
       '#include <begin_vertex>\n vTl = tl; vWn = objectNormal;' + (wind ? ' if (tl > 4.5 && tl < 5.5) { float h = max(position.y - 3.0, 0.0); transformed.x += sin(uT * 1.6 + position.x * 0.07 + position.z * 0.05) * 0.035 * h; transformed.z += cos(uT * 1.3 + position.x * 0.05) * 0.025 * h; }' : '') + ' vWp = position;');
     sh.fragmentShader = 'uniform sampler2DArray uDet; varying float vTl; varying vec3 vWp; varying vec3 vWn;\n' + sh.fragmentShader.replace('#include <color_fragment>',
       `#include <color_fragment>
       { float L = floor(vTl + 0.5); if (L > 0.5) { vec3 w = abs(vWn); vec2 uv = w.y > max(w.x, w.z) ? vWp.xz : (w.x > w.z ? vWp.zy : vWp.xy);
-        if (L > 7.5) { vec4 d = texture(uDet, vec3(uv / 32.0, L));                       // CT1: WC3-Stil – starker Kontrast, Holz-Maske, gemalter Schatten unten
-          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.16, 0.08, 0.035), 1.0 - d.a);
-          diffuseColor.rgb *= (0.2 + 1.55 * d.r) * mix(0.45, 1.0, smoothstep(0.0, 7.0, vWp.y)) * (vWn.y > 0.6 ? 1.15 : 1.0);
+        ${CT ? 'if (L < 5.5) L += 15.0;' : ''}                                              // CT2: gemalte Fassungen von Holz, Fels, Mauer, Ziegel, Laub (Ebenen 16–20)
+        if (L > 7.5) {                                                                   // CT1/CT2: WC3-Stil – fest gemalte Farben (Alpha = Anteil Eckenfarbe), harter Kontrast, gemalter Schatten unten
+          bool roof = abs(L - 9.0) < 0.5 || abs(L - 12.0) < 0.5 || abs(L - 14.0) < 0.5 || abs(L - 19.0) < 0.5;
+          if (roof && w.y > 0.25 && w.y < 0.97) uv = vec2(w.x > w.z ? vWp.z : vWp.x, vWp.y * 2.0);   // Dach: Reihen laufen waagrecht ums Dach (v = Höhe)
+          vec4 d = texture(uDet, vec3(uv / 32.0, L));
+          diffuseColor.rgb = mix(pow(d.rgb, vec3(2.2)), diffuseColor.rgb * (0.2 + 1.55 * d.r), d.a);
+          diffuseColor.rgb *= w.y > 0.6 ? 1.15 : mix(0.45, 1.0, smoothstep(0.0, 7.0, vWp.y));
         } else diffuseColor.rgb *= 0.45 + 1.1 * texture(uDet, vec3(uv / 16.0, L)).r; } }`);
   });
   const mat = objMat(false), matW = objMat(true);
@@ -61,12 +66,16 @@ function initGL3(canvas) {
       `vec2 p = vWp.xz / 16.0;
       if (tileAt(ivec2(floor(p))) == 2) discard;
       float nz = texture(uDet, vec3(vWp.xz / 90.0, 7.0)).r - 0.5 + (texture(uDet, vec3(vWp.xz / 23.0, 6.0)).r - 0.5) * 0.6;
-      vec2 q = p - 0.5 + nz * 0.9; ivec2 i = ivec2(floor(q)); vec2 f = smoothstep(0.25, 0.75, fract(q)); vec2 uv = vWp.xz / 32.0;
+      vec2 q = p - 0.5 + nz * 0.9; ivec2 i = ivec2(floor(q)); vec2 f = smoothstep(${CT ? '0.36, 0.64' : '0.25, 0.75'}, fract(q)); vec2 uv = vWp.xz / 32.0;
       int t00 = tileAt(i), t10 = tileAt(i + ivec2(1, 0)), t01 = tileAt(i + ivec2(0, 1)), t11 = tileAt(i + ivec2(1, 1));
       vec3 tc;
-      if (t00 == t10 && t00 == t01 && t00 == t11) tc = texture(uTer, vec3(uv, float(t00))).rgb;   // meist: alle gleich, nur einmal lesen
+      if (t00 == t10 && t00 == t01 && t00 == t11) { tc = texture(uTer, vec3(uv, float(t00))).rgb;   // meist: alle gleich, nur einmal lesen
+        ${CT ? `float mz = texture(uDet, vec3(vWp.xz / 137.0, 6.0)).r;                                // CT2: zwei Maßstäbe fleckenweise mischen – bricht das sichtbare Raster der Kachel
+        if (mz > 0.5) tc = mix(tc, texture(uTer, vec3(uv * 0.62 + vec2(0.37, 0.71), float(t00))).rgb, smoothstep(0.5, 0.53, mz));` : ''} }
       else tc = mix(mix(texture(uTer, vec3(uv, float(t00))).rgb, texture(uTer, vec3(uv, float(t10))).rgb, f.x),
                     mix(texture(uTer, vec3(uv, float(t01))).rgb, texture(uTer, vec3(uv, float(t11))).rgb, f.x), f.y);
+      ${CT ? `{ float rd = mix(mix(float(t00 == 10), float(t10 == 10), f.x), mix(float(t01 == 10), float(t11 == 10), f.x), f.y);   // CT2: Wege mit dunkler, gemalter Kante
+        float ed = 4.0 * rd * (1.0 - rd); tc *= 1.0 - 0.5 * ed * ed; }` : ''}
       diffuseColor.rgb = tc * (0.9 + 0.45 * (texture(uDet, vec3(vWp.xz / 211.0, 7.0)).r - 0.5) * 2.0 + nz * 0.25);   // großflächige Helligkeit gegen sichtbare Wiederholung`);
   });
   // Wasser: Wellen (bewegte Normale), Glanz der Sonne, Himmelsfarbe in den Wellen, Schaum am Ufer.
@@ -109,6 +118,14 @@ function initGL3(canvas) {
       { vec2 ip = instanceMatrix[3].xz; float h = max(position.y - 9.0, 0.0);
         transformed.x += sin(uT * 1.5 + ip.x * 0.07 + ip.y * 0.05) * 0.022 * h; transformed.z += cos(uT * 1.2 + ip.x * 0.05) * 0.016 * h; }
       #endif`);
+    if (CT) {                                                         // CT2: gemalte Büschel (Ebene 20) auf dem Laub, Bretter-Maserung (16) auf der Rinde, kräftigerer Kontrast
+      sh.uniforms.uDet = UNI.uDet;
+      sh.vertexShader = 'varying vec3 vTp; varying vec3 vTn;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vTp = position; vTn = normal;');
+      sh.fragmentShader = 'uniform sampler2DArray uDet; varying vec3 vTp; varying vec3 vTn;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+        { bool bark = diffuseColor.r > diffuseColor.g; vec3 w = abs(vTn);
+          vec2 uv = bark ? vec2(vTp.x + vTp.z, vTp.y) / 9.0 : (w.y > 0.75 ? vTp.xz : vec2(vTp.x + vTp.z, vTp.y * 1.4)) / 20.0;
+          diffuseColor.rgb *= 0.42 + 1.25 * texture(uDet, vec3(uv, bark ? 16.0 : 20.0)).r; }`);
+    }
   };
   treeMat.customProgramCacheKey = () => 'tree';
   const TM = new THREE.Matrix4(), TQ = new THREE.Quaternion(), TE = new THREE.Euler(), TP = new THREE.Vector3(), TS = new THREE.Vector3(), TC = new THREE.Color();

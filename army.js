@@ -136,17 +136,22 @@ HOOKS.update.push(dt => {
 HOOKS.mesh.push(m => {
   for (const b of foeStructs) {
     const x0 = b.tx * T, z0 = b.ty * T, x1 = x0 + 32, z1 = z0 + 32, cx = x0 + 16, cz = z0 + 16, c = k => (b.flash > 0 ? 15 : k);
+    const CT = typeof CODETEX !== 'undefined' && CODETEX && !(b.flash > 0), tx = n => { m.L = CT ? n : null; };   // CT2: Code-Texturen im Ork-Stil (tex3.js: 13 Palisade, 14 Fell-Dach)
     if (b.type === 'otower') continue;                 // Wachturm: battle.js
     if (b.type === 'ohall' || b.type === 'chall') {
-      m.box(x0 + 2, 0, z0 + 2, x1 - 2, 14, z1 - 2, c(1));
-      m.cone(cx, cz, 22, 14, 32, 4, Math.PI / 4, c(0));
-      m.box(cx - 4, 0, z1 - 2.5, cx + 4, 9, z1 - 1.5, c(0));
+      tx(13); m.box(x0 + 2, 0, z0 + 2, x1 - 2, 14, z1 - 2, c(1));
+      tx(14); m.cone(cx, cz, 22, 14, 32, 4, Math.PI / 4, c(0));
+      tx(0); m.box(cx - 4, 0, z1 - 2.5, cx + 4, 9, z1 - 1.5, c(0));
       m.box(cx - 7, 2, z1 - 1, cx - 5, 12, z1 + 2, c(15)); m.box(cx + 5, 2, z1 - 1, cx + 7, 12, z1 + 2, c(15));   // Hauer am Tor
-      m.box(x0 + 3, 14, z0 + 3, x0 + 4, 38, z0 + 4, c(4)); m.box(x0 + 4, 32, z0 + 3, x0 + 11, 37, z0 + 3.6, c(6));   // rote Fahne
+      if (CT) { for (const [px, pz] of [[x0 + 2, z0 + 2], [x1 - 2, z0 + 2], [x0 + 2, z1 - 2], [x1 - 2, z1 - 2]]) m.cone(px, pz, 1.8, 12, 23, 4, 0, 15);   // Knochen-Stacheln an den Ecken und am First
+        m.cone(cx, cz, 1.6, 30, 39, 4, 0, 15); }
+      m.L = null; m.box(x0 + 3, 14, z0 + 3, x0 + 4, 38, z0 + 4, c(4)); tx(7); m.box(x0 + 4, 32, z0 + 3, x0 + 11, 37, z0 + 3.6, c(6)); m.L = null;   // rote Fahne
     } else {
-      m.box(x0 + 3, 0, z0 + 3, x1 - 3, 10, z1 - 3, c(3));
-      m.cone(cx, cz, 19, 10, 24, 5, 0.3, c(4));
-      m.box(cx - 2.5, 4, z1 - 3.4, cx + 2.5, 9, z1 - 2.6, c(15)); m.box(cx - 1.5, 5, z1 - 3.6, cx - 0.5, 6.5, z1 - 3.3, c(0)); m.box(cx + 0.5, 5, z1 - 3.6, cx + 1.5, 6.5, z1 - 3.3, c(0));   // Schädel
+      tx(13); m.box(x0 + 3, 0, z0 + 3, x1 - 3, 10, z1 - 3, c(3));
+      tx(14); m.cone(cx, cz, 19, 10, 24, 5, 0.3, c(4));
+      if (CT) { tx(0); for (let i = 0; i < 5; i++) { const a = 0.3 - i * 2 * Math.PI / 5; m.cone(cx + Math.cos(a) * 15, cz + Math.sin(a) * 15, 1.4, 9, 18, 4, 0, 15); } }   // Stacheln an den Zelt-Ecken
+      tx(0); m.box(cx - 2.5, 4, z1 - 3.4, cx + 2.5, 9, z1 - 2.6, c(15)); m.box(cx - 1.5, 5, z1 - 3.6, cx - 0.5, 6.5, z1 - 3.3, c(0)); m.box(cx + 0.5, 5, z1 - 3.6, cx + 1.5, 6.5, z1 - 3.3, c(0));   // Schädel
+      m.L = null;
     }
   }
 });

@@ -325,45 +325,49 @@ function startBuild() {
 function buildingMesh(m, b) {
   const x0 = b.tx * T, z0 = b.ty * T, x1 = x0 + b.w * T, z1 = z0 + b.h * T, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, f = b.built;
   const c = k => (b.flash > 0 ? 15 : k);
+  const tx = n => { m.L = CODETEX && !(b.flash > 0) ? n : null; };   // CT2: Code-Textur-Ebene (tex3.js DET_FN) für die folgenden Teile; ohne CODETEX wie bisher
   if (f < 1) {                               // Baustelle: Gerüst wächst
     const H = 4 + 16 * f;
-    m.box(x0 + 3, 0, z0 + 3, x1 - 3, H, z1 - 3, c(4));
+    tx(11); m.box(x0 + 3, 0, z0 + 3, x1 - 3, H, z1 - 3, c(4)); m.L = null;
     for (const [px, pz] of [[x0 + 1, z0 + 1], [x1 - 3, z0 + 1], [x0 + 1, z1 - 3], [x1 - 3, z1 - 3]]) m.box(px, 0, pz, px + 2, 20, pz + 2, c(9));
     return;
   }
   if (b.type === 'hall') {
     const L = b.lvl || 1, hh = 13 + (L - 1) * 4;
     const RL = raceLook();                    // Farben je Rasse (RA5)
-    if (CODETEX && !(b.flash > 0)) m.L = 8;                                   // CT1: Code-Textur Wand (Stein + Fachwerk)
+    tx(8);                                                                    // CT1: Code-Textur Wand (Stein + Fachwerk)
     m.box(x0 + 2, 0, z0 + 2, x1 - 2, hh, z1 - 2, c(RL.wall));
-    if (CODETEX && !(b.flash > 0)) m.L = 9;                                   // CT1: Dachschindeln
+    tx(9);                                                                    // CT1: Dachschindeln
     m.cone(cx, cz, b.w * T * (armyRace() === 'elf' ? 0.6 : 0.72), hh, hh + 15, armyRace() === 'elf' ? 6 : 4, armyRace() === 'elf' ? 0 : Math.PI / 4, c(RL.roof));   // Elfen: Sechseck, flache Seite nach vorn, nicht breiter als das Haus (FX2)
+    tx(11); m.box(cx - 3, 0, z1 - 2.5, cx + 3, 8, z1 - 1.5, c(4));           // Tür (Bohlen mit Eisenband)
     m.L = null;
-    m.box(cx - 3, 0, z1 - 2.5, cx + 3, 8, z1 - 1.5, c(4));                   // Tür
-    m.box(x1 - 5, hh, z0 + 4, x1 - 4, hh + 21, z0 + 5, c(4)); m.box(x1 - 4, hh + 15, z0 + 4, x1 + 3, hh + 20, z0 + 4.6, c(8));   // Fahne
+    m.box(x1 - 5, hh, z0 + 4, x1 - 4, hh + 21, z0 + 5, c(4)); tx(7); m.box(x1 - 4, hh + 15, z0 + 4, x1 + 3, hh + 20, z0 + 4.6, c(8)); m.L = null;   // Fahne
     if (L >= 2) for (const [px, pz] of [[x0, z0], [x1 - 6, z0], [x0, z1 - 6], [x1 - 6, z1 - 6]]) {   // Festung: Ecktürme
-      m.box(px, 0, pz, px + 6, hh + 8, pz + 6, c(7)); m.cone(px + 3, pz + 3, 4.5, hh + 8, hh + 14, 4, Math.PI / 4, c(L >= 3 ? 14 : 6));
+      tx(10); m.box(px, 0, pz, px + 6, hh + 8, pz + 6, c(7)); tx(9); m.cone(px + 3, pz + 3, 4.5, hh + 8, hh + 14, 4, Math.PI / 4, c(L >= 3 ? 14 : 6));
     }
+    tx(10);
     if (L >= 3) { m.box(x0 - 3, 0, z0 - 3, x1 + 3, 5, z0 - 1, c(10)); m.box(x0 - 3, 0, z0 - 3, x0 - 1, 5, z1 + 3, c(10)); m.box(x1 + 1, 0, z0 - 3, x1 + 3, 5, z1 + 3, c(10)); }   // Burg: Mauer
+    m.L = null;
     if (b.up) { const f = 1 - b.up.t / b.up.full; for (const [px, pz] of [[x0 - 1, z1 - 1], [x1 - 1, z1 - 1]]) m.box(px, 0, pz, px + 2, 6 + 24 * f, pz + 2, c(9)); }   // Gerüst beim Ausbau
   } else if (b.type === 'farm') {
-    for (let i = 0; i < 5; i++) m.quad([x0 + 2 + i * 5.6, 0.3, z0 + 2], [x0 + 2 + i * 5.6, 0.3, z1 - 2], [x0 + 5 + i * 5.6, 0.3, z1 - 2], [x0 + 5 + i * 5.6, 0.3, z0 + 2], c(i % 2 ? 9 : 14), true);
-    m.box(x0, 0, z0, x1, 2.5, z0 + 1, c(4)); m.box(x0, 0, z1 - 1, x1, 2.5, z1, c(4)); m.box(x0, 0, z0, x0 + 1, 2.5, z1, c(4)); m.box(x1 - 1, 0, z0, x1, 2.5, z1, c(4));
-    m.box(x1 - 11, 0, z0 + 2, x1 - 2, 8, z0 + 11, c(raceLook().wall)); m.cone(x1 - 6.5, z0 + 6.5, 7, 8, 15, 4, Math.PI / 4, c(raceLook().roof));
+    tx(15); for (let i = 0; i < 5; i++) m.quad([x0 + 2 + i * 5.6, 0.3, z0 + 2], [x0 + 2 + i * 5.6, 0.3, z1 - 2], [x0 + 5 + i * 5.6, 0.3, z1 - 2], [x0 + 5 + i * 5.6, 0.3, z0 + 2], c(i % 2 ? 9 : 14), true);
+    m.L = null; m.box(x0, 0, z0, x1, 2.5, z0 + 1, c(4)); m.box(x0, 0, z1 - 1, x1, 2.5, z1, c(4)); m.box(x0, 0, z0, x0 + 1, 2.5, z1, c(4)); m.box(x1 - 1, 0, z0, x1, 2.5, z1, c(4));
+    tx(11); m.box(x1 - 11, 0, z0 + 2, x1 - 2, 8, z0 + 11, c(raceLook().wall)); tx(12); m.cone(x1 - 6.5, z0 + 6.5, CODETEX ? 8 : 7, 8, 15, 4, Math.PI / 4, c(raceLook().roof)); m.L = null;   // CT2: Bohlen-Scheune mit Strohdach
   } else if (b.type === 'barracks') {
     const RL = raceLook();
-    m.box(x0 + 2, 0, z0 + 2, x1 - 2, 14, z1 - 2, c(RL.wall === 15 ? 10 : RL.wall === 12 ? 7 : RL.wall));
-    m.cone(cx, cz, b.w * T * (armyRace() === 'elf' ? 0.6 : 0.72), 14, 25, armyRace() === 'elf' ? 6 : 4, armyRace() === 'elf' ? 0 : Math.PI / 4, c(RL.roof === 6 ? 1 : RL.roof));
-    m.box(cx - 4, 4, z1 - 2.6, cx + 4, 11, z1 - 1.6, c(6)); m.box(cx - 1, 5, z1 - 2.8, cx + 1, 10, z1 - 2.4, c(14));   // Wappen
+    tx(10); m.box(x0 + 2, 0, z0 + 2, x1 - 2, 14, z1 - 2, c(RL.wall === 15 ? 10 : RL.wall === 12 ? 7 : RL.wall));
+    tx(9); m.cone(cx, cz, b.w * T * (armyRace() === 'elf' ? 0.6 : 0.72), 14, 25, armyRace() === 'elf' ? 6 : 4, armyRace() === 'elf' ? 0 : Math.PI / 4, c(RL.roof === 6 ? 1 : RL.roof));
+    tx(7); m.box(cx - 4, 4, z1 - 2.6, cx + 4, 11, z1 - 1.6, c(6)); tx(0); m.box(cx - 1, 5, z1 - 2.8, cx + 1, 10, z1 - 2.4, c(14)); m.L = null;   // Wappen
   } else if (b.type === 'smith') {         // Schmiede: Steinhaus, Esse mit Glut, Amboss
-    m.box(x0 + 2, 0, z0 + 2, x1 - 8, 11, z1 - 2, c(7));
-    m.cone(cx - 3, cz, 15, 11, 19, 4, Math.PI / 4, c(3));
-    m.box(x1 - 10, 0, z0 + 3, x1 - 3, 22, z0 + 10, c(3)); m.box(x1 - 9, 22, z0 + 4, x1 - 4, 23, z0 + 9, c((performance.now() / 250 | 0) % 2 ? 9 : 6));   // Esse
-    m.box(x1 - 9, 0, z1 - 9, x1 - 4, 3, z1 - 5, c(0)); m.box(x1 - 10, 3, z1 - 9, x1 - 3, 5, z1 - 5, c(10));                 // Amboss
+    tx(10); m.box(x0 + 2, 0, z0 + 2, x1 - 8, 11, z1 - 2, c(7));
+    tx(9); m.cone(cx - 3, cz, 15, 11, 19, 4, Math.PI / 4, c(3));
+    tx(18); m.box(x1 - 10, 0, z0 + 3, x1 - 3, 22, z0 + 10, c(3)); tx(0); m.box(x1 - 9, 22, z0 + 4, x1 - 4, 23, z0 + 9, c((performance.now() / 250 | 0) % 2 ? 9 : 6));   // Esse
+    m.L = null; m.box(x1 - 9, 0, z1 - 9, x1 - 4, 3, z1 - 5, c(0)); m.box(x1 - 10, 3, z1 - 9, x1 - 3, 5, z1 - 5, c(10));                 // Amboss
   } else if (b.type === 'tower') {
-    m.box(x0 + 3, 0, z0 + 3, x1 - 3, 28, z1 - 3, c(7));
+    tx(10); m.box(x0 + 3, 0, z0 + 3, x1 - 3, 28, z1 - 3, c(7));
     m.box(x0 + 1, 28, z0 + 1, x1 - 1, 31, z1 - 1, c(3));
     for (const [px, pz] of [[x0 + 1, z0 + 1], [x1 - 4, z0 + 1], [x0 + 1, z1 - 4], [x1 - 4, z1 - 4]]) m.box(px, 31, pz, px + 3, 35, pz + 3, c(7));
+    m.L = null;
   }
 }
 // Vorkommen: Fels mit Brocken in der Farbe des Rohstoffs; je weniger übrig, desto flacher.

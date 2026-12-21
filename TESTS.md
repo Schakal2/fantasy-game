@@ -510,3 +510,12 @@ Stories: KL4 · Erwartete Version: **v0.87** oder höher · https://schakal2.git
 - [ ] 38.3 E tauscht deinen Platz mit einem Begleiter; Q heilt die Begleiter
 - [ ] 38.4 Ab Level 6: R ruft den Seelengolem
 - [ ] 38.5 Wichtigste Frage: Spielt er sich wirklich anders als die anderen drei?
+
+## TP39 – Code-Texturen für alles (ca. 5 Min)
+Stories: CT2 · Erwartete Version: **v0.89** oder höher · https://schakal2.github.io/fantasy-game/
+- [ ] 39.1 Startet das Spiel noch schnell genug (es rechnet jetzt ca. eine halbe Sekunde länger)?
+- [ ] 39.2 Boden: dunkleres, gemaltes Gras mit Büscheln; Weg mit Steinen und dunkler Kante
+- [ ] 39.3 Gebäude: Kaserne, Turm, Schmiede, Bauernhof haben Steine, Schindeln, Stroh; Haupthaus mit hellem Putz
+- [ ] 39.4 Figuren: Orks, Trolle, Arbeiter, Magier haben gemalte Haut, Leder, Stoff
+- [ ] 39.5 Beim Laufen und Zoomen: flimmert etwas? Läuft es so flüssig wie vorher?
+- [ ] 39.6 Menü → „Code-Texturen“ aus und wieder an: Welcher Look gefällt dir besser? Was ist zu dunkel, zu bunt, zu unruhig?
