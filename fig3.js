@@ -13,7 +13,7 @@ const FIG = (() => {
 
   // NG3b: eigene Code-Figuren (figgen.js). Name 'code:Typ:Rasse:Kopf:Bart'.
   const CKIND = {
-    soldier: ['knight'], archer: ['ranger'], worker: ['worker'], merchant: ['merchant'], captain: ['captain'], scout: ['ranger', 'human', 'hair'],
+    soldier: ['knight'], archer: ['ranger'], worker: ['worker'], merchant: ['merchant'], captain: ['captain'], siege: ['captain'], scout: ['ranger', 'human', 'hair'],
     ilsa: ['ranger', 'elf', 'hair'], witch: ['witch'], orc: ['orc', 'orc'], orkkrieger: ['orc', 'orc', 'grukk'], orkschuetze: ['orc', 'orc'],
     chief: ['orcchief', 'orc'], goblin: ['goblin', 'goblin'], vgrunt: ['orc', 'orc'], vspear: ['orc', 'orc'], ohero: ['orcchief', 'orc'],
     ghoul: ['ghoul', 'ghoul'], troll: ['troll', 'troll'], bergtroll: ['troll', 'troll'],

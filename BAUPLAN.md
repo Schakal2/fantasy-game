@@ -1250,6 +1250,27 @@ Als Spieler will ich einer feindlichen Stadt den Krieg erklären und meine Vasal
 
 Status: in Arbeit (v0.84, wartet auf Julians Test TP35)
 
+### NT5 Stadt einnehmen wie in LoL
+Als Spieler will ich eine Ork-Stadt Schritt für Schritt einnehmen (Turm, Kaserne, Halle), damit sich der Angriff wie eine LoL-Partie anfühlt und die Stadt danach mir gehört.
+- Status: in Arbeit (v0.90)
+- Prüfpunkte:
+  - In der Held-Ansicht erscheint nahe einer Stadt (340 px) der Knopf „⚔ Krieg gegen …“. Ein Angriff des Helden auf ein Stadtgebäude erklärt den Krieg ebenfalls.
+  - Die Halle ist angreifbar, sobald ein Turm gefallen ist (ein Weg ist frei). Vorher: alle Türme.
+  - Ist die Ork-Kaserne der Stadt zerstört, läuft in jeder eigenen Welle je Weg ein Belagerer mit (wie Super-Vasallen nach dem Inhibitor). Zeichen ★ in der Kriegszeile.
+  - Fällt die Halle, ist die Stadt eingenommen: Außenposten mit eigener Fahne, 1 Gold alle 3 s, baut sich nicht neu auf, bleibt nach Neuladen.
+  - Neue Kriege starten vom nächstgelegenen eigenen Punkt (Kaserne/Haupthaus oder Außenposten).
+  - Gor eingenommen = Ork-Überfälle enden.
+- Entscheidungen (von mir, bitte prüfen): „Einnehmen“ statt „zerstören und 20 min später neu“; Orks erobern Außenposten nicht zurück.
+
+### FX13 Ork-Überfälle ohne Kapitel-Sperre
+Als Spieler will ich, dass die Ork-Überfälle sicher kommen und angekündigt werden, damit ich sie nicht verpasse.
+- Status: in Arbeit (v0.90)
+- Ursache (gemessen): Überfälle liefen nur nach Kapitel 1 (4 Quests). Mit offenem Kapitel kam nie eine Welle.
+- Prüfpunkte:
+  - Erste Welle 3 min nach Spielstart, dann alle 3 min; Welle 1 mit 2 Orks, jede weitere +1 bis 6.
+  - Unten in der Mitte steht ab 90 s vorher „☠ Ork-Überfall in m:ss“, danach „☠ n Orks greifen an“.
+  - Höchstens 12 Angreifer gleichzeitig.
+
 ## Epic 30 – LoL in der großen Welt: Zauber, Zustände, Buffs
 ### HZ1 Heldenzauber (D und F)
 Als Spieler will ich zwei frei wählbare Zauber neben Q W E R, damit ich meinen Helden unabhängig von der Klasse anpassen kann (wie Summoner Spells, eigene Namen und Werte).

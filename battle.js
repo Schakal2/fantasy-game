@@ -21,6 +21,7 @@ Object.assign(STATS, {
 Object.assign(SPR_COL, { vgrunt: [11, 1], vspear: [11, 3], ohero: [11, 6] });
 MODEL.vgrunt = Object.assign({}, MODEL.orc, { s: 1.1, hp: 20 });
 MODEL.vspear = Object.assign({}, MODEL.orkschuetze, { s: 1.0, hp: 19 });
+MODEL.siege = Object.assign({}, MODEL.soldier, { s: 1.7, hp: 30 });
 MODEL.ohero = Object.assign({}, MODEL.orkkrieger, { s: 1.8, body: 6, hat: 14, hp: 32 });
 if (typeof ENEMY_NAMES !== 'undefined') Object.assign(ENEMY_NAMES, { vgrunt: 'Ork-Vasall', vspear: 'Ork-Speerträger', ohero: 'Ork-Häuptling' });
 
@@ -147,8 +148,18 @@ const fronts = [];                                                    // laufend
 const mins = [];                                                      // eigene Vasallen (nicht in allies: kein Speichern, keine Auswahl)
 const frontOf = c => fronts.find(f => f.city === c);
 function pathLen(p) { let n = 0; for (let i = 1; i < p.length; i++) n += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); return n; }
-function frontSrc() {                                                 // Vasallen entstehen in der Kaserne, ohne Kaserne am Haupthaus
-  return structures.find(s => s.type === 'barracks' && s.built >= 1 && s.hp > 0) || structures.find(s => s.type === 'hall' && s.built >= 1 && s.hp > 0) || null;
+function frontSrc(c) {                                                // Vasallen entstehen in der Kaserne (ohne Kaserne am Haupthaus) oder in einer eingenommenen Stadt, je nachdem was näher am Ziel liegt
+  const home = structures.find(s => s.type === 'barracks' && s.built >= 1 && s.hp > 0) || structures.find(s => s.type === 'hall' && s.built >= 1 && s.hp > 0) || null;
+  const all = [home, ...cities.filter(o => o.own && o.post).map(o => o.post)].filter(Boolean);
+  if (!c || !c.hall) return all[0] || null;
+  return all.sort((a, b) => dist(a, c.hall) - dist(b, c.hall))[0] || null;
+}
+const SIEGE = { hp: 420, dmg: 26, range: 16, cd: 1.3 };              // NT5: Belagerer, sobald die Ork-Kaserne der Stadt gefallen ist
+const POST_GOLD = 1, POST_EVERY = 3;                                  // eingenommene Stadt: 1 Gold alle 3 s
+function makePost(c) {                                                // eingenommene Stadt: eigener Außenposten am Platz der Halle
+  const [tx, ty] = c.spot;
+  c.post = { type: 'outpost', kind: 'outpost', outpost: true, city: c, tx, ty, w: 2, h: 2, x: (tx + 1) * T, y: (ty + 1) * T, r: T, hp: 1, maxHp: 1, built: 1 };
+  occupy(c.post, true); c.own = true; c.dead = 0;
 }
 function makeLanes(c, src) {                                          // 3 Wege: eigene Kaserne → vor jeden Turm → Halle (Gelände formt sie)
   const goal = [c.hall.x, c.hall.y + c.hall.r + 8];
@@ -166,7 +177,7 @@ function laneMid(l) {                                                 // Punkt a
 }
 function startFront(c) {
   if (fronts.length >= FRONT_MAX || frontOf(c) || !cityAlive(c)) return;
-  const src = frontSrc();
+  const src = frontSrc(c);
   if (!src) { showBanner('Kein Ausgangspunkt', 'Baue eine Kaserne (oder ein Haupthaus)', 3); return; }
   const f = { city: c, src, lanes: makeLanes(c, src), waveT: 5, t: 0, kills: 0, gold0: gold, short: 0 };
   f.mid = f.lanes.map(laneMid);
@@ -176,7 +187,11 @@ function startFront(c) {
 function spawnWave(f) {
   const c = f.city, L = heroLvl(), k = 1 + 0.06 * (L - 1);
   f.short = 0;
+  const siege = !(c.barr && c.barr.hp > 0 && foeStructs.includes(c.barr));
+  if (siege && !f.siege) { f.siege = true; showBanner('Ork-Kaserne gefallen!', 'Ab jetzt läuft auf jedem Weg ein Belagerer mit', 4); }
   f.lanes.forEach((lane, li) => {
+    if (siege) mins.push({ kind: 'siege', side: 0, minion: true, ranged: false, front: f, lane: li, wi: 1, x: lane[0][0], y: lane[0][1] + 10, tx: null, ty: null, speed: 30,
+      hp: Math.round(SIEGE.hp * k), maxHp: Math.round(SIEGE.hp * k), st: { ...SIEGE, dmg: SIEGE.dmg * k, speed: 30, shot: 15 }, cool: 0, swing: 0, face: 1, anim: 0, rd: 0, onDeath() { this.gone = true; } });
     for (let j = 0; j < WAVE_MELEE + WAVE_RANGED; j++) {
       const ranged = j >= WAVE_MELEE, off = (j % 3 - 1) * 6;
       // eigene Seite: kostet Nahrung; reicht sie nicht, bleibt die Welle kleiner
@@ -233,18 +248,19 @@ function endFront(f, win) {                                           // win: tr
     const bonus = 200 + 100 * c.zone; gold += bonus;
     item = ['sword', 'armor', 'boots', 'ring'][Math.random() * 4 | 0];
     if (stash.length < STASH) stash.push(item); else if (!give(sel, item)) item = null;
-    saveGear(); ruinCity(c);
+    saveGear(); ruinCity(c); makePost(c); if (c.fort) { A.won = true; saveArmy(); }
   }
   for (let i = enemies.length - 1; i >= 0; i--) if (enemies[i].front === f) enemies.splice(i, 1);
   for (let i = mins.length - 1; i >= 0; i--) if (mins[i].front === f) mins.splice(i, 1);
   fronts.splice(fronts.indexOf(f), 1);
   if (!fronts.length) fshots.length = 0;
-  const txt = 'Dauer ' + (secs / 60 | 0) + ':' + String(secs % 60).padStart(2, '0') + ' · Kills ' + f.kills + ' · Gold +' + (win ? dg + 200 + 100 * c.zone : Math.max(0, dg));
-  showBanner(win ? 'Sieg über ' + c.name + '!' : win === null ? 'Frieden mit ' + c.name : 'Niederlage gegen ' + c.name, txt + (item ? ' · ' + ITEMS[item].name + ' in der Truhe' : ''), win === null ? 3 : 7);
+  const txt = 'Dauer ' + (secs / 60 | 0) + ':' + String(secs % 60).padStart(2, '0') + ' · Kills ' + f.kills + ' · Gold +' + (win ? dg + 200 + 100 * c.zone : Math.max(0, dg)) + (win ? ' · Außenposten' : '');
+  showBanner(win ? c.name + ' eingenommen!' : win === null ? 'Frieden mit ' + c.name : 'Niederlage gegen ' + c.name, txt + (item ? ' · ' + ITEMS[item].name + ' in der Truhe' : ''), win === null ? 3 : 7);
   sfx(win ? 'win' : win === null ? 'swing' : 'lose');
   saveCities();
 }
 
+let postT = POST_EVERY;
 // ---------- LM4 Rückruf ----------
 let recall = null;                                                    // {t, hp}
 const recallPos = () => [W - 206, H - 64];
@@ -264,7 +280,8 @@ HOOKS.down.push((sx, sy) => {
 // ---------- Ablauf ----------
 const _hitB = hit;
 hit = function (t, dmg, src, crit) {
-  if (t.city && t === t.city.hall && t.city.towers.length && t.city.towers.some(w => w.hp > 0 && foeStructs.includes(w))) {   // NT4: Halle erst angreifbar, wenn ein Turm gefallen ist
+  if (t.city && src && heroes.includes(src) && !frontOf(t.city) && cityAlive(t.city)) startFront(t.city);   // NT5: Held greift die Stadt an = Krieg
+  if (t.city && t === t.city.hall && t.city.towers.length && t.city.towers.every(w => w.hp > 0 && foeStructs.includes(w))) {   // NT5: Halle offen, sobald ein Turm gefallen ist (ein Weg ist frei)
     const now = performance.now(); if (now - (t.invT || 0) > 1500) { t.invT = now; floats.push({ x: t.x, y: t.y, h: 40, t: 1, txt: 'erst einen Turm zerstören', c: 15 }); }
     return;
   }
@@ -285,7 +302,9 @@ onKill = function (e, src) {
 };
 HOOKS.update.push(dt => {
   // Städte neu aufbauen, gefallene Gegner-Helden zurückholen
+  if ((postT -= dt) <= 0) { postT = POST_EVERY; gold += POST_GOLD * cities.filter(c => c.own).length; }
   for (const c of cities) {
+    if (c.own) continue;
     if (c.dead > 0) { if ((c.dead -= dt) <= 0) { buildCity(c); saveCities(); } continue; }
     if (!c.hall) continue;
     if (!cityAlive(c) && !frontOf(c)) { ruinCity(c); saveCities(); continue; }
@@ -324,8 +343,8 @@ HOOKS.update.push(dt => {
     f.t += dt;
     if ((f.waveT -= dt) <= 0) { f.waveT = WAVE_EVERY; spawnWave(f); }
     if (!cityAlive(f.city)) { endFront(f, true); continue; }
-    if (f.src.hp <= 0 || !structures.includes(f.src)) {               // Kaserne zerstört: nächstes Gebäude übernimmt, sonst verloren
-      const n = frontSrc(); if (n) { f.src = n; f.lanes = makeLanes(f.city, n); f.mid = f.lanes.map(laneMid); } else endFront(f, false);
+    if (!f.src.outpost && (f.src.hp <= 0 || !structures.includes(f.src))) {               // Kaserne zerstört: nächstes Gebäude übernimmt, sonst verloren
+      const n = frontSrc(f.city); if (n) { f.src = n; f.lanes = makeLanes(f.city, n); f.mid = f.lanes.map(laneMid); } else endFront(f, false);
     }
   }
   for (const b of new Set(fronts.map(f => f.src))) if ((b.wcool = (b.wcool || 0) - dt) <= 0) {   // Ausgangsgebäude wehrt sich im Krieg (wie ein eigener Turm)
@@ -348,6 +367,13 @@ HOOKS.mesh.push(m => {
       m.L = null; m.box(cx - 1, 38, cz - 1, cx + 1, 50, cz + 1, c(4)); tx(7); m.box(cx + 1, 44, cz - 0.5, cx + 9, 49, cz + 0.5, c(6)); m.L = null;   // Fahne
     }
   }
+  for (const c of cities) if (c.own && c.post) {                      // NT5: eingenommene Stadt = Steinhaus mit eigener Fahne
+    const b = c.post, x0 = b.tx * T, z0 = b.ty * T, x1 = x0 + 32, z1 = z0 + 32, cx = x0 + 16, cz = z0 + 16, CT = typeof CODETEX !== 'undefined' && CODETEX, tx = n => { m.L = CT ? n : null; };
+    tx(10); m.box(x0 + 2, 0, z0 + 2, x1 - 2, 14, z1 - 2, 10);
+    tx(12); m.cone(cx, cz, 22, 14, 30, 4, Math.PI / 4, 9);
+    tx(11); m.box(cx - 4, 0, z1 - 2.5, cx + 4, 9, z1 - 1.5, 4);
+    m.L = null; m.box(x0 + 3, 14, z0 + 3, x0 + 4, 40, z0 + 4, 4); m.box(x0 + 4, 33, z0 + 3, x0 + 12, 39, z0 + 3.6, (heroes[0].tc || [8])[0]);
+  }
   for (const u of mins) if (u.hp > 0 && inView(u.x, u.y)) figOrMesh(m, u, heroes[0].tc || [9, 1]);
   for (const a of fshots) arrowMesh(m, a);
 });
@@ -357,9 +383,14 @@ HOOKS.ui.push(() => {
     const [sx, sy] = toScreen(c.hall.x, c.hall.y, 48); g.font = 'bold 12px monospace';
     g.fillStyle = PAL[0]; g.fillText(c.name + ' (Stufe ' + c.lvl + ')', sx + 1, sy + 1); g.fillStyle = PAL[6]; g.fillText(c.name + ' (Stufe ' + c.lvl + ')', sx, sy);
   }
+  for (const c of cities) if (c.own && c.post && inView(c.post.x, c.post.y, 40)) { const [sx, sy] = toScreen(c.post.x, c.post.y, 48); g.font = 'bold 12px monospace';
+    g.fillStyle = PAL[0]; g.fillText(c.name + ' (eingenommen)', sx + 1, sy + 1); g.fillStyle = PAL[13]; g.fillText(c.name + ' (eingenommen)', sx, sy); }
+  const wc = warCity();
+  if (wc) { const [x, y, w, h] = warBtn(); g.font = 'bold 13px monospace'; g.fillStyle = PAL[0]; g.fillRect(x - 2, y - 2, w + 4, h + 4); g.fillStyle = PAL[6]; g.fillRect(x, y, w, h);
+    g.fillStyle = PAL[15]; g.fillText('⚔ Krieg gegen ' + wc.name, x + w / 2, y + h / 2 + 1); }
   for (const u of mins) if (u.hp > 0 && u.hp < u.maxHp && inView(u.x, u.y)) hpBar(u.x, u.y, 22 * USC, u.hp / u.maxHp, 12);
   if (!(typeof alarm !== 'undefined' && alarm.t > 0)) fronts.forEach((f, i) => {   // je Krieg eine Zeile oben
-    const txt = '⚔ ' + f.city.name + ' · Welle in ' + Math.ceil(f.waveT) + ' s · Türme ' + f.city.towers.filter(t => t.hp > 0 && foeStructs.includes(t)).length + '/' + f.city.towers.length + (f.short ? ' · ' + f.short + ' Vasallen fehlen (Nahrung)' : '');
+    const txt = '⚔ ' + f.city.name + (f.siege ? ' ★' : '') + ' · Welle in ' + Math.ceil(f.waveT) + ' s · Türme ' + f.city.towers.filter(t => t.hp > 0 && foeStructs.includes(t)).length + '/' + f.city.towers.length + (f.short ? ' · ' + f.short + ' Vasallen fehlen (Nahrung)' : '');
     g.font = '12px monospace'; const w = g.measureText(txt).width + 14, y = 38 + i * 22;
     g.fillStyle = PAL[0]; g.fillRect(W / 2 - w / 2, y, w, 20); g.fillStyle = PAL[f.short ? 9 : 15]; g.fillText(txt, W / 2, y + 11);
   });
@@ -374,6 +405,11 @@ HOOKS.ui.push(() => {
 });
 
 // ---------- Stadt antippen (Strategie-Ansicht): Fenster mit „Angreifen“ ----------
+// NT5: in der Held-Ansicht erscheint nahe einer Stadt der Knopf „Krieg gegen …“
+const WAR_NEAR = 340;
+const warCity = () => heroView() && !panelOn() && fronts.length < FRONT_MAX && sel && sel.hp > 0 ? cities.find(c => cityAlive(c) && !frontOf(c) && dist(sel, c.hall) < WAR_NEAR) || null : null;
+const warBtn = () => [W / 2 - 110, 62 + fronts.length * 22, 220, 30];
+HOOKS.down.unshift((sx, sy) => { const c = warCity(); if (!c || !inBox(sx, sy, warBtn())) return false; startFront(c); return true; });
 const cityAt = (wx, wy) => cities.find(c => c.hall && Math.hypot(wx - c.hall.x, wy - c.hall.y) < 30);
 HOOKS.cmd.unshift((wx, wy) => {
   if (heroView() || (pick && pick.units)) return false;
@@ -395,13 +431,16 @@ panelSpec = function () {
 
 // ---------- Speichern ----------
 const CITYSAVE = 'fantasy-city-1';
-function saveCities() { try { localStorage.setItem(CITYSAVE, JSON.stringify({ v: 1, dead: cities.map(c => Math.round(c.dead)) })); } catch (e) {} }
+function saveCities() { try { localStorage.setItem(CITYSAVE, JSON.stringify({ v: 1, dead: cities.map(c => Math.round(c.dead)), own: cities.map(c => c.own ? 1 : 0) })); } catch (e) {} }
 window.addEventListener('pagehide', () => saveCities());
 (function loadCities() {
   let d = null;
   try { d = JSON.parse(localStorage.getItem(CITYSAVE)); } catch (e) {}
   cities.forEach((c, i) => {
     const dead = d && d.v === 1 ? +d.dead[i] || 0 : 0;
+    if (d && d.v === 1 && d.own && d.own[i] && c.spot) {               // NT5: eingenommen bleibt eingenommen
+      if (c.fort) for (const b of foeStructs.filter(b => b.type === 'ohall' || b.type === 'obarr')) { occupy(b, false); foeStructs.splice(foeStructs.indexOf(b), 1); }
+      makePost(c); return; }
     if (c.fort && A.won && !dead) { c.dead = REBUILD; return; }        // Festung schon früher erobert
     if (dead > 0) { c.dead = dead; if (c.fort) for (const b of foeStructs.filter(b => b.type === 'ohall' || b.type === 'obarr')) { occupy(b, false); foeStructs.splice(foeStructs.indexOf(b), 1); } return; }
     buildCity(c);

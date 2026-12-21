@@ -57,8 +57,9 @@ const FTYPES = {
   ohall: { name: 'Orkhalle', hp: 3000, xp: 400, gold: 150 },
   obarr: { name: 'Ork-Kriegslager', hp: 1500, xp: 200, gold: 80 },
 };
-const RAID = { first: 120, every: 180, train: 20, max: 6 };   // nach Kapitel 1: erste Welle nach 2 min, dann alle 3 min; bis 6 Orks
-const A = { won: false, raidT: RAID.first, trainT: RAID.train };
+const RAID = { first: 180, every: 180, train: 20, max: 6, cap: 12 };   // FX13: ab Spielstart, Welle 1 mit 2 Orks, dann je +1 bis 6;   // nach Kapitel 1: erste Welle nach 2 min, dann alle 3 min; bis 6 Orks
+const A = { won: false, raidT: RAID.first, trainT: RAID.train, n: 0 };
+const raidMax = () => Math.min(RAID.max, 2 + A.n);
 function makeFoe(type, tx, ty) {
   const F = FTYPES[type];
   const b = { type, kind: type, tx, ty, w: 2, h: 2, x: (tx + 1) * T, y: (ty + 1) * T, r: T, hp: F.hp, maxHp: F.hp, enemy: true, building: true,
@@ -105,13 +106,13 @@ HOOKS.update.push(dt => {
     saveArmy();
   }
   // Angriffswellen erst nach Kapitel 1 (vorher wäre die Basis zu schwach)
-  if (A.won || Q.i < CH1_LEN) return;
+  if (A.won) return;                         // FX13: nicht mehr an Kapitel 1 gebunden (sonst kamen bei offenem Kapitel nie Orks)
   // FX10: nur echte Angreifer zählen (e.raider). Früher zählten auch die Gegner-Helden der Städte (battle.js, ebenfalls e.raid) mit:
   // dann wurde kein Ork ausgebildet und die Welle schickte Helden los, die nie kamen.
   const barr = foeStructs.find(b => b.type === 'obarr'), waiting = enemies.filter(e => e.raider && e.hp > 0 && !e.go);
   if (barr && (A.trainT -= dt) <= 0) {
     A.trainT = RAID.train;
-    if (waiting.length < RAID.max) { const e = makeEnemy('orc', ...nearFree(barr.x, barr.y + barr.r + 8)); e.raid = true; e.raider = true; e.ai = raiderAI; e.respawn = Infinity; e.st = { ...e.st, xp: 30 }; enemies.push(e); }
+    if (waiting.length < raidMax() && enemies.filter(e => e.raider && e.hp > 0).length < RAID.cap) { const e = makeEnemy('orc', ...nearFree(barr.x, barr.y + barr.r + 8)); e.raid = true; e.raider = true; e.ai = raiderAI; e.respawn = Infinity; e.st = { ...e.st, xp: 30 }; enemies.push(e); }
   }
   if ((A.raidT -= dt) <= 0) {
     A.raidT = RAID.every;
@@ -120,7 +121,7 @@ HOOKS.update.push(dt => {
       const goal = structures.find(b => b.type === 'hall' && b.hp > 0) || structures.find(b => b.hp > 0) || { x: CAMP[0], y: CAMP[1] }, e0 = waiting[0];   // wie raiderAI
       const eta = Math.max(10, Math.round(dist(goal, e0) * 1.05 / (e0.st.speed || 40) / 10) * 10);   // Umwege grob mit 5 % eingerechnet (gemessen)
       showBanner('Die Orks ziehen los!', waiting.length + ' Krieger aus dem Osten · Ankunft in ca. ' + (eta >= 150 ? Math.round(eta / 60) + ' min' : eta + ' s'), 4); sfx('lose');
-      A.coming = true;
+      A.coming = true; A.n++;
     }
   }
   if (A.coming) {                             // FX10: zweite Meldung, wenn die Welle an der Basis ankommt
@@ -159,6 +160,12 @@ HOOKS.ui.push(() => {
   g.setTransform(DPR, 0, 0, DPR, 0, 0);
   for (const b of foeStructs) if (b.hp < b.maxHp) { const [sx, sy] = toScreen(b.x, b.y, 40), w = 28, f = b.hp / b.maxHp;
     g.fillStyle = PAL[0]; g.fillRect(sx - w / 2 - 1, sy - 1, w + 2, 5); g.fillStyle = PAL[1]; g.fillRect(sx - w / 2, sy, w, 3); g.fillStyle = PAL[6]; g.fillRect(sx - w / 2, sy, w * f, 3); }
+  if (!A.won && foeStructs.some(b => b.type === 'obarr' && !b.city || b.type === 'obarr' && b.city && b.city.fort) && !(typeof alarm !== 'undefined' && alarm.t > 0)) {   // FX13: Überfall ankündigen
+    const go = enemies.filter(e => e.raider && e.go && e.hp > 0).length, s = Math.ceil(A.raidT);
+    const txt = go ? '☠ ' + go + ' Orks greifen an' : s <= 90 ? '☠ Ork-Überfall in ' + (s / 60 | 0) + ':' + String(s % 60).padStart(2, '0') : '';
+    if (txt) { g.font = '12px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; const w = g.measureText(txt).width + 14, y = H - 44;
+      g.fillStyle = PAL[0]; g.fillRect(W / 2 - w / 2, y, w, 18); g.fillStyle = PAL[go ? 6 : 9]; g.fillText(txt, W / 2, y + 10); }
+  }
   if (dragBox) { const [a, b, c, d] = dragBox; g.strokeStyle = PAL[14]; g.lineWidth = 1; g.strokeRect(Math.min(a, c) + 0.5, Math.min(b, d) + 0.5, Math.abs(c - a), Math.abs(d - b)); }
   if (!panelOn() && heroView() && allies.some(isArmy)) {    // Knopf „Armee“ neben Held / Talente / Log
     const [x, y, w, h] = armyBtn(), n = allies.filter(isArmy).length;
@@ -171,7 +178,7 @@ HOOKS.ui.push(() => {
 const ASAVE = 'fantasy-army-1';
 function saveArmy() {
   const hp = t => { const b = foeStructs.find(b => b.type === t); return b ? Math.round(b.hp) : 0; };
-  try { localStorage.setItem(ASAVE, JSON.stringify({ v: 1, won: A.won, hall: hp('ohall'), barr: hp('obarr'), raidT: Math.round(A.raidT) })); } catch (e) {}
+  try { localStorage.setItem(ASAVE, JSON.stringify({ v: 1, won: A.won, hall: hp('ohall'), barr: hp('obarr'), raidT: Math.round(A.raidT), n: A.n })); } catch (e) {}
 }
 let aSaveT = 3;
 HOOKS.update.push(dt => { if ((aSaveT -= dt) <= 0) { aSaveT = 3; saveArmy(); } });
@@ -180,7 +187,7 @@ window.addEventListener('pagehide', () => saveArmy());
   let d = null;
   try { d = JSON.parse(localStorage.getItem(ASAVE)); } catch (e) {}
   const ok = d && d.v === 1;
-  if (ok) { A.won = !!d.won; A.raidT = Math.max(30, +d.raidT || RAID.first); }
+  if (ok) { A.won = !!d.won; A.raidT = Math.max(30, +d.raidT || RAID.first); A.n = +d.n || 0; }
   if (!FORT || A.won) return;
   const [tx, ty] = FORT;
   if (!ok || d.hall > 0) makeFoe('ohall', tx, ty).hp = ok ? d.hall : FTYPES.ohall.hp;

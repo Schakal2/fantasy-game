@@ -519,3 +519,15 @@ Stories: CT2 · Erwartete Version: **v0.89** oder höher · https://schakal2.git
 - [ ] 39.4 Figuren: Orks, Trolle, Arbeiter, Magier haben gemalte Haut, Leder, Stoff
 - [ ] 39.5 Beim Laufen und Zoomen: flimmert etwas? Läuft es so flüssig wie vorher?
 - [ ] 39.6 Menü → „Code-Texturen“ aus und wieder an: Welcher Look gefällt dir besser? Was ist zu dunkel, zu bunt, zu unruhig?
+
+## TP40 – Stadt einnehmen und Ork-Überfälle (ca. 10 Min)
+Story NT5, FX13 · v0.90
+1. Spiel starten und warten: Unten in der Mitte erscheint „☠ Ork-Überfall in …“. Nach 3 min kommen 2 Orks zum Haupthaus.
+2. Mit dem Helden zu Grünzahn laufen (Sumpf). Nahe der Stadt erscheint oben der rote Knopf „⚔ Krieg gegen Grünzahn“. Antippen: Krieg beginnt, Vasallen kommen.
+3. Halle angreifen, solange alle Türme stehen: Text „erst einen Turm zerstören“.
+4. Mit den Vasallen einen Turm zerstören. Danach nimmt die Halle Schaden.
+5. Die Ork-Kaserne neben der Halle zerstören: Meldung „Ork-Kaserne gefallen!“, ab der nächsten Welle läuft je Weg ein großer Belagerer mit, in der Kriegszeile steht ★.
+6. Halle zerstören: „Grünzahn eingenommen!“. Dort steht ein Haus mit deiner Fahne und dem Namen „(eingenommen)“. Gold steigt langsam.
+7. Seite neu laden: Grünzahn ist weiter eingenommen.
+8. Krieg gegen Moorfang erklären: Die Vasallen starten jetzt in Grünzahn.
+
