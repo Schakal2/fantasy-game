@@ -116,11 +116,25 @@ HOOKS.update.push(dt => {
 const zPos = i => i === 0 ? [W - 196, H - 114] : i === 1 ? [W - 152, H - 156] : [W - 232, H - 150];   // D, F, Stift
 let zPick = null;                                   // offenes Auswahl-Fenster: {slot: 0|1}
 const zShown = () => heroView() && !menuOpen && (typeof gearWin === 'undefined' || !gearWin) && !shopOpen;
-const zBox = () => { const w = Math.min(W - 16, 360), rh = 36, n = Object.keys(ZAUBER).length, h = 54 + n * rh + 54; return { x: (W - w) / 2, y: Math.max(8, (H - h) / 2), w, h, rh }; };
+// Auswahl-Fenster: im Querformat (niedriger Bildschirm) zwei Spalten, damit alles passt
+const zBox = () => { const cols = H < 540 ? 2 : 1, n = Object.keys(ZAUBER).length, rows = Math.ceil(n / cols), w = Math.min(W - 16, cols === 2 ? 640 : 360), foot = 96,
+  rh = Math.max(26, Math.min(36, (H - 16 - 50 - foot) / rows)), h = 50 + rows * rh + foot; return { x: (W - w) / 2, y: Math.max(4, (H - h) / 2), w, h, rh, cols, rows, cw: (w - 12) / cols }; };
+// Kurzbeschreibung einer Fähigkeit aus ihren Werten (für das Fenster)
+function skillDesc(S) {
+  const T = { strike: 'starker Treffer', heal: 'heilt Helden in der Nähe', dash: 'Ansturm zum Gegner', spin: 'Schaden rundum', nova: 'Schaden rundum, friert ein', blink: S.away ? 'Sprung weg vom Gegner' : 'kurzer Sprung', rain: 'Flächenschaden',
+    summon: 'ruft ' + (S.n > 1 ? S.n + ' Begleiter' : 'einen Begleiter') + ' für ' + S.life + ' s', swap: 'tauscht Platz mit einem Begleiter' };
+  let t = T[S.type] || S.type;
+  if (S.fx && S.fx.slow) t += ', verlangsamt ' + S.fx.slow[1] + ' s';
+  if (S.fx && S.fx.stun) t += ', betäubt ' + S.fx.stun + ' s';
+  if (S.fx && S.fx.burn) t += ', brennt ' + S.fx.burn[1] + ' s';
+  if (S.emp) t += ', nächster Angriff +' + Math.round((S.emp - 1) * 100) + ' %';
+  if (S.petHeal) t += ', heilt Begleiter';
+  return t + ' · ' + S.cd + ' s';
+}
 HOOKS.down.unshift((sx, sy) => {
   if (zPick) {
-    const B = zBox(), i = Math.floor((sy - B.y - 50) / B.rh), ids = Object.keys(ZAUBER);
-    if (sx >= B.x && sx < B.x + B.w && i >= 0 && i < ids.length) {
+    const B = zBox(), r = Math.floor((sy - B.y - 50) / B.rh), c = Math.floor((sx - B.x - 6) / B.cw), ids = Object.keys(ZAUBER), i = c * B.rows + r;
+    if (c >= 0 && c < B.cols && r >= 0 && r < B.rows && i < ids.length) {
       const o = 1 - zPick.slot;
       if (sel.zs[o] === ids[i]) sel.zs[o] = sel.zs[zPick.slot];           // schon im anderen Platz: tauschen
       sel.zs[zPick.slot] = ids[i]; saveZ();
@@ -173,17 +187,19 @@ HOOKS.ui.push(() => {
     g.fillStyle = PAL[0]; g.fillRect(B.x - 2, B.y - 2, B.w + 4, B.h + 4); g.fillStyle = PAL[1]; g.fillRect(B.x, B.y, B.w, B.h);
     g.fillStyle = PAL[14]; g.font = 'bold 14px monospace'; g.fillText('Heldenzauber für ' + Z_SLOTS[zPick.slot] + ' wählen', W / 2, B.y + 18);
     g.fillStyle = PAL[10]; g.font = '10px monospace'; g.fillText(CLASSES[sel.cls].name + ' · jetzt: D ' + ZAUBER[sel.zs[0]].name + ', F ' + ZAUBER[sel.zs[1]].name, W / 2, B.y + 36);
+    const fit = (t, w) => { while (g.measureText(t).width > w && t.length > 8) t = t.slice(0, -2); return t; };
     ids.forEach((id, i) => {
-      const Z = ZAUBER[id], y = B.y + 50 + i * B.rh, on = sel.zs.indexOf(id);
-      g.fillStyle = PAL[on === zPick.slot ? 3 : 2]; g.fillRect(B.x + 6, y + 2, B.w - 12, B.rh - 4);
-      g.fillStyle = PAL[Z.c]; g.fillRect(B.x + 6, y + 2, 4, B.rh - 4);
-      g.textAlign = 'left'; g.fillStyle = PAL[15]; g.font = 'bold 12px monospace'; g.fillText(Z.name + (on >= 0 ? '  [' + Z_SLOTS[on] + ']' : ''), B.x + 16, y + 12);
-      g.fillStyle = PAL[10]; g.font = '9px monospace'; let t = Z.info + ' · ' + Z.cd + ' s';
-      while (g.measureText(t).width > B.w - 28 && t.length > 8) t = t.slice(0, -2);
-      g.fillText(t, B.x + 16, y + 25); g.textAlign = 'center';
+      const Z = ZAUBER[id], x = B.x + 6 + Math.floor(i / B.rows) * B.cw, y = B.y + 50 + (i % B.rows) * B.rh, on = sel.zs.indexOf(id), w = B.cw;
+      g.fillStyle = PAL[on === zPick.slot ? 3 : 2]; g.fillRect(x, y + 2, w - 2, B.rh - 4);
+      g.fillStyle = PAL[Z.c]; g.fillRect(x, y + 2, 4, B.rh - 4);
+      g.textAlign = 'left'; g.fillStyle = PAL[15]; g.font = 'bold 12px monospace'; g.fillText(Z.name + (on >= 0 ? '  [' + Z_SLOTS[on] + ']' : ''), x + 10, y + B.rh / 2 - 6);
+      g.fillStyle = PAL[10]; g.font = '9px monospace'; g.fillText(fit(Z.info + ' · ' + Z.cd + ' s', w - 16), x + 10, y + B.rh / 2 + 7); g.textAlign = 'center';
     });
-    if (P) { g.fillStyle = PAL[14]; g.font = 'bold 10px monospace'; g.fillText('Passiv des ' + CLASSES[sel.cls].name + 's: ' + P[0], W / 2, B.y + B.h - 38);
-      g.fillStyle = PAL[10]; g.font = '9px monospace'; let t = P[1]; while (g.measureText(t).width > B.w - 12 && t.length > 8) t = t.slice(0, -2); g.fillText(t, W / 2, B.y + B.h - 24); }
+    let fy = B.y + 50 + B.rows * B.rh + 12;                                        // Fuß: Q W E R und Passiv der Klasse
+    g.textAlign = 'left'; g.font = '9px monospace';
+    for (const k of KEYS) { const S = skillsOf(sel)[k]; g.fillStyle = PAL[14]; g.fillText(k, B.x + 10, fy); g.fillStyle = PAL[15]; g.fillText(fit(S.name + ': ' + skillDesc(S), B.w - 34), B.x + 24, fy); fy += 13; }
+    g.textAlign = 'center';
+    if (P) { g.fillStyle = PAL[14]; g.font = 'bold 9px monospace'; g.fillText(fit('Passiv ' + P[0] + ': ' + P[1], B.w - 12), W / 2, fy + 2); }
     g.fillStyle = PAL[10]; g.font = '9px monospace'; g.fillText('daneben tippen = schließen', W / 2, B.y + B.h - 8);
   }
 });

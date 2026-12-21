@@ -1241,6 +1241,7 @@ Als Spieler will ich zwei frei wählbare Zauber neben Q W E R, damit ich meinen 
 - [x] 8 Zauber: Sprung, Lebensquell, Brandmal, Windschritt, Schutzwall, Bannschlag, Lähmung, Manaquell
 - [x] Stift-Knopf öffnet die Auswahl (erst D, dann F); je Held gespeichert
 - [x] Start: Krieger Sprung + Brandmal, Jäger Sprung + Lebensquell, Magier Sprung + Schutzwall
+- [x] v0.88: Das Fenster zeigt unten auch Q W E R mit ihrer Wirkung (z. B. „verlangsamt 1,5 s“) und das Passiv der Klasse; im Querformat zweispaltig, damit es auf das Handy passt
 
 *Bau-Entscheidungen v0.86:* Sprung geht in Laufrichtung (PC: zur Maus), weil ein Zieh-Zielen auf dem kleinen Knopf fummelig wäre. Bannschlag wirkt nicht auf Häuptlinge. Abklingzeiten kürzer als in LoL, weil Kämpfe hier kürzer sind (Balance nur grob).
 Status: in Arbeit (v0.86, wartet auf Julians Test TP37)
