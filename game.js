@@ -1,7 +1,7 @@
 // Fantasy – Stufe 1. Reines JS + Canvas, kein Build.
 'use strict';
 
-const VERSION = 'v0.85';
+const VERSION = 'v0.86';
 
 // DawnBringer 16 (freie Palette). Index -> Farbe.
 const PAL = ['#140c1c', '#442434', '#30346d', '#4e4a4e', '#854c30', '#346524', '#d04648', '#757161',
@@ -729,13 +729,13 @@ function updateShots(dt) {
       const st = 220 * dt; a.x += Math.cos(a.line.a) * st; a.y += Math.sin(a.line.a) * st; a.line.left -= st;
       a.t.x = a.x + Math.cos(a.line.a) * 99; a.t.y = a.y + Math.sin(a.line.a) * 99;
       const e = enemies.find(e => e.hp > 0 && Math.hypot(e.x - a.x, e.y - a.y) < LINE_R) || foeStructs.find(b => b.hp > 0 && Math.hypot(b.x - a.x, b.y - a.y) < b.r);
-      if (e) { hit(e, a.dmg, a.src, a.crit); shots.splice(i, 1); }
+      if (e) { hit(e, a.dmg, a.src, a.crit); if (a.fx) applyFx(e, a.fx, a.src); shots.splice(i, 1); }
       else if (a.line.left <= 0) shots.splice(i, 1);
       continue;
     }
     const d = dist(a, a.t), st = 150 * dt;
     if (a.t.hp <= 0) { shots.splice(i, 1); continue; }
-    if (d <= st) { hit(a.t, a.dmg, a.src, a.crit); if (a.splash) splashHit(a.t, a.dmg, a.src, a.splash); shots.splice(i, 1); continue; }
+    if (d <= st) { hit(a.t, a.dmg, a.src, a.crit); if (a.fx) applyFx(a.t, a.fx, a.src); if (a.splash) splashHit(a.t, a.dmg, a.src, a.splash); shots.splice(i, 1); continue; }
     a.x += (a.t.x - a.x) / d * st; a.y += (a.t.y - a.y) / d * st;
   }
 }

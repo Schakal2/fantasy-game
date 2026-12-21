@@ -493,3 +493,12 @@ Stories: FX12 · Erwartete Version: **v0.85** oder höher · https://schakal2.gi
 - [ ] 36.1 Einen Arbeiter zur Goldmine schicken, einen zum Holzfällen, einen auf eine Baustelle
 - [ ] 36.2 Seite neu laden (oder App schließen und wieder öffnen)
 - [ ] 36.3 Alle drei machen weiter, was sie vorher gemacht haben; wer etwas trug, liefert es zuerst ab
+
+## TP37 – Heldenzauber, Zustände, Buffs (ca. 10 Min)
+Stories: HZ1, ST1/KP1, WB1 · Erwartete Version: **v0.86** oder höher · https://schakal2.github.io/fantasy-game/
+- [ ] 37.1 Herangezoomt: links neben Q W E R stehen zwei kleine Knöpfe D und F und ein Stift
+- [ ] 37.2 Stift antippen: Liste mit 8 Zaubern; erst einen für D wählen, dann einen für F; unten steht das Passiv deiner Klasse
+- [ ] 37.3 D und F im Kampf benutzen (z. B. Sprung zum Fliehen, Brandmal auf einen Gegner): lange Abklingzeit läuft im Knopf
+- [ ] 37.4 Krieger: Hieb macht den Gegner „langsam“, Ansturm „betäubt“. Magier: Feuerball → „brennt“
+- [ ] 37.5 Im Sumpf einen Sumpfgolem („◆ Quelle“) oder im Gebirge einen Bergtroll („◆ Glut“) besiegen: rechts über den Knöpfen steht die Stärkung mit Restzeit
+- [ ] 37.6 Wichtigste Frage: Fühlt sich der Held jetzt mehr nach LoL an? Welche Zauber fehlen dir?

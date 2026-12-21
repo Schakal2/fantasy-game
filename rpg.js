@@ -14,20 +14,20 @@ const bonus = (h, k) => Object.values(h.eq || {}).reduce((n, id) => n + ((id && 
 // Fähigkeiten: dmg = Vielfaches des Schadens, cd = Abklingzeit (s), mana = Kosten, lvl = ab Level, type = Art.
 const CLASSES = {
   warrior: { name: 'Krieger', hp: 120, dmg: 10, range: 16, cd: 1.0, mana: 60, weapon: 'sword', skills: {
-    Q: { name: 'Hieb', short: 'Hieb', type: 'strike', dmg: 2.5, cd: 5, mana: 15, lvl: 1 },
+    Q: { name: 'Hieb', short: 'Hieb', type: 'strike', dmg: 2.5, cd: 5, mana: 15, lvl: 1, fx: { slow: [0.6, 1.5] } },
     W: { name: 'Schlachtruf', short: 'Ruf', type: 'heal', heal: 25, healLvl: 5, r: 64, cd: 12, mana: 25, lvl: 1 },
-    E: { name: 'Ansturm', short: 'Sturm', type: 'dash', dmg: 1.5, r: 96, cd: 8, mana: 20, lvl: 1 },
+    E: { name: 'Ansturm', short: 'Sturm', type: 'dash', dmg: 1.5, r: 96, cd: 8, mana: 20, lvl: 1, fx: { stun: 0.8 } },
     R: { name: 'Wirbelwind', short: 'Wirbel', type: 'spin', dmg: 0.6, r: 24, time: 2, tick: 0.25, cd: 30, mana: 40, lvl: 6 } } },
   hunter: { name: 'Jäger', hp: 95, dmg: 10, range: 64, cd: 1.0, mana: 70, weapon: 'bow', shot: 15, skills: {
-    Q: { name: 'Gezielter Schuss', short: 'Schuss', type: 'strike', dmg: 3, cd: 6, mana: 15, lvl: 1 },
+    Q: { name: 'Gezielter Schuss', short: 'Schuss', type: 'strike', dmg: 3, cd: 6, mana: 15, lvl: 1, fx: { slow: [0.7, 2] } },
     W: { name: 'Verband', short: 'Verband', type: 'heal', heal: 20, healLvl: 5, r: 48, cd: 12, mana: 20, lvl: 1 },
-    E: { name: 'Rückzug', short: 'Rückzug', type: 'blink', away: true, dist: 64, cd: 8, mana: 15, lvl: 1 },
-    R: { name: 'Pfeilhagel', short: 'Hagel', type: 'rain', dmg: 0.8, r: 32, time: 2, tick: 0.25, cd: 30, mana: 40, lvl: 6 } } },
+    E: { name: 'Rückzug', short: 'Rückzug', type: 'blink', away: true, dist: 64, cd: 8, mana: 15, lvl: 1, emp: 1.6 },
+    R: { name: 'Pfeilhagel', short: 'Hagel', type: 'rain', dmg: 0.8, r: 32, time: 2, tick: 0.25, cd: 30, mana: 40, lvl: 6, fx: { slow: [0.6, 1] } } } },
   mage: { name: 'Magier', hp: 80, dmg: 12, range: 56, cd: 1.3, mana: 100, weapon: 'staff', shot: 13, skills: {
-    Q: { name: 'Feuerball', short: 'Feuer', type: 'strike', dmg: 3, cd: 5, mana: 20, lvl: 1, shot: 9 },
+    Q: { name: 'Feuerball', short: 'Feuer', type: 'strike', dmg: 3, cd: 5, mana: 20, lvl: 1, shot: 9, fx: { burn: [1.2, 3] } },
     W: { name: 'Frostnova', short: 'Frost', type: 'nova', dmg: 1, r: 36, freeze: 2.5, cd: 14, mana: 25, lvl: 1 },
     E: { name: 'Blinzeln', short: 'Blinzeln', type: 'blink', dist: 64, cd: 9, mana: 15, lvl: 1 },
-    R: { name: 'Meteor', short: 'Meteor', type: 'rain', dmg: 1.4, r: 36, time: 1.5, tick: 0.3, delay: 0.6, cd: 35, mana: 50, lvl: 6 } } },
+    R: { name: 'Meteor', short: 'Meteor', type: 'rain', dmg: 1.4, r: 36, time: 1.5, tick: 0.3, delay: 0.6, cd: 35, mana: 50, lvl: 6, fx: { slow: [0.5, 1] } } } },
 };
 const skillsOf = h => CLASSES[h.cls].skills;
 const heroView = () => following();               // herangezoomt = Held-Ansicht, herausgezoomt = Strategie (ZA1)
@@ -56,10 +56,18 @@ function roll(h, mult, key) {
   return [Math.max(1, Math.round(h.dmg * mult * (1 + (key ? mod(h, key.toLowerCase() + 'Pct') : 0) / 100) * (crit ? 2 : 1))), crit];
 }
 // Angriff eines Helden: Nahkampf trifft sofort, Fernkampf schießt ein Geschoss.
-function heroAttack(h, t, mult = 1, key = null, c = null) {
+function heroAttack(h, t, mult = 1, key = null, c = null, fx = null) {
+  if (h.emp) { mult *= h.emp; h.emp = 0; }            // KP1: nach „Rückzug“ trifft der nächste Angriff stärker
   const [d, crit] = roll(h, mult, key);
-  if (h.range > 30) shots.push({ x: h.x, y: h.y, h: 10, t, dmg: d, src: h, crit, c: c || CLASSES[h.cls].shot });
-  else hit(t, d, h, crit);
+  if (h.range > 30) shots.push({ x: h.x, y: h.y, h: 10, t, dmg: d, src: h, crit, c: c || CLASSES[h.cls].shot, fx });
+  else { hit(t, d, h, crit); applyFx(t, fx, h); }
+}
+// ST1: Zusatz-Wirkung einer Fähigkeit auf einen Gegner. fx = { slow: [Faktor, s], stun: s, burn: [Vielfaches des Schadens, s] }
+function applyFx(t, fx, src) {
+  if (!fx || !t || !t.enemy || t.hp <= 0 || t.building) return;
+  if (fx.slow) { t.slowK = fx.slow[0]; t.slowT = Math.max(t.slowT || 0, fx.slow[1]); }
+  if (fx.stun) { t.frozen = Math.max(t.frozen || 0, fx.stun); floats.push({ x: t.x, y: t.y, h: 30, t: 0.8, txt: 'betäubt', c: 15 }); }
+  if (fx.burn) t.burn = { t: fx.burn[1], dps: fx.burn[0] * src.dmg / fx.burn[1], src, tick: 0.5 };
 }
 for (const h of heroes) { h.lvl = 1; h.xp = 0; heroStats(h); }
 function onKill(e) {
@@ -107,13 +115,13 @@ function cast(k, h = sel, aim = null) {
   if (h.mana < S.mana) return say(h, 'Kein Mana');
   if (S.type === 'strike' && aim) {                   // ZF1: gezielt – Geschoss fliegt gerade, Nahkampf trifft vorne
     const [d, crit] = roll(h, S.dmg, k);
-    if (h.range > 30) shots.push({ x: h.x, y: h.y, h: 10, t: { x: h.x + Math.cos(aim.a) * 99, y: h.y + Math.sin(aim.a) * 99, hp: 1 }, line: { a: aim.a, left: h.range + 50 }, dmg: d, src: h, crit, c: S.shot || CLASSES[h.cls].shot });
-    else { const t = lineFoe(h, aim.a, 30); if (t) { hit(t, d, h, crit); h.target = t; } else say(h, 'Daneben'); }
+    if (h.range > 30) shots.push({ x: h.x, y: h.y, h: 10, t: { x: h.x + Math.cos(aim.a) * 99, y: h.y + Math.sin(aim.a) * 99, hp: 1 }, line: { a: aim.a, left: h.range + 50 }, dmg: d, src: h, crit, c: S.shot || CLASSES[h.cls].shot, fx: S.fx });
+    else { const t = lineFoe(h, aim.a, 30); if (t) { hit(t, d, h, crit); applyFx(t, S.fx, h); h.target = t; } else say(h, 'Daneben'); }
     h.rd = aim.a; h.swing = 0.25;
   } else if (S.type === 'strike') {                   // starker Schlag / Schuss aufs Ziel
     const t = foeIn(h, h.range + 6);
     if (!t) return say(h, 'Kein Ziel');
-    heroAttack(h, t, S.dmg, k, S.shot); h.swing = 0.25; h.target = t;
+    heroAttack(h, t, S.dmg, k, S.shot, S.fx); h.swing = 0.25; h.target = t;
   }
   if (S.type === 'heal') {                            // heilt Helden in der Nähe
     const n = Math.round((S.heal + S.healLvl * h.lvl) * (1 + mod(h, 'healPct') / 100));
@@ -146,7 +154,7 @@ function cast(k, h = sel, aim = null) {
     let bx = h.x, by = h.y;
     for (let d = 4; d <= S.dist; d += 4) { const x = h.x + Math.cos(a) * d, y = h.y + Math.sin(a) * d; if (!free(x, y)) break; bx = x; by = y; }
     rings.push({ x: h.x, y: h.y, r: 10, t: 0.4, c: 13 }, { x: bx, y: by, r: 10, t: 0.4, c: 13 });
-    h.x = bx; h.y = by; h.tx = h.ty = null; h.pathKey = null; if (S.away) h.target = null;
+    h.x = bx; h.y = by; h.tx = h.ty = null; h.pathKey = null; if (S.away) h.target = null; if (S.emp) h.emp = S.emp;
   }
   if (S.type === 'rain') {                            // Flächenschaden auf Ziel / vor dem Held
     const t = aim ? null : foeIn(h, 120), a = aim ? aim.a : facing(h), r = aim ? 20 + 100 * aim.f : 40;
@@ -165,14 +173,14 @@ function updateSkills(h, dt) {
     const t = h.dash;
     if (t.hp <= 0 || !h.target) { h.dash = null; h.speed = h.baseSpeed; }
     else if (dist(h, t) <= h.range) {
-      const [d, crit] = roll(h, skillsOf(h).E.dmg, 'E'); hit(t, d, h, crit); h.swing = 0.25;
+      const [d, crit] = roll(h, skillsOf(h).E.dmg, 'E'); hit(t, d, h, crit); applyFx(t, skillsOf(h).E.fx, h); h.swing = 0.25;
       h.dash = null; h.speed = h.baseSpeed;
     }
   }
   if (h.dashLine > 0) {                            // gezielter Ansturm: erster Gegner in Reichweite wird getroffen
     h.dashLine -= dt;
     const e = enemies.find(e => e.hp > 0 && dist(e, h) < 12);
-    if (e) { const [d, crit] = roll(h, skillsOf(h).E.dmg, 'E'); hit(e, d, h, crit); h.swing = 0.25; h.target = e; h.dashLine = 0; h.tx = h.ty = null; }
+    if (e) { const [d, crit] = roll(h, skillsOf(h).E.dmg, 'E'); hit(e, d, h, crit); applyFx(e, skillsOf(h).E.fx, h); h.swing = 0.25; h.target = e; h.dashLine = 0; h.tx = h.ty = null; }
     if (h.dashLine <= 0 || h.tx === null) { h.dashLine = 0; h.speed = h.baseSpeed; }
   }
   if (h.spin > 0) {                                // Wirbelwind: regelmäßig Schaden rundum
@@ -189,7 +197,7 @@ function updateSkills(h, dt) {
     R.t -= dt; R.tick -= dt;
     if (R.tick <= 0 && R.t > 0) {
       R.tick = R.S.tick;
-      for (const e of enemies) if (e.hp > 0 && Math.hypot(e.x - R.x, e.y - R.y) <= R.S.r) { const [d, crit] = roll(h, R.S.dmg, R.k); hit(e, d, h, crit); }
+      for (const e of enemies) if (e.hp > 0 && Math.hypot(e.x - R.x, e.y - R.y) <= R.S.r) { const [d, crit] = roll(h, R.S.dmg, R.k); hit(e, d, h, crit); applyFx(e, R.S.fx, h); }
       rings.push({ x: R.x, y: R.y, r: R.S.r, t: 0.2, c: h.cls === 'mage' ? 9 : 15 });
     }
     if (R.t <= 0) h.rain = null;
