@@ -21,10 +21,10 @@ const FIG = (() => {
   function modelFor(u) {
     if (u.look && heroes.includes(u)) {
       const r = u.look.race || 'human', c = u.cls || 'warrior';
-      let t = c === 'mage' ? 'mage' : c === 'hunter' ? 'ranger' : 'knight', head = u.look.head || '';
+      let t = c === 'mage' ? 'mage' : c === 'summoner' ? 'witch' : c === 'hunter' ? 'ranger' : 'knight', head = u.look.head || '';
       if (r === 'dwarf' && c !== 'mage') t = 'dwarf';
       if (r === 'orc') t = c === 'mage' ? 'mage' : 'orc';
-      if (head === 'helm') head = r === 'dwarf' ? 'horned' : r === 'orc' ? 'grukk' : t === 'mage' ? 'hood' : 'helm';
+      if (head === 'helm') head = r === 'dwarf' ? 'horned' : r === 'orc' ? 'grukk' : t === 'mage' ? 'hood' : t === 'witch' ? 'witch' : 'helm';
       return ['code', t, r, head, u.look.beard || r === 'dwarf' ? 1 : 0].join(':');
     }
     const k = CKIND[u.kind || 'hero'];

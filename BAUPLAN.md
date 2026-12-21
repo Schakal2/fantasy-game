@@ -8,7 +8,7 @@
 
 | LoL | bei uns in der großen Welt | Stand |
 |---|---|---|
-| Champion mit Q W E R | Held mit Klasse (Krieger, Jäger, Magier), Q W E R zum Zielen | gebaut (F1, E1, ZF1) |
+| Champion mit Q W E R | Held mit Klasse (Krieger, Jäger, Magier, Beschwörer), Q W E R zum Zielen | gebaut (F1, E1, ZF1, KL4) |
 | Passive | eine feste Eigenschaft je Klasse | gebaut v0.86 (KP1) |
 | Zustände (Stun, Slow …) | betäubt, verlangsamt, brennt, gelähmt, Schild | gebaut v0.86 (ST1) |
 | Summoner Spells | **Heldenzauber** auf D und F, 2 aus 8 wählbar | gebaut v0.86 (HZ1) |
@@ -25,7 +25,7 @@
 3. **Krieg** – Stadt wählen, Wellen laufen von A nach B, bis zu 3 Kriege; Vasallen kosten Nahrung.
 4. **Welt** – Basis und Wirtschaft (Arbeiter, Nahrung), Wildnis mit Buffs, Quests, Ork-Überfälle; alles bleibt dauerhaft.
 
-**Bewusst noch nicht gebaut:** mehr Klassen/Helden mit tiefer Identität (die 4 aus dem Kugel-Test: Beschwörer mit Irrlichtern und Golem fehlt im großen Spiel), Gegenangriffe der Städte, Mehrspieler, Story-Modus.
+**Bewusst noch nicht gebaut:** weitere Helden mit tiefer Identität (Beschwörer seit v0.87 da, KL4), Gegenangriffe der Städte, Mehrspieler, Story-Modus.
 
 ## Kern (Entwurf 2026-12-19, wird mit Julian geschärft)
 **Was man spielt:** einen Helden, der in Schlachten kämpft wie in LoL, aber dauerhaft wächst (Level, Talentbaum, Ausrüstung) und mehr Wege hat, sich auszudrücken als nur Rüstung und Vasallen.
@@ -1261,6 +1261,19 @@ Als Spieler will ich in der Wildnis Monster, die eine Stärkung auf Zeit geben, 
 
 *Gemessen v0.86:* In der Welt stehen 28 Bergtrolle, 8 Sumpfgolems, 4 Steingolems. Glut ist damit im Gebirge fast immer zu haben – später besser ein eigenes, seltenes Monster.
 Status: in Arbeit (v0.86, wartet auf Julians Test TP37)
+
+### KL4 Vierte Klasse: Beschwörer
+Als Spieler will ich den Beschwörer aus dem Kugel-Test auch im großen Spiel wählen, damit es einen Helden gibt, der ganz anders spielt (Begleiter statt eigener Schaden).
+- [x] Im Helden-Editor wählbar („Beschwörer“), eigene Figur (Hexer-Gewand), eigener Talentbaum (Seelen, Bande, Geist)
+- [x] Q Seelenblitz: Geschoss, heilt alle eigenen Begleiter um 30
+- [x] W Irrlichter: 2 kleine Fernkämpfer für 20 s, höchstens 4
+- [x] E Platztausch: tauscht den Platz mit einem Begleiter (Handy: der am weitesten entfernte, PC: der nächste an der Maus)
+- [x] R Seelengolem (ab Level 6): starker Nahkämpfer für 25 s
+- [x] Passiv „Seelenband“: +15 % Schaden, solange ein Begleiter lebt
+- [x] Begleiter folgen, greifen dein Ziel oder den nächsten Gegner an; Türme und Orks greifen sie an (sie zählen wie Vasallen)
+
+*Bau-Entscheidungen v0.87:* Begleiter sind vorerst einfache Klötzchen-Figuren (helles Irrlicht, blauer Golem) – eigene 3D-Figuren wären eine eigene Story. Gemessen (Level 6): Irrlicht 100 Leben, Golem 660 Leben; zwei Irrlichter und Golem machen ca. 23 Schaden/s.
+Status: in Arbeit (v0.87, wartet auf Julians Test TP38)
 
 ## Testpakete (je ≤ 10 Min, Details in TESTS.md)
 - **TP1:** G0.1, K1, H1, S1, K2, K3

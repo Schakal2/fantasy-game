@@ -28,6 +28,12 @@ const CLASSES = {
     W: { name: 'Frostnova', short: 'Frost', type: 'nova', dmg: 1, r: 36, freeze: 2.5, cd: 14, mana: 25, lvl: 1 },
     E: { name: 'Blinzeln', short: 'Blinzeln', type: 'blink', dist: 64, cd: 9, mana: 15, lvl: 1 },
     R: { name: 'Meteor', short: 'Meteor', type: 'rain', dmg: 1.4, r: 36, time: 1.5, tick: 0.3, delay: 0.6, cd: 35, mana: 50, lvl: 6, fx: { slow: [0.5, 1] } } } },
+  // KL4: vierte Klasse aus dem Kugel-Test – ruft Begleiter (Logik der Begleiter in spells.js)
+  summoner: { name: 'Beschwörer', hp: 85, dmg: 9, range: 64, cd: 1.3, mana: 110, weapon: 'staff', shot: 13, skills: {
+    Q: { name: 'Seelenblitz', short: 'Blitz', type: 'strike', dmg: 2.6, cd: 5, mana: 18, lvl: 1, shot: 12, petHeal: 30 },
+    W: { name: 'Irrlichter', short: 'Lichter', type: 'summon', pet: 'wisp', n: 2, max: 4, life: 20, cd: 14, mana: 30, lvl: 1 },
+    E: { name: 'Platztausch', short: 'Tausch', type: 'swap', cd: 10, mana: 15, lvl: 1 },
+    R: { name: 'Seelengolem', short: 'Golem', type: 'summon', pet: 'sgolem', n: 1, max: 1, life: 25, cd: 45, mana: 60, lvl: 6 } } },
 };
 const skillsOf = h => CLASSES[h.cls].skills;
 const heroView = () => following();               // herangezoomt = Held-Ansicht, herausgezoomt = Strategie (ZA1)
@@ -123,6 +129,9 @@ function cast(k, h = sel, aim = null) {
     if (!t) return say(h, 'Kein Ziel');
     heroAttack(h, t, S.dmg, k, S.shot, S.fx); h.swing = 0.25; h.target = t;
   }
+  if (S.type === 'summon' && !summonPet(h, S)) return;   // KL4: Begleiter rufen (spells.js)
+  if (S.type === 'swap' && !swapPet(h)) return say(h, 'Kein Begleiter');
+  if (S.petHeal) healPets(h, S.petHeal);
   if (S.type === 'heal') {                            // heilt Helden in der Nähe
     const n = Math.round((S.heal + S.healLvl * h.lvl) * (1 + mod(h, 'healPct') / 100));
     for (const o of heroes) if (o.hp > 0 && dist(o, h) <= S.r) {

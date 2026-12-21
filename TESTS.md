@@ -502,3 +502,11 @@ Stories: HZ1, ST1/KP1, WB1 · Erwartete Version: **v0.86** oder höher · https:
 - [ ] 37.4 Krieger: Hieb macht den Gegner „langsam“, Ansturm „betäubt“. Magier: Feuerball → „brennt“
 - [ ] 37.5 Im Sumpf einen Sumpfgolem („◆ Quelle“) oder im Gebirge einen Bergtroll („◆ Glut“) besiegen: rechts über den Knöpfen steht die Stärkung mit Restzeit
 - [ ] 37.6 Wichtigste Frage: Fühlt sich der Held jetzt mehr nach LoL an? Welche Zauber fehlen dir?
+
+## TP38 – Beschwörer (ca. 5 Min)
+Stories: KL4 · Erwartete Version: **v0.87** oder höher · https://schakal2.github.io/fantasy-game/
+- [ ] 38.1 „Held“ → Klasse „Beschwörer“ wählen (Talente werden zurückgesetzt)
+- [ ] 38.2 W ruft 2 Irrlichter, die mitlaufen und schießen; nochmal W → 4, mehr werden es nicht
+- [ ] 38.3 E tauscht deinen Platz mit einem Begleiter; Q heilt die Begleiter
+- [ ] 38.4 Ab Level 6: R ruft den Seelengolem
+- [ ] 38.5 Wichtigste Frage: Spielt er sich wirklich anders als die anderen drei?

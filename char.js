@@ -20,7 +20,7 @@ const COLORS = [
 const chapter1 = () => typeof Q !== 'undefined' && Q.i >= CH1_LEN;   // Kapitel 1 abgeschlossen
 const HEADS = [{ id: 'helm', name: 'Helm' }, { id: 'hair', name: 'Haare' }, { id: 'hood', name: 'Kapuze' },
   { id: 'grukk', name: 'Grukk', lock: () => chapter1() ? '' : 'Grukks Helm: nach Kapitel 1' }];
-const CLASS_INFO = { warrior: 'Nahkampf, viel Leben', hunter: 'Bogen, Fernkampf', mage: 'Zauber, Einfrieren' };
+const CLASS_INFO = { warrior: 'Nahkampf, viel Leben', hunter: 'Bogen, Fernkampf', mage: 'Zauber, Einfrieren', summoner: 'ruft Begleiter, tauscht Platz' };
 hero.look = { race: 'human', col: 0, head: 'helm', beard: false };
 hero2.look = { race: 'elf', col: 1, head: 'hair', beard: false };
 
@@ -42,13 +42,18 @@ const TALENTS = {
     ['Frost', [['Eisige Finger', 'acdPct', 6, 3], ['Permafrost', 'freezePct', 20, 3], ['Eisblock', 'hpPct', 5, 3], ['Frostrüstung', 'armor', 5, 1]]],
     ['Arkan', [['Arkane Ruhe', 'regen', 1.5, 3], ['Zeitkrümmung', 'cdPct', 5, 3], ['Arkane Macht', 'dmgPct', 3, 3], ['Manaquelle', 'manaPct', 20, 1]]],
   ],
+  summoner: [
+    ['Seelen', [['Seelenstoß', 'qPct', 15, 3], ['Dunkle Macht', 'dmgPct', 4, 3], ['Seelenraub', 'leech', 3, 3], ['Seelensturm', 'dmgPct', 10, 1]]],
+    ['Bande', [['Starke Begleiter', 'petPct', 10, 3], ['Zäh', 'hpPct', 5, 3], ['Flinke Füße', 'speedPct', 4, 3], ['Rudelmeister', 'petPct', 20, 1]]],
+    ['Geist', [['Ruhe', 'regen', 1.5, 3], ['Zeitkrümmung', 'cdPct', 5, 3], ['Weitsicht', 'range', 8, 3], ['Manaquelle', 'manaPct', 20, 1]]],
+  ],
 };
 // Wirkung als Text (Wert, Fähigkeitsname)
 function talText(h, k, v) {
   const S = skillsOf(h);
   const T = { dmgPct: '% Schaden', qPct: '% Schaden ' + S.Q.name, rPct: '% Schaden ' + S.R.name, crit: '% kritische Treffer', leech: '% Lebensraub',
     acdPct: '% Angriffstempo', regen: ' Mana pro Sek.', hpPct: '% Leben', armor: '% weniger Schaden', healPct: '% Heilung', range: ' Reichweite',
-    speedPct: '% Tempo', cdPct: '% kürzere Abklingzeiten', freezePct: '% längeres Einfrieren', manaPct: '% Mana' };
+    speedPct: '% Tempo', cdPct: '% kürzere Abklingzeiten', freezePct: '% längeres Einfrieren', manaPct: '% Mana', petPct: '% stärkere Begleiter' };
   return '+' + v + T[k];
 }
 const talOf = h => (h.tal && h.tal.length === 3 ? h.tal : (h.tal = [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]));

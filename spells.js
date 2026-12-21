@@ -13,7 +13,7 @@ const ZAUBER = {
   lahm:   { name: 'Lähmung',     short: 'Lähm',   cd: 90, c: 8,  info: 'Gegner 3,5 s langsam und schwächer' },
   mana:   { name: 'Manaquell',   short: 'Mana',   cd: 90, c: 12, info: 'Füllt 50 % Mana, auch bei Helden in der Nähe' },
 };
-const Z_DEF = { warrior: ['sprung', 'brand'], hunter: ['sprung', 'quell'], mage: ['sprung', 'wall'] };
+const Z_DEF = { warrior: ['sprung', 'brand'], hunter: ['sprung', 'quell'], mage: ['sprung', 'wall'], summoner: ['sprung', 'mana'] };
 const Z_SLOTS = ['D', 'F'];
 const Z_R = 20;
 const ZSAVE = 'fantasy-zauber-1';
@@ -22,6 +22,7 @@ const PASSIV = {
   warrior: ['Kampfrausch', 'Jeder Treffer: +4 % Schaden (bis 5-mal, hält 4 s)'],
   hunter:  ['Adlerauge', '+20 % Schaden auf Ziele in der Ferne'],
   mage:    ['Arkane Glut', '+25 % Schaden auf verlangsamte, betäubte oder brennende Ziele'],
+  summoner: ['Seelenband', '+15 % Schaden, solange ein Begleiter lebt'],
 };
 for (const h of heroes) { h.zs = (Z_DEF[h.cls] || Z_DEF.warrior).slice(); h.zcd = { D: 0, F: 0 }; }
 (function loadZ() {
@@ -81,6 +82,7 @@ hit = function (t, dmg, src, crit) {
     if (src.cls === 'warrior') { dmg = Math.round(dmg * (1 + 0.04 * (src.rage || 0))); src.rage = Math.min(5, (src.rage || 0) + 1); src.rageT = 4; }
     else if (src.cls === 'hunter' && dist(src, t) > 45) dmg = Math.round(dmg * 1.2);
     else if (src.cls === 'mage' && (t.slowT > 0 || t.frozen > 0 || t.burn)) dmg = Math.round(dmg * 1.25);
+    else if (src.cls === 'summoner' && mins.some(p => p.owner === src && p.hp > 0)) dmg = Math.round(dmg * 1.15);
   }
   if (t.shield > 0) {                                                           // Schutzwall fängt Schaden ab
     const a = Math.min(t.shield, dmg); t.shield -= a; dmg -= a;
@@ -229,4 +231,59 @@ HOOKS.ui.push(() => {                               // Stärkungen des gewählte
     y -= 22;
   }
   g.textAlign = 'center';
+});
+
+// ---------- KL4: Begleiter des Beschwörers (Irrlichter, Seelengolem) ----------
+// Begleiter stehen in mins (battle.js): Türme und Orks greifen sie an, sie werden dort bewegt, gezeichnet und entfernt.
+MODEL.wisp = { s: 0.75, skin: 15, hat: 12, body: 12, legs: 13, arms: 15, blade: 15, grip: 12, weapon: 'staff', orb: 15, hp: 14 };
+MODEL.sgolem = Object.assign({}, MODEL.golem, { s: 2.0, skin: 13, body: 12, hat: 15, legs: 8, arms: 13, hp: 38 });
+const PETS = {
+  wisp:   { name: 'Irrlicht',    hp: l => 40 + 10 * l,  dmg: l => 5 + 1.5 * l, range: 60, cd: 1.2, speed: 52, ranged: true },
+  sgolem: { name: 'Seelengolem', hp: l => 300 + 60 * l, dmg: l => 14 + 3 * l,  range: 16, cd: 1.4, speed: 42, ranged: false },
+};
+const petsOf = (h, kind) => mins.filter(p => p.owner === h && p.hp > 0 && (!kind || p.kind === kind));
+function summonPet(h, S) {
+  const P = PETS[S.pet], k = 1 + mod(h, 'petPct') / 100, old = petsOf(h, S.pet);
+  for (let i = 0; i < S.n; i++) {
+    if (old.length + i >= S.max) { const o = old.shift(); if (o) o.hp = 0; }        // voll: der älteste geht
+    const [x, y] = nearFree(h.x + Math.cos(facing(h) + (i - (S.n - 1) / 2) * 1.2) * 16, h.y + Math.sin(facing(h) + (i - (S.n - 1) / 2) * 1.2) * 16);
+    const hp = Math.round(P.hp(h.lvl) * k);
+    mins.push({ kind: S.pet, model: MODEL[S.pet], pet: true, owner: h, side: 0, ranged: P.ranged, x, y, tx: null, ty: null, speed: P.speed, hp, maxHp: hp,
+      st: { hp, dmg: P.dmg(h.lvl) * k, range: P.range, cd: P.cd, speed: P.speed, shot: 12 }, cool: 0.3, swing: 0, face: 1, anim: 0, rd: facing(h), life: S.life, tc: h.tc,
+      onDeath() { this.gone = true; } });
+    rings.push({ x, y, r: 10, t: 0.5, c: 12 });
+  }
+  return true;
+}
+function swapPet(h) {
+  let ps = petsOf(h);
+  if (!ps.length) return false;
+  let ref = h;
+  if (typeof kbCast !== 'undefined' && kbCast && mouse) { const [wx, wy] = toWorld(mouse[0], mouse[1]); ref = { x: wx, y: wy }; ps.sort((a, b) => dist(a, ref) - dist(b, ref)); }
+  else ps.sort((a, b) => dist(b, h) - dist(a, h));                                  // Handy: der am weitesten entfernte
+  const p = ps[0], x = h.x, y = h.y;
+  rings.push({ x: h.x, y: h.y, r: 12, t: 0.4, c: 12 }, { x: p.x, y: p.y, r: 12, t: 0.4, c: 12 });
+  h.x = p.x; h.y = p.y; p.x = x; p.y = y; h.tx = h.ty = p.tx = p.ty = null; h.pathKey = p.pathKey = null;
+  return true;
+}
+function healPets(h, n) { for (const p of petsOf(h)) { p.hp = Math.min(p.maxHp, p.hp + n); floats.push({ x: p.x, y: p.y, h: 20, t: 0.7, txt: '+' + n, c: 11 }); } }
+HOOKS.update.push(dt => {
+  for (const p of mins) if (p.pet && p.hp > 0) {
+    const h = p.owner;
+    if ((p.life -= dt) <= 0 || h.hp <= 0) { p.hp = 0; rings.push({ x: p.x, y: p.y, r: 8, t: 0.4, c: 12 }); continue; }
+    let t = p.target && p.target.hp > 0 && dist(p.target, p) < 130 ? p.target : null;
+    if (!t) t = (h.target && h.target.hp > 0 && h.target.enemy && dist(h.target, p) < 130 ? h.target : null)
+      || enemies.filter(e => e.hp > 0 && !e.hidden && dist(e, p) <= 90).sort((a, b) => dist(a, p) - dist(b, p))[0] || null;
+    if (dist(p, h) > 170) t = null;                                                   // zu weit weg: zurück zum Beschwörer
+    p.target = t;
+    if (t) {
+      if (dist(t, p) - (t.r || 0) > p.st.range) { goTo(p, t.x, t.y); continue; }
+      p.tx = p.ty = null; p.face = t.x < p.x ? -1 : 1; p.rd = Math.atan2(t.y - p.y, t.x - p.x);
+      if (p.cool <= 0) {
+        p.cool = p.st.cd; p.swing = 0.15;
+        const d = Math.max(1, Math.round(p.st.dmg * (0.9 + 0.2 * Math.random())));
+        if (p.ranged) shots.push({ x: p.x, y: p.y, h: 9, t, dmg: d, src: p, c: 12 }); else hit(t, d, p);
+      }
+    } else if (dist(p, h) > 34) goTo(p, h.x + (p.kind === 'wisp' ? 14 : -14), h.y + 10); else p.tx = p.ty = null;
+  }
 });
