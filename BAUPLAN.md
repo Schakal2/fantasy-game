@@ -1349,6 +1349,13 @@ Als Spieler will ich auf der Minikarte sehen, wo die Wellen stehen und wo gekäm
   - Wildtiere sind nur noch kleine dunkle Punkte, damit der Krieg lesbar bleibt.
   - Die Wege des Kriegs sind als helle Linien zu sehen (aus LW1).
 
+### WP1 Reste alter Pflasterung auf den Wegen
+Als Spieler will ich, dass die Wege stellenweise gepflastert sind, damit sie nach alter Heerstraße aussehen und nicht nur nach Erde.
+- Status: OK (automatisch) (v0.105)
+- Prüfpunkte:
+  - Auf allen Wegen liegen fleckenweise helle Steinplatten (etwa die Hälfte der Strecke), dazwischen Erde.
+  - Die Platten sitzen nur in der Wegmitte, der Rand zum Gras bleibt Erde.
+
 ### FS1 Feuerschalen als leuchtende Punkte
 Als Spieler will ich leuchtende Punkte an wichtigen Orten, damit Dorf, Städte und Türme schon von weitem ins Auge fallen.
 - Status: OK (automatisch) (v0.104)

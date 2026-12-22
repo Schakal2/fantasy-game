@@ -143,7 +143,9 @@ function initGL3(canvas) {
       else tc = mix(mix(texture(uTer, vec3(uv, float(t00))${G_TB}).rgb, texture(uTer, vec3(uv, float(t10))${G_TB}).rgb, f.x),
                     mix(texture(uTer, vec3(uv, float(t01))${G_TB}).rgb, texture(uTer, vec3(uv, float(t11))${G_TB}).rgb, f.x), f.y);
       ${CT ? `{ float rd = mix(mix(float(t00 == 10), float(t10 == 10), f.x), mix(float(t01 == 10), float(t11 == 10), f.x), f.y);   // CT2: Wege mit dunkler, gemalter Kante
-        float ed = 4.0 * rd * (1.0 - rd); tc *= 1.0 - ${GR ? '0.3' : '0.5'} * ed * ed; }` : ''}
+        float ed = 4.0 * rd * (1.0 - rd); tc *= 1.0 - ${GR ? '0.3' : '0.5'} * ed * ed;
+        float pv = smoothstep(0.5, 0.56, texture(uDet, vec3(vWp.xz / 103.0 + 0.31, 7.0)).r) * smoothstep(0.55, 0.9, rd);   // WP1: Reste alter Pflasterung auf den Wegen
+        if (pv > 0.01) tc = mix(tc, texture(uTer, vec3(uv, 11.0)${G_TB}).rgb * vec3(1.0, 0.98, 0.94), pv); }` : ''}
       float gEm = 0.0; vec3 gCol = vec3(0.0);                                                              // SP1: Stadtpflaster – leuchtende Rinnen im Rautennetz (blau = eigen, rot = Ork)
       { float po = mix(mix(float(t00 == 11), float(t10 == 11), f.x), mix(float(t01 == 11), float(t11 == 11), f.x), f.y);
         float pk = mix(mix(float(t00 == 12), float(t10 == 12), f.x), mix(float(t01 == 12), float(t11 == 12), f.x), f.y), pw = max(po, pk);
