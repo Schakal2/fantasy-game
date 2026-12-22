@@ -550,3 +550,12 @@ Story DP1 · v0.92
 5. Fühlen: Ist klar, wo ein Weg verläuft und zu welchem Weg ein Turm zählt?
 6. Fällt ein Turm, laufen auf dem Weg keine eigenen Vasallen mehr und die Ork-Welle wird kleiner.
 
+
+## TP43 – Gelände mit Höhen (ca. 5 Min)
+Story GT1 · v0.93
+1. Spiel starten und herumlaufen: Der Boden hat Stufen. Hänge sind dunkle Felsbänder mit heller Oberkante.
+2. Einen Hang hinauf- und hinunterlaufen: Der Held steht auf dem Boden, die Kamera geht weich mit.
+3. Auf einen Punkt am Hang tippen: Der Held läuft genau dorthin.
+4. Flüsse und Seen liegen tiefer als das Land drumherum.
+5. Haupthaus, Lager und Ork-Städte stehen auf ebenem Boden.
+6. Fühlen: Sind die Höhen stark genug? Ruckelt es auf dem Handy?

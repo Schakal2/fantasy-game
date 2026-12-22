@@ -311,7 +311,7 @@ const FIG = (() => {
     u.rd = u.spin > 0 ? (u.rd ?? 0) + 0.6 : (u.rd ?? want) + d * 0.25;
     const k = 6.4 * (M.s || 1) * USC;
     I.root.scale.setScalar(k);                              // Code-Figuren bringen ihre Proportionen selbst mit (sy/wide gelten nur für gl.js)
-    I.root.position.set(u.x, 0, u.y);
+    I.root.position.set(u.x, hAt(u.x, u.y), u.y);
     I.root.rotation.set(0, Math.PI / 2 - u.rd, 0);
     I.root.visible = true;
     // Animation wählen
@@ -328,7 +328,7 @@ const FIG = (() => {
     I.mixer.timeScale = u.frozen > 0 ? 0.15 : 1;
     if (I.glow) I.glow.emissiveIntensity = 0.5 + 0.4 * Math.sin(performance.now() / 150);
     if (I.cape) I.cape.rotation.x = -(0.12 + Math.min(1, sp / 1.2) * 0.55 + Math.sin(performance.now() / 260 + u.x) * 0.04);
-    if (I.ring) { const r = 15 * (M.s || 1) * USC; I.ring.visible = true; I.ring.position.set(u.x, 0.4, u.y); I.ring.scale.set(r, 1, r); I.ring.material.opacity = 0.75 + 0.25 * Math.sin(performance.now() / 400); }
+    if (I.ring) { const r = 15 * (M.s || 1) * USC; I.ring.visible = true; I.ring.position.set(u.x, 0.4 + hAt(u.x, u.y), u.y); I.ring.scale.set(r, 1, r); I.ring.material.opacity = 0.75 + 0.25 * Math.sin(performance.now() / 400); }
     I.lx = u.x; I.ly = u.y;
   }
   function drop(I) {

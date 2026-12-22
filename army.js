@@ -65,6 +65,7 @@ function makeFoe(type, tx, ty) {
   const b = { type, kind: type, tx, ty, w: 2, h: 2, x: (tx + 1) * T, y: (ty + 1) * T, r: T, hp: F.hp, maxHp: F.hp, enemy: true, building: true,
     st: { xp: F.xp, gold: F.gold, range: 0, speed: 0 }, face: 1, cool: 0, swing: 0 };
   occupy(b, true); foeStructs.push(b);
+  if (typeof flatAt === 'function') flatAt(b.x, b.y, b.w * T / 2 + 6);   // GT1: Bauplatz einebnen
   return b;
 }
 // Platz (KA1): tief im Ödland, ganz im Osten; zwei 2×2-Flächen nebeneinander.

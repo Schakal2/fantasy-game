@@ -1117,12 +1117,15 @@ Die Karte bleibt per Code erzeugt (Remix), nur nach neuen Regeln. Keine Karten o
 
 ### GT1 Hügel und Senken
 Als Spieler will ich sanfte Hügel und tiefere Flussbetten, damit die Welt nicht wie ein Brett wirkt.
-- [ ] Höhen: höchstens etwa eine Figurengröße Unterschied (wie Summoner's Rift), Flüsse und Seen liegen tiefer
-- [ ] Figuren, Gebäude, Bäume, Truhen, Pfeile, Markierungen stehen auf dem Gelände; Lebensbalken und Namen sitzen richtig
-- [ ] Tippen trifft den Punkt auf dem Hügel (nicht daneben); Kamera folgt der Höhe weich
-- [ ] Ohne WebGL (2D) bleibt alles flach und funktioniert
+- [x] Höhen: Gelände-Stufen von 14 Einheiten (etwa eine halbe Figur), höchstens 4 Ebenen, kurze Hänge dazwischen; Ufer fallen zum Wasser ab; Fels ragt etwas heraus
+- [x] Figuren, Gebäude, Bäume, Truhen, Pfeile, Markierungen stehen auf dem Gelände; Lebensbalken und Namen sitzen richtig
+- [x] Tippen trifft den Punkt auf dem Hügel (gemessen: 0,00 px Fehler); Kamera folgt der Höhe weich
+- [x] Ohne WebGL (2D) bleibt alles flach und funktioniert
+- [x] Bauplätze, Lager und Städte werden eingeebnet, damit Gebäude gerade stehen
+- [x] Hänge sind als dunkle Felsbänder gemalt, mit heller Oberkante und dunklem Fuß; Schatten fallen von der richtigen Höhe
+*Gebaut (v0.93):* Höhe je Kachelmitte als Textur, die Grafikkarte hebt Boden, Gegenstände und Bäume an. Die Höhen ändern nur das Aussehen: Laufen, Wegsuche und Reichweiten bleiben wie vorher (Hänge sind begehbar).
 
-Status: offen
+Status: OK (automatisch)
 
 ### GT2 Plateaus, Kanten und Rampen
 Als Spieler will ich erhöhte Plateaus mit Felskanten und Rampen, damit es Engstellen und Aufgänge gibt wie in Warcraft 3.

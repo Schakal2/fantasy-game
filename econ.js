@@ -75,6 +75,7 @@ function makeBuilding(type, tx, ty, built = 1) {
     floats.push({ x: b.x, y: b.y, h: 30, t: 1.5, txt: B.name + ' zerstört', c: 6 });
   };
   occupy(b, true); structures.push(b);
+  if (typeof flatAt === 'function') flatAt(b.x, b.y, b.w * T / 2 + 6);   // GT1: Bauplatz einebnen
   return b;
 }
 // Freien Bauplatz (w×h) um einen Punkt suchen, Abstand in Kacheln von..bis.

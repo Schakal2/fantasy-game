@@ -173,6 +173,7 @@ function makePost(c) {                                                // eingeno
   const [tx, ty] = c.spot;
   c.post = { type: 'outpost', kind: 'outpost', outpost: true, city: c, tx, ty, w: 2, h: 2, x: (tx + 1) * T, y: (ty + 1) * T, r: T, hp: 1, maxHp: 1, built: 1 };
   occupy(c.post, true); c.own = true; c.dead = 0;
+  if (typeof flatAt === 'function') flatAt(c.post.x, c.post.y, T + 6);
 }
 function makeLanes(c, src) {                                          // 3 Wege: eigener Startpunkt → äußerer Turm → innerer Turm → Halle (Gelände formt sie)
   const goal = [c.hall.x, c.hall.y + c.hall.r + 8];

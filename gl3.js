@@ -3,6 +3,45 @@
 // Neu: volle Auflösung (kein Pixel-Look), Sonne mit echten Schatten, weiches Licht, Dunst.
 'use strict';
 
+// ---------- GT1 Gelände-Höhen: eine Höhe je Kachelmitte, dazwischen weich gemischt. Ohne 3D bleibt alles flach (HG = null). ----------
+let HG = null, HG_T = null, HG_TEX = null;
+const HG_MAX = 56, HG_STEP = 14;                        // höchste Höhe; Höhe einer Gelände-Stufe (etwa eine halbe Figur)
+function hAt(x, z) {
+  if (!HG) return 0;
+  const fx = Math.max(0, Math.min(MW - 1.001, x / T - 0.5)), fz = Math.max(0, Math.min(MH - 1.001, z / T - 0.5)), i = fx | 0, j = fz | 0, u = fx - i, v = fz - j, k = j * MW + i;
+  return (HG[k] * (1 - u) + HG[k + 1] * u) * (1 - v) + (HG[k + MW] * (1 - u) + HG[k + MW + 1] * u) * v;
+}
+function hgSync(k0, k1) { for (let k = k0; k < k1; k++) HG_T[k] = Math.max(0, Math.min(255, Math.round(HG[k] / HG_MAX * 255))); if (HG_TEX) HG_TEX.needsUpdate = true; }
+function buildHeights() {
+  const N = MW * MH, h = new Float32Array(N), dw = new Float32Array(N).fill(99);
+  // Abstand zum Wasser (in Kacheln), zwei Durchläufe
+  for (let i = 0; i < N; i++) if (map[i] === WATER) dw[i] = 0;
+  const rel = (i, x, y, dx, dy, c) => { const a = x + dx, b = y + dy; if (a >= 0 && b >= 0 && a < MW && b < MH && dw[b * MW + a] + c < dw[i]) dw[i] = dw[b * MW + a] + c; };
+  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { const i = y * MW + x; rel(i, x, y, -1, 0, 1); rel(i, x, y, 0, -1, 1); rel(i, x, y, -1, -1, 1.4); rel(i, x, y, 1, -1, 1.4); }
+  for (let y = MH - 1; y >= 0; y--) for (let x = MW - 1; x >= 0; x--) { const i = y * MW + x; rel(i, x, y, 1, 0, 1); rel(i, x, y, 0, 1, 1); rel(i, x, y, 1, 1, 1.4); rel(i, x, y, -1, 1, 1.4); }
+  const hs = (x, y) => { const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return n - Math.floor(n); };
+  const vn = (x, y) => { const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v);
+    return (hs(i, j) * (1 - a) + hs(i + 1, j) * a) * (1 - b) + (hs(i, j + 1) * (1 - a) + hs(i + 1, j + 1) * a) * b; };
+  const ss = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
+    const i = y * MW + x, d = dw[i];
+    const n = vn(x / 30, y / 30) * 0.62 + vn(x / 13 + 7.3, y / 13 + 3.1) * 0.38, v = Math.max(0, n * 4.6 - 1.1), f = v - Math.floor(v);
+    const terr = Math.min(3, Math.floor(v) + ss(0.41, 0.59, f));        // Stufen mit kurzen Rampen dazwischen
+    h[i] = 6 * ss(0.5, 4.5, d) + terr * HG_STEP * ss(2.5, 7, d) + (map[i] === ROCK ? 5 : 0);   // Ufer fällt zum Wasser ab; Fels ragt etwas heraus
+  }
+  for (let pass = 0; pass < 2; pass++) { const o = h.slice();           // zweimal glätten
+    for (let y = 1; y < MH - 1; y++) for (let x = 1; x < MW - 1; x++) { const i = y * MW + x; h[i] = (o[i] * 4 + (o[i - 1] + o[i + 1] + o[i - MW] + o[i + MW]) * 2 + o[i - MW - 1] + o[i - MW + 1] + o[i + MW - 1] + o[i + MW + 1]) / 16; } }
+  for (let i = 0; i < N; i++) if (dw[i] === 0) h[i] = 0;
+  HG = h; HG_T = new Uint8Array(N); hgSync(0, N);
+}
+function flatAt(x, z, r) {                              // Bauplatz einebnen: innen die Höhe der Mitte, außen 3 Kacheln Übergang
+  if (!HG) return;
+  const c = hAt(x, z), R = r + 3 * T, x0 = Math.max(0, Math.floor((x - R) / T)), x1 = Math.min(MW - 1, Math.ceil((x + R) / T)), y0 = Math.max(0, Math.floor((z - R) / T)), y1 = Math.min(MH - 1, Math.ceil((z + R) / T));
+  for (let j = y0; j <= y1; j++) for (let i = x0; i <= x1; i++) { const k = j * MW + i; if (map[k] === WATER) continue;
+    const d = Math.hypot((i + 0.5) * T - x, (j + 0.5) * T - z), t = Math.max(0, Math.min(1, (R - d) / (3 * T))), w = t * t * (3 - 2 * t); HG[k] += (c - HG[k]) * w; }
+  hgSync(y0 * MW, (y1 + 1) * MW);
+}
+
 function initGL3(canvas) {
   if (!window.THREE) return null;
   let rd;
@@ -37,15 +76,24 @@ function initGL3(canvas) {
   const syncMap = () => { for (let i = 0; i < MW * MH; i++) { const t = map[i]; RMAP[i] = ROAD[i] && FL[t] ? 10 : t; } mapTex.needsUpdate = true; };
   const mapTex = new THREE.DataTexture(RMAP, MW, MH, THREE.RedFormat, THREE.UnsignedByteType);
   mapTex.magFilter = mapTex.minFilter = THREE.NearestFilter; mapTex.generateMipmaps = false; syncMap();
-  const UNI = { uT: { value: 0 }, uDet: { value: TX.det }, uTer: { value: TX.ter }, uMap: { value: mapTex }, uMS: { value: new THREE.Vector2(MW, MH) } };
+  buildHeights();
+  HG_TEX = new THREE.DataTexture(HG_T, MW, MH, THREE.RedFormat, THREE.UnsignedByteType);
+  HG_TEX.magFilter = HG_TEX.minFilter = THREE.LinearFilter; HG_TEX.generateMipmaps = false; HG_TEX.needsUpdate = true;
+  const UNI = { uT: { value: 0 }, uDet: { value: TX.det }, uTer: { value: TX.ter }, uMap: { value: mapTex }, uMS: { value: new THREE.Vector2(MW, MH) }, uH: { value: HG_TEX } };
+  const GLSL_H = `uniform sampler2D uH; uniform vec2 uMS;\n float hgt(vec2 p) { return texture(uH, p / (uMS * 16.0)).r * ${HG_MAX}.0; }\n`;   // GT1: Höhe aus der Höhenkarte (im Eckpunkt-Shader)
+  const H_OBJ = ' transformed.y += hgt(position.xz);', H_INST = '\n#ifdef USE_INSTANCING\n transformed += inverse(mat3(instanceMatrix)) * vec3(0.0, hgt(instanceMatrix[3].xz), 0.0);\n#endif\n';
+  const depthMat = inst => { const d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });   // Schatten werfen von der richtigen Höhe
+    d.onBeforeCompile = sh => { sh.uniforms.uH = UNI.uH; sh.uniforms.uMS = UNI.uMS; sh.vertexShader = GLSL_H + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n' + (inst ? H_INST : H_OBJ)); };
+    d.customProgramCacheKey = () => 'dep' + inst; return d; };
+  const depO = depthMat(false), depI = depthMat(true);
   const GLSL_TILE = `uniform sampler2D uMap; uniform vec2 uMS;
     int tileAt(ivec2 i) { if (i.x < 0 || i.y < 0 || i.x >= int(uMS.x) || i.y >= int(uMS.y)) return 2; return int(texelFetch(uMap, i, 0).r * 255.0 + 0.5); }\n`;
   const hook = (m, key, fn) => { m.onBeforeCompile = sh => { Object.assign(sh.uniforms, UNI); fn(sh); }; m.customProgramCacheKey = () => key; return m; };
   // Gegenstände: Muster je Textur-Art (Attribut tl), dreiachsig nach Weltlage; wind = Laub wiegt sich.
   const CT = typeof CODETEX !== 'undefined' && CODETEX;
   const objMat = wind => hook(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), 'obj' + wind, sh => {
-    sh.vertexShader = 'attribute float tl; varying float vTl; varying vec3 vWp; varying vec3 vWn; uniform float uT;\n' + sh.vertexShader.replace('#include <begin_vertex>',
-      '#include <begin_vertex>\n vTl = tl; vWn = objectNormal;' + (wind ? ' if (tl > 4.5 && tl < 5.5) { float h = max(position.y - 3.0, 0.0); transformed.x += sin(uT * 1.6 + position.x * 0.07 + position.z * 0.05) * 0.035 * h; transformed.z += cos(uT * 1.3 + position.x * 0.05) * 0.025 * h; }' : '') + ' vWp = position;');
+    sh.vertexShader = GLSL_H + 'attribute float tl; varying float vTl; varying vec3 vWp; varying vec3 vWn; uniform float uT;\n' + sh.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\n vTl = tl; vWn = objectNormal;' + (wind ? ' if (tl > 4.5 && tl < 5.5) { float h = max(position.y - 3.0, 0.0); transformed.x += sin(uT * 1.6 + position.x * 0.07 + position.z * 0.05) * 0.035 * h; transformed.z += cos(uT * 1.3 + position.x * 0.05) * 0.025 * h; }' : '') + ' vWp = position;' + H_OBJ);
     sh.fragmentShader = 'uniform sampler2DArray uDet; varying float vTl; varying vec3 vWp; varying vec3 vWn;\n' + sh.fragmentShader.replace('#include <color_fragment>',
       `#include <color_fragment>
       { float L = floor(vTl + 0.5); if (L > 0.5) { vec3 w = abs(vWn); vec2 uv = w.y > max(w.x, w.z) ? vWp.xz : (w.x > w.z ? vWp.zy : vWp.xy);
@@ -61,8 +109,12 @@ function initGL3(canvas) {
   const mat = objMat(false), matW = objMat(true);
   // Boden: je Pixel die 4 nächsten Kacheln mischen (verrauschte Grenze), Wasser-Nachbarn = Strand (Ebene 2). Wasserkacheln: durchsichtig.
   const terMat = hook(new THREE.MeshLambertMaterial({ color: 0xffffff }), 'ter', sh => {
-    sh.vertexShader = 'varying vec3 vWp;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vWp = position;');
-    sh.fragmentShader = 'uniform sampler2DArray uTer; uniform sampler2DArray uDet; varying vec3 vWp;\n' + GLSL_TILE + sh.fragmentShader.replace('#include <color_fragment>',
+    sh.vertexShader = GLSL_H + 'varying vec3 vWp; varying float vSl; varying float vHh; varying float vCv;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vWp = position;' + H_OBJ)
+      .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
+      { float e = 8.0, hc = hgt(position.xz), a = hgt(position.xz + vec2(e, 0.0)), b = hgt(position.xz - vec2(e, 0.0)), c = hgt(position.xz + vec2(0.0, e)), d = hgt(position.xz - vec2(0.0, e));
+        objectNormal = normalize(vec3(b - a, 2.0 * e, d - c)); vSl = 1.0 - objectNormal.y; vHh = hc;
+        float e2 = 20.0; vCv = hgt(position.xz + vec2(e2, 0.0)) + hgt(position.xz - vec2(e2, 0.0)) + hgt(position.xz + vec2(0.0, e2)) + hgt(position.xz - vec2(0.0, e2)) - 4.0 * hc; }`);
+    sh.fragmentShader = 'uniform sampler2DArray uTer; uniform sampler2DArray uDet; varying vec3 vWp; varying float vSl; varying float vHh; varying float vCv;\n' + GLSL_TILE + sh.fragmentShader.replace('#include <color_fragment>',
       `vec2 p = vWp.xz / 16.0;
       if (tileAt(ivec2(floor(p))) == 2) discard;
       float nz = texture(uDet, vec3(vWp.xz / 90.0, 7.0)).r - 0.5 + (texture(uDet, vec3(vWp.xz / 23.0, 6.0)).r - 0.5) * 0.6;
@@ -76,7 +128,12 @@ function initGL3(canvas) {
                     mix(texture(uTer, vec3(uv, float(t01))).rgb, texture(uTer, vec3(uv, float(t11))).rgb, f.x), f.y);
       ${CT ? `{ float rd = mix(mix(float(t00 == 10), float(t10 == 10), f.x), mix(float(t01 == 10), float(t11 == 10), f.x), f.y);   // CT2: Wege mit dunkler, gemalter Kante
         float ed = 4.0 * rd * (1.0 - rd); tc *= 1.0 - 0.5 * ed * ed; }` : ''}
-      diffuseColor.rgb = tc * (0.9 + 0.45 * (texture(uDet, vec3(vWp.xz / 211.0, 7.0)).r - 0.5) * 2.0 + nz * 0.25);   // großflächige Helligkeit gegen sichtbare Wiederholung`);
+      diffuseColor.rgb = tc * (0.9 + 0.45 * (texture(uDet, vec3(vWp.xz / 211.0, 7.0)).r - 0.5) * 2.0 + nz * 0.25);   // großflächige Helligkeit gegen sichtbare Wiederholung
+      { float st = smoothstep(0.02, 0.09, vSl + nz * 0.012);                                      // GT1: Hänge sind dunkler Fels mit Schichten, so liest man die Stufen
+        float band = 0.75 + 0.5 * texture(uDet, vec3(vWp.x / 37.0 + vWp.z / 53.0, vHh / 9.0, 6.0)).r;   // waagrechte Gesteinsschichten (nach Höhe)
+        diffuseColor.rgb *= 0.84 + 0.34 * vHh / ${HG_MAX}.0;
+        diffuseColor.rgb *= 1.0 - clamp(vCv * 0.055, -0.3, 0.42);                                    // Fuß des Hangs dunkel, Oberkante hell                                         // oben heller, unten am Wasser satter
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.075, 0.058, 0.043) * band * (0.7 + 0.8 * texture(uDet, vec3(vWp.xz / 19.0, 7.0)).r), st * 0.9); }`);
   });
   // Wasser: Wellen (bewegte Normale), Glanz der Sonne, Himmelsfarbe in den Wellen, Schaum am Ufer.
   const waterMat = hook(new THREE.MeshPhongMaterial({ color: 0x1a4a88, specular: 0x5a7896, shininess: 90 }), 'water', sh => {
@@ -107,17 +164,17 @@ function initGL3(canvas) {
     g.computeBoundingSphere();
     return g;
   };
-  const obj = (m, cast, mt) => { const o = new THREE.Mesh(geom(m), mt || mat); o.castShadow = cast; o.receiveShadow = true; o.matrixAutoUpdate = false; scene.add(o); return o; };
+  const obj = (m, cast, mt) => { const o = new THREE.Mesh(geom(m), mt || mat); o.castShadow = cast; o.receiveShadow = true; o.matrixAutoUpdate = false; o.customDepthMaterial = depO; o.frustumCulled = false; scene.add(o); return o; };
 
   // NG7: Bäume (tree3.js) mit Instancing: je Kartenstück und Baumart ein InstancedMesh. Wind: Krone wiegt sich, Phase je Baum.
   const treeMat = new THREE.MeshLambertMaterial({ vertexColors: true });
   treeMat.onBeforeCompile = sh => {
-    sh.uniforms.uT = UNI.uT;
-    sh.vertexShader = 'uniform float uT;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+    sh.uniforms.uT = UNI.uT; sh.uniforms.uH = UNI.uH; sh.uniforms.uMS = UNI.uMS;
+    sh.vertexShader = GLSL_H + 'uniform float uT;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
       #ifdef USE_INSTANCING
       { vec2 ip = instanceMatrix[3].xz; float h = max(position.y - 9.0, 0.0);
         transformed.x += sin(uT * 1.5 + ip.x * 0.07 + ip.y * 0.05) * 0.022 * h; transformed.z += cos(uT * 1.2 + ip.x * 0.05) * 0.016 * h; }
-      #endif`);
+      #endif` + H_INST);
     if (CT) {                                                         // CT2: gemalte Büschel (Ebene 20) auf dem Laub, Bretter-Maserung (16) auf der Rinde, kräftigerer Kontrast
       sh.uniforms.uDet = UNI.uDet;
       sh.vertexShader = 'varying vec3 vTp; varying vec3 vTn;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vTp = position; vTn = normal;');
@@ -143,7 +200,7 @@ function initGL3(canvas) {
         TM.compose(TP.set(x, 0, z), TQ, TS.set(s * sq, s * (1.05 - 0.15 * r), s * sq)); im.setMatrixAt(i, TM);
         TC.setRGB(0.85 + 0.25 * r, 0.9 + 0.15 * (r * 3 % 1), 0.85 + 0.2 * (r * 5 % 1)); im.setColorAt(i, TC);   // jeder Baum etwas anders getönt
       });
-      im.castShadow = true; im.receiveShadow = true; im.computeBoundingSphere();
+      im.castShadow = true; im.receiveShadow = true; im.customDepthMaterial = depI; im.computeBoundingSphere(); im.boundingSphere.radius += HG_MAX;
       grp.add(im);
     }
     scene.add(grp);
@@ -156,7 +213,7 @@ function initGL3(canvas) {
   let cap = 0, dynIB = null, dynN = null, dynT = null;
   const dynG = new THREE.BufferGeometry();
   const dyn = new THREE.Mesh(dynG, mat);
-  dyn.castShadow = dyn.receiveShadow = true; dyn.frustumCulled = false; dyn.matrixAutoUpdate = false;
+  dyn.castShadow = dyn.receiveShadow = true; dyn.frustumCulled = false; dyn.matrixAutoUpdate = false; dyn.customDepthMaterial = depO;
   scene.add(dyn);
   function fillDyn(m) {
     const nv = m.a.length / 6;
@@ -180,11 +237,11 @@ function initGL3(canvas) {
   const PITCH = 55 * Math.PI / 180, TANH = Math.tan(15 * Math.PI / 180);
   const CP = Math.cos(PITCH), SP = Math.sin(PITCH);
   const R = [1, 0, 0], U = [0, CP, -SP], F = [0, -SP, -CP];
-  let E = [0, 0, 0], D = 100;
+  let E = [0, 0, 0], D = 100, camH = 0, campsFlat = false;
   const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
   function setCam() {
     D = (H / 2) / (cam.zoom * TANH);
-    E = [cam.x - F[0] * D, -F[1] * D, cam.y - F[2] * D];
+    E = [cam.x - F[0] * D, camH - F[1] * D, cam.y - F[2] * D];
   }
 
   // Automatische Qualität: alle 2 s Bildrate prüfen; unter 48 FPS erst Auflösung senken (bis 1x), dann einfache Schatten, dann unter 1x.
@@ -221,11 +278,13 @@ function initGL3(canvas) {
       sea = obj(w.sea, false, waterMat); sea.receiveShadow = false;
       for (const c of chunks) { scene.remove(c.hi); scene.remove(c.lo); scene.remove(c.gr); c.hi.geometry.dispose(); c.lo.geometry.dispose(); dropTrees(c.tr); }
       chunks = w.chunks.map(c => {
-        const g = new THREE.BufferGeometry();     // Boden des Kartenstücks: ein Viereck, der Gelände-Shader macht den Rest
-        g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([c.x0, 0, c.z0, c.x0, 0, c.z1, c.x1, 0, c.z1, c.x0, 0, c.z0, c.x1, 0, c.z1, c.x1, 0, c.z0]), 3));
-        g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0]), 3));
+        const g = new THREE.BufferGeometry();     // Boden des Kartenstücks: Gitter mit 8 px Maschen, die Höhe setzt der Shader (GT1)
+        const ST = 8, nx = Math.round((c.x1 - c.x0) / ST), nz = Math.round((c.z1 - c.z0) / ST), P = new Float32Array((nx + 1) * (nz + 1) * 3), NN = new Float32Array(P.length), ix = [];
+        for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) { const k = (j * (nx + 1) + i) * 3; P[k] = c.x0 + i * ST; P[k + 2] = c.z0 + j * ST; NN[k + 1] = 1; }
+        for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i, b = a + nx + 1; ix.push(a, b, b + 1, a, b + 1, a + 1); }
+        g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(NN, 3)); g.setIndex(ix);
         g.computeBoundingSphere();
-        const gr = new THREE.Mesh(g, terMat); gr.receiveShadow = true; gr.matrixAutoUpdate = false; scene.add(gr);
+        const gr = new THREE.Mesh(g, terMat); gr.receiveShadow = true; gr.matrixAutoUpdate = false; gr.frustumCulled = false; scene.add(gr);
         return { x0: c.x0, z0: c.z0, x1: c.x1, z1: c.z1, gr, hi: obj(c.hi, true, matW), lo: obj(c.lo, true, matW), tr: treeGroup(c.hi.trees) };
       });
     },
@@ -236,9 +295,11 @@ function initGL3(canvas) {
     setShadow(on) { Q.on = on; sun.castShadow = on; try { localStorage.setItem('fantasy-shadow', on ? 'on' : 'off'); } catch (e) {} },
     draw(mesh, vr, lo) {
       adapt();
+      if (!campsFlat) { try { for (const c of CAMPS) flatAt(c[0], c[1], 9 * T); campsFlat = true; } catch (e) {} }   // Lager stehen eben (CAMPS gibt es erst nach dem Start)
+      const th = hAt(cam.x, cam.y); camH += (th - camH) * (Math.abs(th - camH) > 60 ? 1 : 0.12);                    // Kamera folgt der Höhe weich
       setCam();
       camera.aspect = W / H; camera.near = D * 0.05; camera.far = D * 3 + 3000; camera.updateProjectionMatrix();
-      camera.position.set(E[0], E[1], E[2]); camera.lookAt(cam.x, 0, cam.y);
+      camera.position.set(E[0], E[1], E[2]); camera.lookAt(cam.x, camH, cam.y);
       scene.fog.near = D * 1.1; scene.fog.far = D * 2.6 + 400;
       let nc = 0;
       for (const c of chunks) {
@@ -262,11 +323,12 @@ function initGL3(canvas) {
       setCam();
       const x = (sx - W / 2) / (H / 2) * TANH, y = -(sy - H / 2) / (H / 2) * TANH;
       const d = [0, 1, 2].map(i => F[i] + R[i] * x + U[i] * y);
-      const t = -E[1] / d[1];
-      return [E[0] + d[0] * t, E[2] + d[2] * t];
+      let hh = camH, px = 0, pz = 0;
+      for (let k = 0; k < 6; k++) { const t = (hh - E[1]) / d[1]; px = E[0] + d[0] * t; pz = E[2] + d[2] * t; hh = hAt(px, pz); }   // GT1: Strahl trifft den Hügel, nicht die Null-Ebene
+      return [px, pz];
     },
     project(wx, wy, h = 0) {
-      const v = [wx - E[0], h - E[1], wy - E[2]], z = dot(v, F), k = (H / 2) / (z * TANH);
+      const v = [wx - E[0], h + hAt(wx, wy) - E[1], wy - E[2]], z = dot(v, F), k = (H / 2) / (z * TANH);
       return [W / 2 + dot(v, R) * k, H / 2 - dot(v, U) * k, k];
     },
     setCam,
