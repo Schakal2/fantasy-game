@@ -325,6 +325,7 @@ function initGL3(canvas) {
       });
     },
     setChunk(i, c) { syncMap(); const o = chunks[i]; o.hi.geometry.dispose(); o.lo.geometry.dispose(); o.hi.geometry = geom(c.hi); o.lo.geometry = geom(c.lo); dropTrees(o.tr); dropTrees(o.trLo); o.tr = treeGroup(c.hi.trees); o.trLo = treeGroup(c.hi.trees, true); },
+    syncMap() { mapTick = 59; },                                      // Bodenkarte beim nächsten Bild neu hochladen (Pflaster, Wege)
     stats: { tri: 0, chunks: 0 },
     resize() { rd.setPixelRatio(Math.min(window.devicePixelRatio || 1, Q.pr)); rd.setSize(W, H, false); },
     quality: Q,

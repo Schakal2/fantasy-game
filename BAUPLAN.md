@@ -1349,6 +1349,16 @@ Als Spieler will ich auf der Minikarte sehen, wo die Wellen stehen und wo gekäm
   - Wildtiere sind nur noch kleine dunkle Punkte, damit der Krieg lesbar bleibt.
   - Die Wege des Kriegs sind als helle Linien zu sehen (aus LW1).
 
+### FS1 Feuerschalen als leuchtende Punkte
+Als Spieler will ich leuchtende Punkte an wichtigen Orten, damit Dorf, Städte und Türme schon von weitem ins Auge fallen.
+- Status: OK (automatisch) (v0.104)
+- Prüfpunkte:
+  - Vier Feuerschalen um das Haupthaus und um jeden Außenposten, eine an jedem eigenen Turm an einem Weg: blau-weiße Flamme.
+  - Vier um jede Ork-Halle und eine an jedem Ork-Turm: rot-orange Flamme.
+  - Jede Schale wirft einen weichen Lichtschein auf den Boden, die Flamme flackert.
+  - Fällt ein Turm oder wechselt eine Stadt den Besitzer, verschwinden oder wechseln die Schalen nach höchstens 2 s.
+- Entscheidung (von mir): Eigene Flammen sind blau-weiß statt orange, passend zu den blauen Rinnen im Stadtboden.
+
 ### FE1 Felsen als Brocken statt Würfel
 Als Spieler will ich, dass Felsen wie Felsen aussehen, damit das Gebirge nicht nach Bauklötzen aussieht.
 - Status: OK (automatisch) (v0.103)

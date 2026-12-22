@@ -608,3 +608,10 @@ Story BM1 · v0.102
 2. Heranzoomen: große und kleine Bäume stehen gemischt, Kronen sind oben heller.
 3. Einen Baum fällen lassen: er verschwindet in Nah- und Fernsicht.
 4. Läuft die Fernsicht auf dem Handy flüssig? (Bitte melden, wenn nicht.)
+
+## TP51 – Felsen und Feuerschalen (ca. 4 Min)
+Story FE1, FS1 · v0.104
+1. Im Dorf stehen vier Schalen mit blau-weißer, flackernder Flamme und Lichtschein am Boden.
+2. An einer Ork-Stadt brennen die Schalen rot-orange, auch neben jedem Turm.
+3. Einen Ork-Turm zerstören: seine Schale verschwindet kurz darauf.
+4. Ins Gebirge laufen: Felsen sind schiefe Brocken, keine Würfel.

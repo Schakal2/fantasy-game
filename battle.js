@@ -235,6 +235,7 @@ function paveLanes(f) {                                               // LW1: We
     for (let k = 0; k <= n; k++) { const x = l[i - 1][0] + (l[i][0] - l[i - 1][0]) * k / n, y = l[i - 1][1] + (l[i][1] - l[i - 1][1]) * k / n; put(Math.floor(x / T), Math.floor(y / T)); put(Math.floor((x + 7) / T), Math.floor((y + 7) / T)); } }
   for (const [tx, ty] of dirty.values()) retile(tx, ty);
   const q = typeof mmImg !== 'undefined' ? mmImg.getContext('2d') : null; if (q) { q.fillStyle = '#b08a58'; for (const [tx, ty] of road) q.fillRect(tx, ty, 1, 1); }
+  if (typeof R3 !== 'undefined' && R3 && R3.syncMap) R3.syncMap();
   return dirty.size;
 }
 function startFront(c, perm) {
@@ -605,6 +606,7 @@ function pavePlaza(cx, cy, R, kind) {                                 // Mitte i
     if (Math.hypot(tx + 0.5 - cx, ty + 0.5 - cy) + n * 1.6 > R) continue;
     PAVE[i] = kind; if (q && t !== BUILD) q.fillRect(tx, ty, 1, 1);
   }
+  if (typeof R3 !== 'undefined' && R3 && R3.syncMap) R3.syncMap();
 }
 let paveT = 0;
 HOOKS.update.push(dt => {
@@ -614,6 +616,39 @@ HOOKS.update.push(dt => {
   for (const c of cities) { if (!c.spot) continue; const k = c.own ? 1 : 2; if (c.paveK === k) continue; if (k === 2 && !c.hall && !c.fort) continue; c.paveK = k;
     pavePlaza(c.spot[0] + 1, c.spot[1] + 1, c.own ? PLAZA.post : c.fort ? PLAZA.fort : PLAZA.city, k);
     for (const b of c.towers || []) if (b && b.tx != null) pavePlaza(b.tx + b.w / 2, b.ty + b.h / 2, PLAZA.tower, k); }
+});
+// ---------- FS1: Feuerschalen – leuchtende Punkte an Dorf, Außenposten, Städten und Türmen (eigene blau-weiß, Ork rot-orange) ----------
+const BRAZ = { list: [], key: '', t: 0, objs: [], tex: null };
+function brazierSpots() {
+  const out = [], ok = (x, y) => { const tx = Math.floor(x / T), ty = Math.floor(y / T); return tx > 0 && ty > 0 && tx < MW - 1 && ty < MH - 1 && FLOOR.includes(map[ty * MW + tx]); };
+  const ring = (cx, cy, r, own) => { for (const [dx, dy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const x = cx + dx * r, y = cy + dy * r; if (ok(x, y)) out.push([x, y, own]); } };
+  for (const b of structures) { if (b.built < 1 || b.hp <= 0) continue; if (b.type === 'hall') ring(b.x, b.y, 5.2 * T, 1); else if (b.type === 'tower' && b.laneTw && ok(b.x + 15, b.y + 12)) out.push([b.x + 15, b.y + 12, 1]); }
+  for (const c of cities) { if (c.own && c.post) ring(c.post.x, c.post.y, 3.2 * T, 1);
+    else if (c.hall && c.hall.hp > 0) { ring(c.hall.x, c.hall.y, 4.6 * T, 0); for (const b of c.towers) if (b && b.hp > 0 && ok(b.x + 17, b.y + 13)) out.push([b.x + 17, b.y + 13, 0]); } }
+  return out;
+}
+function brazierSync() {
+  if (typeof R3 === 'undefined' || !R3 || !R3.three || !window.THREE) return;
+  const L = brazierSpots(), key = L.map(b => (b[0] | 0) + ',' + (b[1] | 0) + ',' + b[2]).join(';');
+  if (key === BRAZ.key) return; BRAZ.key = key; BRAZ.list = L;
+  const sc = R3.three.scene; for (const o of BRAZ.objs) { sc.remove(o.fl); sc.remove(o.gl); } BRAZ.objs = [];
+  if (!BRAZ.tex) { const cv = document.createElement('canvas'); cv.width = cv.height = 64; const q = cv.getContext('2d'), gr = q.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.25, 'rgba(255,255,255,0.55)'); gr.addColorStop(0.6, 'rgba(255,255,255,0.14)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    q.fillStyle = gr; q.fillRect(0, 0, 64, 64); BRAZ.tex = new THREE.CanvasTexture(cv);
+    BRAZ.geo = new THREE.PlaneGeometry(1, 1); BRAZ.geo.rotateX(-Math.PI / 2); }
+  for (const [x, y, own] of L) { const h = hAt(x, y), col = own ? 0x58b4ff : 0xff6a1e;
+    const fl = new THREE.Sprite(new THREE.SpriteMaterial({ map: BRAZ.tex, color: col, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); fl.position.set(x, h + 12.5, y); fl.scale.set(13, 19, 1);
+    const gl = new THREE.Mesh(BRAZ.geo, new THREE.MeshBasicMaterial({ map: BRAZ.tex, color: col, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.42 })); gl.position.set(x, h + 0.6, y); gl.scale.set(92, 1, 92); gl.renderOrder = 1;
+    sc.add(fl); sc.add(gl); BRAZ.objs.push({ fl, gl, s: x * 0.37 + y * 0.11 }); }
+}
+HOOKS.update.push(dt => { if ((BRAZ.t -= dt) <= 0) { BRAZ.t = 2; brazierSync(); } });
+HOOKS.mesh.push(m => {
+  const now = performance.now() / 1000;
+  for (const o of BRAZ.objs) { const hh = hAt(o.gl.position.x, o.gl.position.z); o.gl.position.y = hh + 0.7; o.fl.position.y = hh + 12.5; const f = 0.85 + 0.15 * Math.sin(now * 9 + o.s) + 0.08 * Math.sin(now * 23 + o.s * 3); o.fl.scale.set(13 * f, 19 * (1.9 - f * 0.9) * 1.0, 1); o.gl.material.opacity = 0.3 + 0.14 * f; }
+  for (const [x, y, own] of BRAZ.list) if (inView(x, y)) {            // Sockel und Schale
+    m.L = typeof CODETEX !== 'undefined' && CODETEX ? 10 : null; m.box(x - 2.2, 0, y - 2.2, x + 2.2, 5.5, y + 2.2, own ? 7 : 1);
+    m.L = null; m.box(x - 3.6, 5.5, y - 3.6, x + 3.6, 8, y + 3.6, own ? 15 : 3); m.box(x - 2.4, 8, y - 2.4, x + 2.4, 8.6, y + 2.4, own ? 13 : 9);
+  }
 });
 // ---------- MK1: die Partie auf der Minikarte (eigene Vasallen, Außenposten, wo gerade gekämpft wird) ----------
 const _drawMinimapB = drawMinimap;
