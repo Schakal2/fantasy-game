@@ -1349,6 +1349,22 @@ Als Spieler will ich auf der Minikarte sehen, wo die Wellen stehen und wo gekäm
   - Wildtiere sind nur noch kleine dunkle Punkte, damit der Krieg lesbar bleibt.
   - Die Wege des Kriegs sind als helle Linien zu sehen (aus LW1).
 
+### FA1 Farbabgleich nach Messung an LoL-Bildern
+Als Spieler will ich ein ruhigeres, stimmigeres Bild, damit Figuren und Kampf sich vom Boden abheben wie in LoL.
+- Status: OK (automatisch) (v0.98)
+- Gemessen (20 LoL-Bilder aus einem öffentlichen Forschungsprojekt gegen 6 eigene, nur Zahlen, kein Bild übernommen):
+  - Sättigung im Mittel: LoL 40, wir vorher 53, jetzt 40.
+  - Hellste 5 % des Bilds: LoL 34, wir vorher 44, jetzt 40.
+  - Unruhe im Kleinen: LoL 1,7, wir vorher 3,0, jetzt 2,7.
+  - Farbton: LoL liegt bei Gelbgrün/Oliv (73 % zwischen 30° und 120°), wir vorher bei reinem Grün (41 % bei 90–120°) plus Orange, jetzt 62 % in 30–120°.
+  - Randabdunklung: LoL 87 %, wir vorher 93 %, jetzt 90 %.
+- Prüfpunkte:
+  - Boden weniger bunt, Gras oliv statt reingrün, Erde braun statt orange; Bäume dunkler und weniger bunt.
+  - Schatten sind kühl (bläulich), das Sonnenlicht warm.
+  - Leichte Abdunklung zum Bildrand.
+  - Menü: „Farbabgleich: an/aus“ zum Vergleichen.
+- Offen: Die Unruhe im Kleinen ist noch höher als bei LoL (Steinchen, harte Kachelkanten zwischen Gras und Erde).
+
 ### FX13 Ork-Überfälle ohne Kapitel-Sperre
 Als Spieler will ich, dass die Ork-Überfälle sicher kommen und angekündigt werden, damit ich sie nicht verpasse.
 - Status: OK (automatisch) (v0.90)

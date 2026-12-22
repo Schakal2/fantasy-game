@@ -46,6 +46,9 @@ MENU_EXTRA.push(['Teilen', async () => {
 MENU_EXTRA.push([CODETEX ? 'Code-Texturen: an (ausschalten)' : 'Code-Texturen: aus (einschalten)', () => {   // CT1: vorher/nachher vergleichen
   try { localStorage.setItem('fantasy-codetex', CODETEX ? '0' : '1'); } catch (e) {} location.reload();
 }]);
+{ let gr = true; try { gr = localStorage.getItem('fantasy-grade') !== 'off'; } catch (e) {}
+  MENU_EXTRA.push([gr ? 'Farbabgleich: an (ausschalten)' : 'Farbabgleich: aus (einschalten)', () => {   // FA1: vorher/nachher vergleichen
+    try { localStorage.setItem('fantasy-grade', gr ? 'off' : 'on'); } catch (e) {} location.reload(); }]); }
 MENU_EXTRA.push(['Kugel-Test (Mechanik)', () => { location.href = 'probe.html'; }]);
 
 // ---------- Offline spielbar (RW2) ----------

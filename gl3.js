@@ -59,7 +59,7 @@ function initGL3(canvas) {
   const camera = new THREE.PerspectiveCamera(30, 1, 1, 5000);
 
   // Licht: Himmel/Boden-Licht (kühle Schatten, warmer Boden) + warme Sonne mit Schatten.
-  const hemi = new THREE.HemisphereLight(0xbcd2ff, 0x5a4a30, 1.15);
+  const hemi = new THREE.HemisphereLight(0xbcd2ff, 0x5a4a30, 1.15);   // FA1 stellt Farben weiter unten nach
   scene.add(hemi);
   const sun = new THREE.DirectionalLight(0xffeccc, 2.8);
   sun.castShadow = true;
@@ -91,6 +91,12 @@ function initGL3(canvas) {
   const hook = (m, key, fn) => { m.onBeforeCompile = sh => { Object.assign(sh.uniforms, UNI); fn(sh); }; m.customProgramCacheKey = () => key; return m; };
   // Gegenstände: Muster je Textur-Art (Attribut tl), dreiachsig nach Weltlage; wind = Laub wiegt sich.
   const CT = typeof CODETEX !== 'undefined' && CODETEX;
+  // FA1 Farbabgleich (gemessen an LoL-Bildern): Boden ruhiger, weniger bunt, Gras olivgrün statt reingrün; Bäume dunkler und kühler; kühle Schatten. Schalter: localStorage fantasy-grade = off.
+  let GR = true; try { GR = localStorage.getItem('fantasy-grade') !== 'off'; } catch (e) {}
+  if (!GR) { const v = document.getElementById('vg'); if (v) v.style.display = 'none'; }
+  const G_TB = GR ? ', 1.1' : '';                         // Boden-Textur eine Stufe weicher lesen = weniger Unruhe im Kleinen
+  const G_TER = GR ? ' { vec3 c = diffuseColor.rgb; float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); c = mix(vec3(l), c, 0.72); diffuseColor.rgb = vec3(c.r * 0.90 + 0.20 * c.g, c.g * 0.94 + 0.10 * c.r, c.b * 0.92 + 0.03 * c.g) * 1.04; }' : '';
+  const G_TREE = GR ? ' { vec3 c = diffuseColor.rgb; float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); diffuseColor.rgb = mix(vec3(l), c, 0.70) * vec3(0.93, 0.86, 0.70); }' : '';
   const objMat = wind => hook(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), 'obj' + wind, sh => {
     sh.vertexShader = GLSL_H + 'attribute float tl; varying float vTl; varying vec3 vWp; varying vec3 vWn; uniform float uT;\n' + sh.vertexShader.replace('#include <begin_vertex>',
       '#include <begin_vertex>\n vTl = tl; vWn = objectNormal;' + (wind ? ' if (tl > 4.5 && tl < 5.5) { float h = max(position.y - 3.0, 0.0); transformed.x += sin(uT * 1.6 + position.x * 0.07 + position.z * 0.05) * 0.035 * h; transformed.z += cos(uT * 1.3 + position.x * 0.05) * 0.025 * h; }' : '') + ' vWp = position;' + H_OBJ);
@@ -106,6 +112,7 @@ function initGL3(canvas) {
           diffuseColor.rgb *= w.y > 0.6 ? 1.15 : mix(0.45, 1.0, smoothstep(0.0, 7.0, vWp.y));
         } else diffuseColor.rgb *= 0.45 + 1.1 * texture(uDet, vec3(uv / 16.0, L)).r; } }`);
   });
+  if (GR) { hemi.color.set(0xa6bcf0); hemi.groundColor.set(0x4a4c58); hemi.intensity = 1.2; sun.intensity = 2.45; sun.color.set(0xffe4bb); }   // kühle Schatten, warmes Licht, weniger grelle Lichter
   const mat = objMat(false), matW = objMat(true);
   // Boden: je Pixel die 4 nächsten Kacheln mischen (verrauschte Grenze), Wasser-Nachbarn = Strand (Ebene 2). Wasserkacheln: durchsichtig.
   const terMat = hook(new THREE.MeshLambertMaterial({ color: 0xffffff }), 'ter', sh => {
@@ -121,11 +128,11 @@ function initGL3(canvas) {
       vec2 q = p - 0.5 + nz * 0.9; ivec2 i = ivec2(floor(q)); vec2 f = smoothstep(${CT ? '0.36, 0.64' : '0.25, 0.75'}, fract(q)); vec2 uv = vWp.xz / 32.0;
       int t00 = tileAt(i), t10 = tileAt(i + ivec2(1, 0)), t01 = tileAt(i + ivec2(0, 1)), t11 = tileAt(i + ivec2(1, 1));
       vec3 tc;
-      if (t00 == t10 && t00 == t01 && t00 == t11) { tc = texture(uTer, vec3(uv, float(t00))).rgb;   // meist: alle gleich, nur einmal lesen
+      if (t00 == t10 && t00 == t01 && t00 == t11) { tc = texture(uTer, vec3(uv, float(t00))${G_TB}).rgb;   // meist: alle gleich, nur einmal lesen
         ${CT ? `float mz = texture(uDet, vec3(vWp.xz / 137.0, 6.0)).r;                                // CT2: zwei Maßstäbe fleckenweise mischen – bricht das sichtbare Raster der Kachel
-        if (mz > 0.5) tc = mix(tc, texture(uTer, vec3(uv * 0.62 + vec2(0.37, 0.71), float(t00))).rgb, smoothstep(0.5, 0.53, mz));` : ''} }
-      else tc = mix(mix(texture(uTer, vec3(uv, float(t00))).rgb, texture(uTer, vec3(uv, float(t10))).rgb, f.x),
-                    mix(texture(uTer, vec3(uv, float(t01))).rgb, texture(uTer, vec3(uv, float(t11))).rgb, f.x), f.y);
+        if (mz > 0.5) tc = mix(tc, texture(uTer, vec3(uv * 0.62 + vec2(0.37, 0.71), float(t00))${G_TB}).rgb, smoothstep(0.5, 0.53, mz));` : ''} }
+      else tc = mix(mix(texture(uTer, vec3(uv, float(t00))${G_TB}).rgb, texture(uTer, vec3(uv, float(t10))${G_TB}).rgb, f.x),
+                    mix(texture(uTer, vec3(uv, float(t01))${G_TB}).rgb, texture(uTer, vec3(uv, float(t11))${G_TB}).rgb, f.x), f.y);
       ${CT ? `{ float rd = mix(mix(float(t00 == 10), float(t10 == 10), f.x), mix(float(t01 == 10), float(t11 == 10), f.x), f.y);   // CT2: Wege mit dunkler, gemalter Kante
         float ed = 4.0 * rd * (1.0 - rd); tc *= 1.0 - 0.5 * ed * ed; }` : ''}
       diffuseColor.rgb = tc * (0.9 + 0.45 * (texture(uDet, vec3(vWp.xz / 211.0, 7.0)).r - 0.5) * 2.0 + nz * 0.25);   // großflächige Helligkeit gegen sichtbare Wiederholung
@@ -133,7 +140,8 @@ function initGL3(canvas) {
         float band = 0.75 + 0.5 * texture(uDet, vec3(vWp.x / 37.0 + vWp.z / 53.0, vHh / 9.0, 6.0)).r;   // waagrechte Gesteinsschichten (nach Höhe)
         diffuseColor.rgb *= 0.84 + 0.34 * vHh / ${HG_MAX}.0;
         diffuseColor.rgb *= 1.0 - clamp(vCv * 0.055, -0.3, 0.42);                                    // Fuß des Hangs dunkel, Oberkante hell                                         // oben heller, unten am Wasser satter
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.075, 0.058, 0.043) * band * (0.7 + 0.8 * texture(uDet, vec3(vWp.xz / 19.0, 7.0)).r), st * 0.9); }`);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.075, 0.058, 0.043) * band * (0.7 + 0.8 * texture(uDet, vec3(vWp.xz / 19.0, 7.0)).r), st * 0.9); }
+      ${G_TER}`);
   });
   // Wasser: Wellen (bewegte Normale), Glanz der Sonne, Himmelsfarbe in den Wellen, Schaum am Ufer.
   const waterMat = hook(new THREE.MeshPhongMaterial({ color: 0x1a4a88, specular: 0x5a7896, shininess: 90 }), 'water', sh => {
@@ -175,6 +183,7 @@ function initGL3(canvas) {
       { vec2 ip = instanceMatrix[3].xz; float h = max(position.y - 9.0, 0.0);
         transformed.x += sin(uT * 1.5 + ip.x * 0.07 + ip.y * 0.05) * 0.022 * h; transformed.z += cos(uT * 1.2 + ip.x * 0.05) * 0.016 * h; }
       #endif` + H_INST);
+    if (GR) sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n' + G_TREE);
     if (CT) {                                                         // CT2: gemalte Büschel (Ebene 20) auf dem Laub, Bretter-Maserung (16) auf der Rinde, kräftigerer Kontrast
       sh.uniforms.uDet = UNI.uDet;
       sh.vertexShader = 'varying vec3 vTp; varying vec3 vTn;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vTp = position; vTn = normal;');
@@ -184,7 +193,7 @@ function initGL3(canvas) {
           diffuseColor.rgb *= 0.42 + 1.25 * texture(uDet, vec3(uv, bark ? 16.0 : 20.0)).r; }`);
     }
   };
-  treeMat.customProgramCacheKey = () => 'tree';
+  treeMat.customProgramCacheKey = () => 'tree' + GR;
   const TM = new THREE.Matrix4(), TQ = new THREE.Quaternion(), TE = new THREE.Euler(), TP = new THREE.Vector3(), TS = new THREE.Vector3(), TC = new THREE.Color();
   function treeGroup(list) {
     const grp = new THREE.Group(); grp.matrixAutoUpdate = false;

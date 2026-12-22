@@ -574,3 +574,9 @@ Story AN1, KS1 · v0.96
 2. Einen Ork-Turm zerstören: „Turm zerstört!“ mit dem Namen des Wegs.
 3. Im Krieg sterben: Meldung mit Wartezeit, sie wächst mit der Stufe.
 4. Im Krieg einen Steingolem (Gebirge) besiegen: „Kriegssegen!“, deine Vasallen haben mehr Leben, in der Kriegszeile steht ✦.
+
+## TP46 – Farbabgleich (ca. 3 Min)
+Story FA1 · v0.98
+1. Spiel öffnen: Gras ist olivgrün, Erde braun, Bäume dunkler, die Bildränder leicht dunkler.
+2. Menü (Zahnrad) → „Farbabgleich: an (ausschalten)“: das alte, buntere Bild erscheint. Wieder einschalten.
+3. Figuren und Lebensbalken heben sich klarer vom Boden ab als vorher.
