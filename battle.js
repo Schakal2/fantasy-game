@@ -217,11 +217,23 @@ function countTowers(f) {                                             // jeder f
   f.own = f.tw.map(a => a.length);
 }
 const laneSends = (f, i) => f.src.outpost || f.own[i] >= 2;           // Außenposten schickt immer; daheim ab 2 Türmen
+function paveLanes(f) {                                               // LW1: Wege des Kriegs werden Erdwege im Boden und auf der Minikarte (bleiben danach); im lichten Wald entsteht eine Schneise
+  const road = [], dirty = new Map();
+  const put = (tx, ty) => { if (tx < 0 || ty < 0 || tx >= MW || ty >= MH) return; const i = ty * MW + tx; if (ROAD[i]) return;
+    if (typeof isTreeT === 'function' && isTreeT(map[i]) && typeof cutTiles !== 'undefined') { map[i] = FLOOR[zoneT(tx, ty)]; cutTiles.push(i); calcDeep(tx - 1, ty - 1, tx + 1, ty + 1); dirty.set(Math.floor(tx / CH) + ':' + Math.floor(ty / CH), [tx, ty]); }
+    if (FLOOR.includes(map[i])) { ROAD[i] = 1; road.push([tx, ty]); } };
+  for (const l of f.lanes) for (let i = 1; i < l.length; i++) { const d = Math.hypot(l[i][0] - l[i - 1][0], l[i][1] - l[i - 1][1]), n = Math.max(1, Math.ceil(d / 6));
+    for (let k = 0; k <= n; k++) { const x = l[i - 1][0] + (l[i][0] - l[i - 1][0]) * k / n, y = l[i - 1][1] + (l[i][1] - l[i - 1][1]) * k / n; put(Math.floor(x / T), Math.floor(y / T)); put(Math.floor((x + 7) / T), Math.floor((y + 7) / T)); } }
+  for (const [tx, ty] of dirty.values()) retile(tx, ty);
+  const q = typeof mmImg !== 'undefined' ? mmImg.getContext('2d') : null; if (q) { q.fillStyle = '#b08a58'; for (const [tx, ty] of road) q.fillRect(tx, ty, 1, 1); }
+  return dirty.size;
+}
 function startFront(c, perm) {
   if (fronts.length >= FRONT_MAX || frontOf(c) || !cityAlive(c)) return;
   const src = frontSrc(c);
   if (!src) { showBanner('Kein Ausgangspunkt', 'Baue eine Kaserne (oder ein Haupthaus)', 3); return; }
   const f = { city: c, src, lanes: makeLanes(c, src), waveT: 5, t: 0, kills: 0, gold0: gold, short: 0, perm: !!perm, wn: 0 };
+  paveLanes(f);
   f.bush = [];
   f.lanes.forEach((l, li) => [0.3, 0.5, 0.7].forEach((fr, k) => { const a = laneAt(l, fr), b = laneAt(l, fr + 0.01), dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1, sd = (li + k) % 2 ? 1 : -1;
     const q = nearFree(a[0] - dy / d * 44 * sd, a[1] + dx / d * 44 * sd); f.bush.push({ x: q[0], y: q[1], s: li * 3 + k }); }));
@@ -433,7 +445,7 @@ HOOKS.update.push(dt => {
       else if ((c.barrT = (c.barrT || 0) + dt) >= BARR_BACK && c.spot) { c.barrT = 0; const o = { tx: c.spot[0] - 3, ty: c.spot[1] + 1, w: 2, h: 2 };
         if (!mins.some(u => Math.abs(u.x - (o.tx + 1) * T) < 26 && Math.abs(u.y - (o.ty + 1) * T) < 26)) { c.barr = makeFoe('obarr', o.tx, o.ty); c.barr.city = c; f.siege = false; showBanner('Ork-Kaserne steht wieder', 'Die Belagerer bleiben aus', 3); } } }
     if (!f.src.outpost && (f.src.hp <= 0 || !structures.includes(f.src))) {               // Kaserne zerstört: nächstes Gebäude übernimmt, sonst verloren
-      const n = frontSrc(f.city); if (n) { f.src = n; f.lanes = makeLanes(f.city, n); f.mid = f.lanes.map(laneMid); } else endFront(f, false);
+      const n = frontSrc(f.city); if (n) { f.src = n; f.lanes = makeLanes(f.city, n); f.mid = f.lanes.map(laneMid); paveLanes(f); } else endFront(f, false);
     }
   }
   for (const b of new Set(fronts.map(f => f.src))) if ((b.wcool = (b.wcool || 0) - dt) <= 0) {   // Ausgangsgebäude wehrt sich im Krieg (wie ein eigener Turm)
@@ -483,7 +495,7 @@ HOOKS.ui.push(() => {
     g.fillStyle = PAL[15]; g.fillText('Laden', x + w / 2, y + h / 2 + 1); }
   for (const f of fronts) f.lanes.forEach((l, li) => {                 // DP1: Wege sichtbar
     g.fillStyle = PAL[f.src.outpost || (f.own && f.own[li] >= 2) ? 11 : f.own && f.own[li] === 1 ? 9 : 6];
-    for (let i = 1; i < l.length; i++) { const d = Math.hypot(l[i][0] - l[i - 1][0], l[i][1] - l[i - 1][1]), n = Math.max(1, Math.round(d / 32));
+    for (let i = 1; i < l.length; i++) { const d = Math.hypot(l[i][0] - l[i - 1][0], l[i][1] - l[i - 1][1]), n = Math.max(1, Math.round(d / 64));
       for (let k = 0; k < n; k++) { const x = l[i - 1][0] + (l[i][0] - l[i - 1][0]) * k / n, y = l[i - 1][1] + (l[i][1] - l[i - 1][1]) * k / n;
         if (inView(x, y)) { const [sx, sy] = toScreen(x, y, 0), c = g.fillStyle; g.fillStyle = PAL[0]; g.fillRect(sx - 4, sy - 4, 8, 8); g.fillStyle = c; g.fillRect(sx - 3, sy - 3, 6, 6); } } }
   });

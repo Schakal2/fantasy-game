@@ -1323,6 +1323,15 @@ Als Spieler will ich die bekannten LoL-Regeln im Krieg wiederfinden, damit sich 
   - Die zerstörte Ork-Kaserne steht nach 5 min wieder; dann bleiben die Belagerer aus (wie beim Inhibitor).
 - Entscheidung (von mir): Büsche gehören zum Krieg (entstehen mit den Wegen), nicht fest zur Welt.
 
+### LW1 Wege des Kriegs sind echte Erdwege
+Als Spieler will ich die drei Wege als Erdwege im Boden sehen, damit ich weiß, wo die Partie läuft und wo ein Turm hingehört.
+- Status: OK (automatisch) (v0.95)
+- Prüfpunkte:
+  - Beginnt ein Krieg, werden seine drei Wege zu Erdwegen (2 Kacheln breit), auch auf der Minikarte. Sie bleiben danach.
+  - Läuft ein Weg durch lichten Wald, entsteht eine Schneise: die Bäume auf dem Weg fallen (gemessen bei Grünzahn: 57 Bäume, 268 neue Wegkacheln).
+  - Die Farb-Punkte (rot / orange / grün) bleiben als Marken alle 64 px.
+- Entscheidung (von mir): Gefällte Bäume auf dem Weg geben kein Holz.
+
 ### FX13 Ork-Überfälle ohne Kapitel-Sperre
 Als Spieler will ich, dass die Ork-Überfälle sicher kommen und angekündigt werden, damit ich sie nicht verpasse.
 - Status: OK (automatisch) (v0.90)
