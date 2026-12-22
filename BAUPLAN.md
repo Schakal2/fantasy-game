@@ -1,6 +1,7 @@
 # BAUPLAN – Fantasy-Game
 
 > Einzige Quelle für den Stand. Status: `offen` / `in Arbeit` / `getestet` (getestet = Julian hat OK gesagt).
+> **Seit 2026-12-22 (Julian: „ab jetzt ist alles immer automatisch auf OK“):** Gebautes gilt nach meinen eigenen Tests als `OK (automatisch)`. Das heißt: von Julian nicht einzeln getestet.
 
 ## Spielmechanik – Struktur (Stand 2026-12-21, v0.86)
 *Julian am 2026-12-21: „Strukturier nochmal die Spielmechanik und konzentrier dich grad lieber auf LoL in einer riesigen Map und Look. Auch cool wären alle Spells und sowas wie Summoners. Die Texturen sollen besser werden.“*
@@ -634,7 +635,7 @@ Als Spieler will ich eine riesige Welt, damit sich Erkunden lohnt.
 - [ ] Neue Gebiete mit vorhandenen Gegnern, stärker gemacht (Level 10–15); Ork-Festung zieht ins Ödland
 - [ ] Zonen-Banner und Minikarte zeigen alle Gebiete
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: OK (automatisch) (gebaut, wartet auf Test)
 
 ### KA2 Große Welt bleibt flüssig
 Als Spieler will ich, dass die große Karte auf dem Handy flüssig läuft, damit es Spaß macht.
@@ -642,7 +643,7 @@ Als Spieler will ich, dass die große Karte auf dem Handy flüssig läuft, damit
 - [ ] Wegsuche und Gegner-KI nur in der Nähe von Spielern und Einheiten
 - [ ] Gemessen im Test-Browser: ≥ 55 FPS herausgezoomt; Ladezeit < 2 s
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: OK (automatisch) (gebaut, wartet auf Test)
 
 ## Epic 18 – Stufe 8: Komplexere Wirtschaft
 *Entscheidung (Julian): Stein + Eisen, Schmiede & Upgrades, Haupthaus-Stufen, endliche Vorräte.*
@@ -653,7 +654,7 @@ Als Spieler will ich mehr Rohstoffe, damit Bauen Planung braucht.
 - [ ] Anzeige oben: Gold, Holz, Nahrung, Stein, Eisen
 - [ ] Bessere Gebäude und Truppen kosten Stein oder Eisen
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: OK (automatisch) (gebaut, wartet auf Test)
 
 ### WK2 Endliche Vorräte
 Als Spieler will ich, dass Vorräte leer gehen, damit ich mich ausbreiten muss.
@@ -661,21 +662,21 @@ Als Spieler will ich, dass Vorräte leer gehen, damit ich mich ausbreiten muss.
 - [ ] Gefällte Bäume verschwinden
 - [ ] Neue Vorkommen über die große Karte verteilt; zweites Haupthaus baubar
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: OK (automatisch) (gebaut, wartet auf Test)
 
 ### WK3 Haupthaus-Stufen
 Als Spieler will ich mein Haupthaus ausbauen, damit neue Gebäude und Truppen freikommen.
 - [ ] Haupthaus → Festung → Burg (kostet Stein, Eisen, Zeit; mehr Leben)
 - [ ] Jede Stufe schaltet Gebäude und Einheiten frei; gesperrte Knöpfe zeigen, was fehlt
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: OK (automatisch) (gebaut, wartet auf Test)
 
 ### WK4 Schmiede und Upgrades
 Als Spieler will ich meine Armee verbessern, damit sich Forschung lohnt.
 - [ ] Schmiede: Waffen und Rüstung je 3 Stufen, gelten für alle Truppen
 - [ ] Werte-Fenster zeigt die verbesserten Werte
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: OK (automatisch) (gebaut, wartet auf Test)
 
 ## Epic 19 – Stufe 9: Rassen-Armeen
 *Entscheidung (Julian): jede Rasse hat eigene Truppen mit Spezialfähigkeit. Von mir: die Rasse des Helden bestimmt die Armee; Gegner bleibt die wilde Orkhorde. Einheiten-Ideen sind Vorschläge.*
@@ -684,25 +685,25 @@ Status: in Arbeit (gebaut, wartet auf Test)
 Als Mensch will ich Soldat, Bogenschütze, Ritter (schnell, Ansturm) und Priesterin (heilt), damit meine Armee ausgewogen ist.
 - [ ] Spezial „Banner“: Truppen in der Nähe machen mehr Schaden
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: OK (automatisch) (gebaut, wartet auf Test)
 
 ### RA2 Zwerge
 Als Zwerg will ich Axtkämpfer, Armbrustschütze, Kanone (Flächenschaden, stark gegen Gebäude) und Runenschmied (repariert), damit ich zäh und stark gegen Gebäude bin.
 - [ ] Spezial „Schildwall“: stehen still, nehmen viel weniger Schaden
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: OK (automatisch) (gebaut, wartet auf Test)
 
 ### RA3 Elfen
 Als Elf will ich Klingentänzerin, Langbogen (große Reichweite), Druidin (heilt, Wurzeln) und Baumhirte (Riese), damit ich schnell und weitreichend bin.
 - [ ] Spezial „Waldtarnung“: im Wald unsichtbar für Gegner, bis man angreift
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: OK (automatisch) (gebaut, wartet auf Test)
 
 ### RA4 Orks
 Als Ork will ich Grunzer, Speerwerfer, Wolfsreiter (sehr schnell) und Schamane (Blutrausch), damit ich hart und schnell zuschlage.
 - [ ] Spezial „Blutrausch“: Truppen greifen kurz viel schneller an
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: OK (automatisch) (gebaut, wartet auf Test)
 
 ### RA5 Rasse bestimmt Armee
 Als Spieler will ich, dass Kaserne und Gebäude zu meiner Rasse passen, damit jede Rasse sich anders spielt.
@@ -710,7 +711,7 @@ Als Spieler will ich, dass Kaserne und Gebäude zu meiner Rasse passen, damit je
 - [ ] Spezialfähigkeit als Knopf in der Strategie-Leiste (mit Abklingzeit)
 - [ ] Balance-Simulation: jede Rassen-Armee gewinnt 40–60 % gegen jede andere
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: OK (automatisch) (gebaut, wartet auf Test)
 
 ## Epic 20 – Handy-Auswahl
 *Entscheidung (Julian): „Antippen sammelt“.*
@@ -722,7 +723,7 @@ Als Handy-Spieler will ich herausgezoomt mehrere Truppen leicht auswählen, dami
 - [ ] Boden/Gegner antippen = Befehl an alle Ausgewählten; Knopf „✕“ leert die Auswahl
 - [ ] Zahl der Ausgewählten steht am Knopf
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: OK (automatisch) (gebaut, wartet auf Test)
 
 ## Epic 21 – Angriffs-Warnung
 *Freigegeben von Julian am 2026-12-18 („Jo“). Anlass: Beim Bauen merkt man nicht, dass und wo man angegriffen wird.*
@@ -734,7 +735,7 @@ Als Spieler will ich merken, wenn meine Basis oder meine Arbeiter angegriffen we
 - [ ] Antippen schickt Helden und Armee zum Angreifer
 - [ ] Angegriffene Arbeiter fliehen zum Haupthaus und arbeiten danach weiter
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: OK (automatisch) (gebaut, wartet auf Test)
 
 ## Epic 22 – Proportionen
 *Freigegeben von Julian am 2026-12-18 („Ja, bau die LoL-Proportionen mit Schalter“). Anlass: jetzt Warcraft-3-Proportionen (große Figuren, kleine Gebäude, nahe Kamera).*
@@ -759,7 +760,7 @@ Als Spieler will ich feste Plätze für meine Ausrüstung, damit ich auswähle, 
 - [ ] Rucksack mit 6 Plätzen für Tränke und Ersatzteile; Teil antippen = anlegen/tauschen
 - [ ] Fenster „Ausrüstung“ (Knopf „Held“) zeigt die Plätze und die Werte
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: OK (automatisch) (gebaut, wartet auf Test)
 
 ### TR2 Truhe
 Als Spieler will ich eine Truhe im Lager, damit ich Sachen ablegen und später holen kann.
@@ -767,13 +768,13 @@ Als Spieler will ich eine Truhe im Lager, damit ich Sachen ablegen und später h
 - [ ] In der Nähe der Truhe: Fenster mit Rucksack ↔ Truhe, antippen verschiebt
 - [ ] Inhalt wird gespeichert
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: OK (automatisch) (gebaut, wartet auf Test)
 
 ### TR3 Ausrüstungs-Sets
 Als Spieler will ich bis zu 3 Sets speichern, damit ich schnell zwischen Ausrüstungen wechsle.
 - [ ] An der Truhe: „Set 1–3 speichern“ und „anlegen“ (holt die Teile aus Rucksack/Truhe)
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: OK (automatisch) (gebaut, wartet auf Test)
 
 ## Epic 24 – Schlacht: eine Stadt angreifen (LoL-Gefühl in der Welt)
 *Wunsch (Julian, 2026-12-18): mehr LoL-Gefühl – Vasallen-Wellen, Zielen, Gegner-Helden, Rückruf; eine Schlacht = eine andere Stadt angreifen. Korrekturen: keine eigene Karte und kein Portal („Portal wäre für Raids cool“); Level, Talente und Ausrüstung bleiben (nichts fängt bei 0 an).*
@@ -786,7 +787,7 @@ Als Spieler will ich Q/W/E mit dem Daumen zielen, damit Kämpfe Können brauchen
 - [ ] Geschosse fliegen gerade und treffen nur, was im Weg ist (man kann ausweichen)
 - [ ] PC: Maus zeigt die Richtung
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: OK (automatisch) (gebaut, wartet auf Test)
 
 ### LM1 Städte zum Angreifen
 Als Spieler will ich feindliche Städte in der Welt, damit ich ein Ziel für Schlachten habe.
@@ -794,7 +795,7 @@ Als Spieler will ich feindliche Städte in der Welt, damit ich ein Ziel für Sch
 - [ ] Jede Stadt: Haupthaus, Mauer-Türme auf 3 Zugängen, Kaserne
 - [ ] Stadt antippen zeigt Stufe und Knopf „Angreifen“
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: OK (automatisch) (gebaut, wartet auf Test)
 
 ### LM2 Kriegslager und Vasallen-Wellen
 Als Spieler will ich, dass bei einem Angriff von beiden Seiten Vasallen kommen, damit die Schlacht einen Rhythmus hat wie in LoL.
@@ -803,7 +804,7 @@ Als Spieler will ich, dass bei einem Angriff von beiden Seiten Vasallen kommen, 
 - [ ] Türme schießen zuerst auf Vasallen, auf Helden nur, wenn diese einen Helden angreifen
 - [ ] Gold nur für den letzten Schlag; Erfahrung für alles in der Nähe
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: OK (automatisch) (gebaut, wartet auf Test)
 
 ### LM3 Gegner-Helden
 Als Spieler will ich gegnerische Helden, die ihre Stadt verteidigen, damit ich gegen ebenbürtige Gegner kämpfe.
@@ -811,14 +812,14 @@ Als Spieler will ich gegnerische Helden, die ihre Stadt verteidigen, damit ich g
 - [ ] Bot-Verhalten: Weg halten, Vasallen schlagen, angreifen wenn stark, fliehen bei wenig Leben, Rückruf
 - [ ] Gefallene Helden kommen nach einer Wartezeit zurück, solange die Stadt steht
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: OK (automatisch) (gebaut, wartet auf Test)
 
 ### LM4 Rückruf
 Als Spieler will ich mich zurückrufen, damit ich heilen und einkaufen kann.
 - [ ] Knopf „Rückruf“: 4 s stillhalten, dann am Kriegslager (sonst im Lager); ein Treffer bricht ab
 - [ ] Am Kriegslager: schnelles Heilen und ein Händler
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: OK (automatisch) (gebaut, wartet auf Test)
 
 ### LM5 Sieg und Folgen
 Als Spieler will ich, dass ein Sieg die Welt verändert, damit sich die Schlacht lohnt.
@@ -826,7 +827,7 @@ Als Spieler will ich, dass ein Sieg die Welt verändert, damit sich die Schlacht
 - [ ] Verlieren = Kriegslager zerstört; Erfahrung und Gold bleiben trotzdem
 - [ ] Eroberte Stadt bleibt zerstört und baut sich nach langer Zeit neu auf (für die nächste Schlacht)
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: OK (automatisch) (gebaut, wartet auf Test)
 
 ## Epic 25 – Fehler aus Julians Test (v0.61)
 
@@ -838,14 +839,14 @@ Als Spieler will ich, dass der Held auf dem Handy dorthin läuft, wo ich tippe, 
 - [ ] Bildgröße folgt der echten Fenstergröße (auch wenn die Adressleiste ein- und ausfährt): Bild nicht gestaucht, Tipp trifft
 - [ ] Ausrüstungs-Beschriftungen passen in die Plätze; „Rückruf“ überdeckt die Versionsnummer nicht
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: OK (automatisch) (gebaut, wartet auf Test)
 
 ### FX2 Elfen-Gebäude nicht platt
 Als Spieler mit Elfen will ich Haupthaus und Kaserne als echte Häuser sehen, damit das Lager nicht gestaucht wirkt.
 - [ ] Elfen-Dach (Sechseck) ist nicht breiter als das Haus, die weißen Wände sind sichtbar
 - [ ] Elfen-Dach in Türkis statt Grasgrün (hob sich nicht vom Boden ab)
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: OK (automatisch) (gebaut, wartet auf Test)
 
 ### FX3 Arbeiter-Befehle auch in der Held-Ansicht
 Julian am 2026-12-19: „In Warcraft 3 muss man die Arbeiter zum Holz schicken … dass ich die einmal dahin schicke.“ ~~Gemessen: Seit FX1 kommen in der Held-Ansicht Befehle nicht an.~~ **Korrektur:** Das war ein Messfehler (die Kamera folgt dem Helden, die Mine lag außerhalb des Bildes). Echter Ablauf gemessen (v0.66): Arbeiter antippen → Mine bzw. Wald antippen → Arbeiter sammeln, auch in der Held-Ansicht. Es war nichts zu bauen.
@@ -854,7 +855,7 @@ Als Spieler will ich gewählte Arbeiter auch herangezoomt zu Wald, Mine, Steinbr
 - [ ] Kein Arbeiter gewählt: Tippen lässt wie bisher den Helden laufen (FX1 bleibt)
 - [ ] Kein automatisches Sammeln: freie Arbeiter warten auf einen Befehl (wie Warcraft 3)
 
-Status: in Arbeit (nichts zu bauen, wartet auf Test)
+Status: OK (automatisch) (nichts zu bauen, wartet auf Test)
 
 ### FX4 Ruhiges Startgebiet
 Julian am 2026-12-19: Die Gegner spawnen sehr nah; im eigenen Gebiet sollen quasi keine Gegner sein, höchstens wilde Tiere wie in WoW. Gemessen: Ein Ork steht 9 Kacheln vom Haupthaus, die ersten Wölfe ab 19 Kacheln.
@@ -865,7 +866,7 @@ Als Spieler will ich rund um mein Haupthaus Platz haben, damit ich in Ruhe aufba
 
 *Entscheidungen beim Bauen (v0.66):* Ganzes Waldgebiet ohne Orks und Trolle (Julian: „Vorschlag passt“). 24 Kacheln ums Lager frei, danach nur Wölfe; ab 40 Kacheln Goblins, weil Kapitel 1 ihre Bögen braucht. Der feste Ork neben dem Lager ist weg. Die Ork-Stadt Grünzahn ist in den Sumpf umgezogen (Julian: „Guter Vorschlag“, v0.67), Stufe 5–8. Grukk erscheint weiter erst mit seiner Quest am Waldrand (Kapitel-1-Boss).
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: OK (automatisch) (gebaut, wartet auf Test)
 
 ### FX5 Gebäude herangezoomt antippen
 Julian am 2026-12-19: „Herangezoomt tippen wär cool“ (Haupthaus wählen, um Arbeiter zu bauen).
@@ -876,7 +877,7 @@ Als Spieler will ich in der Held-Ansicht Gebäude und Vorkommen antippen, damit 
 
 *Entscheidung:* Das nimmt einen Teil von FX1 zurück (dort war Antippen von Gebäuden herangezoomt abgeschaltet, damit Laufen genauer wird). Wer direkt neben ein Gebäude laufen will, tippt knapp daneben.
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: OK (automatisch) (gebaut, wartet auf Test)
 
 ### FX7 Steinbruch erreichbar und erkennbar
 Julian am 2026-12-19: „Steinbruch funktioniert nicht“. Gemessen (v0.68): Der Steinbruch lag 16 Kacheln vom Haupthaus hinter Wasser und sah aus wie die Felsen daneben. Herangezoomt passen Arbeiter und Steinbruch nicht gleichzeitig ins Bild, und ein Tipp auf den Boden schickt dann die Arbeiter statt den Helden – so kam man nicht hin. Herausgezoomt ging es (+10 Stein in 30 s).
@@ -885,7 +886,7 @@ Als Spieler will ich Arbeiter vom Vorkommen aus losschicken und es sofort erkenn
 - [ ] Name über jedem Vorkommen (wie „Truhe“)
 - [ ] Erster Steinbruch nah beim Lager (wie die Goldmine), alter Spielstand behält ihn
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: OK (automatisch) (gebaut, wartet auf Test)
 
 ### FX8 Antippen wählt nur eine Einheit
 Julian am 2026-12-19: „Was wirklich verwirrend ist, ist dass man mehrere Bauern beim nacheinander Antippen auswählt.“
@@ -895,7 +896,7 @@ Als Spieler will ich mit einem Tipp genau eine Einheit wählen, damit ich nicht 
 
 *Entscheidung:* Ersetzt das Sammeln aus HA1 (Antippen = dazu/weg).
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: OK (automatisch) (gebaut, wartet auf Test)
 
 ### FX9 A-Klick (Angriffsbefehl) zum Kiten
 Julian am 2026-12-19: „Wir müssen A-Clicking einführen. Damit man kiten kann. Also unten links ist der A-Clicking-Button.“
@@ -907,7 +908,7 @@ Als Spieler will ich mit „A“ und einem Tipp angreifen, ohne den Gegner genau
 
 *Entscheidungen:* Fang-Radius am Tipp 44 Welt-Pixel (ca. 3 Kacheln), Suchradius unterwegs 56 bzw. Reichweite + 8. A ist nach einem Tipp wieder aus (wie LoL). Platz: über der Ausrüstungsleiste, weil die Ecke selbst belegt ist (Ausrüstung, Held/Talente/Log, Rucksack).
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: OK (automatisch) (gebaut, wartet auf Test)
 
 ### FX10 Ork-Angriffe kommen wirklich
 Als Spieler will ich, dass nach „Die Orks greifen an!“ auch Orks kommen, damit die Angriffe nicht verwirren.
@@ -920,7 +921,7 @@ Bau-Entscheidungen v0.77:
 - Angreifer tragen jetzt eine eigene Markierung; nur sie zählen und ziehen los.
 - Ankunftszeit = Luftlinie plus 5 % (Abgleich mit dem Test). „Die Orks sind da!“ kommt, sobald ein Ork 25 Kacheln vor einem eigenen Gebäude steht.
 - Ist das Haupthaus zerstört, laufen die Orks zum nächsten stehenden Gebäude (vorher zur Ruine).
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: OK (automatisch) (gebaut, wartet auf Test)
 
 ### FX11 Ruhe neben eigenen Gebäuden
 Als Spieler will ich, dass neben meinen Gebäuden keine Monster mehr erscheinen, damit ich Rohstoffe wie die Eisenader in Ruhe anschließen kann.
@@ -933,7 +934,7 @@ Bau-Entscheidungen v0.78:
 - Gemessen im Test: An der Eisenader (Kachel 75,74) standen 10 Wölfe aus 4 Gruppen. Nach Baustelle + Besiegen: 0 Wölfe in 12 Kacheln, die Gruppen tauchten 18–69 Kacheln entfernt wieder auf.
 - Quest-Gegner (Boss, Hexe) und Ork-Festung sind ausgenommen, weil sie für Geschichte und Angriffe gebraucht werden.
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: OK (automatisch) (gebaut, wartet auf Test)
 
 ### FX12 Arbeiter merken sich ihre Arbeit
 Julian am 2026-12-19: „Meine Arbeiter merken sich nicht, wo sie hingegangen sind. Das wäre cool, wenn sich das auch speichern würde.“
@@ -944,7 +945,7 @@ Als Spieler will ich, dass meine Arbeiter nach dem Neuladen weiterarbeiten, dami
 
 *Bau-Entscheidung v0.85:* Wer gerade arbeitet (4 s Hacken), fängt nach dem Laden mit dem Hinlaufen neu an – die angefangenen Sekunden gehen verloren, das ist kaum zu merken. Soldaten und Schützen merken sich weiterhin nur ihren Platz.
 
-Status: in Arbeit (v0.85, wartet auf Julians Test TP36)
+Status: OK (automatisch) (v0.85, wartet auf Julians Test TP36)
 
 ## Epic 26 – Neue Grafik (mindestens Counter-Strike 1.6)
 Julian am 2026-12-18: „Den look geiler machen“, dann: „Ich will keinen pixellook. Ich will mindestens counter strike“. Entschieden von Julian: Niveau **CS 1.6**, Vorbild Warcraft 3; **Mischung**: Figuren und Gebäude als kostenlose CC0-Modelle, Welt per Code; **Größe egal** (1-MB-Grenze fällt); **three.js erlaubt** (MIT, eine Datei, kein Build-Schritt).
@@ -969,7 +970,7 @@ Als Spieler will ich eine Welt mit scharfen Oberflächen, damit sie wie ein echt
 - [ ] Wasser mit Wellen, Spiegelung des Himmels und Schaum am Ufer; Himmel mit Farbverlauf und Dunst in der Ferne
 - [ ] Bäume, Felsen, Gras detaillierter, wiegen sich im Wind
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: OK (automatisch) (gebaut, wartet auf Test)
 
 ### NG3 Figuren als CC0-Modelle mit Animation
 Als Spieler will ich wuchtige Figuren wie in Warcraft 3 mit Lauf-, Angriffs- und Sterbe-Animation, damit Kämpfe und mein Held nach Warcraft 3 aussehen.
@@ -996,7 +997,7 @@ Nachbesserung v0.74 (Julian: „wirkt relativ geraten“ → Vergleich mit Vorbi
 - Waffen und Stab rund 30 % größer (WC3 übertreibt Waffen).
 - Grenze: Die Quaternius-Grundfigur bleibt rundlich (kurzer Rumpf, Kinder-Proportionen). Ganz WC3 geht nur mit einer anderen Grundfigur.
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: OK (automatisch) (gebaut, wartet auf Test)
 
 ### NG3b Eigene Figuren per Code (WC3-Polycount)
 Als Spieler will ich Figuren mit Warcraft-3-Proportionen und -Detailgrad, damit mein Held und die Truppen nicht mehr nach Baukasten aussehen.
@@ -1061,7 +1062,7 @@ Als Spieler will ich Krieger und Haupthaus mit gemalten Fugen, Kanten und Materi
 
 *Bau-Entscheidungen v0.83:* Die Material-Art je Ecke ergibt sich aus der Grundfarbe (Metall, Dunkel = Kettenhemd, Lederfarben, Teamfarbe = Stoff, Haut), damit kein Bauteil umgebaut werden musste. Das Muster liegt in der Ruhe-Pose-Lage und wandert so mit dem Körper mit. Andere Figuren und Gebäude bleiben vorerst wie bisher – erst Julians Urteil zum Prüfstück. Vergleichsbild: Julian bekommt es im Chat.
 
-Status: in Arbeit (v0.83, wartet auf Julians Test TP34)
+Status: OK (automatisch) (v0.83, wartet auf Julians Test TP34)
 
 ### CT2 Code-Texturen für alles
 Julian am 2026-12-21: „Die Texturen sollen besser werden.“
@@ -1077,7 +1078,7 @@ Als Spieler will ich, dass alle Figuren, Gebäude und der Boden gemalt aussehen 
 - Mit ausgeschaltetem Schalter weichen unter 1 % der Pixel vom alten Stand ab.
 - Nicht gemacht: Waffen, Stab und Umhang ohne Muster; Elfen- und Zwergen-Gebäude nicht eigens angesehen; Schindeln am Haupthaus wirken von oben leicht wie Stufen; Flimmern nur an Standbildern geprüft, nicht in Bewegung.
 
-Status: in Arbeit (v0.89, wartet auf Julians Test TP39)
+Status: OK (automatisch) (v0.89, wartet auf Julians Test TP39)
 
 ### NG4 Gebäude als CC0-Modelle
 Als Spieler will ich richtige Gebäude, damit Basis und Städte wie in einem Strategiespiel aussehen.
@@ -1145,7 +1146,7 @@ Als Spieler will ich Waldwände, Schneisen und Lichtungen, damit die Karte lesba
 - **Nachjustiert (v0.72)**, Julian: „Auf jeden Fall weniger Wege … es gibt nicht so viele Teiche“: Lichtungen mind. 26 statt 17 Kacheln auseinander (91 → 35), Rundwege nur an Hauptorten, Platz ums Lager größer (Radius 12), Lichtungen größer (5–8); Teiche seltener. Gemessen: Wegkacheln 6.941 → 4.563, Wasser 5.791 → 3.607 Kacheln.
 - Alter Spielstand: Karte ist neu → Gebäude und Einheiten werden erstattet (Kosten zurück, erstes Haupthaus war geschenkt), Basis startet neu; Banner „Neue Karte“.
 
-Status: in Arbeit (gebaut, wartet auf Test)
+Status: OK (automatisch) (gebaut, wartet auf Test)
 
 ### GT4 Eigene Karten einlesen (optional, nach Julians Antwort)
 Als Spieler will ich eigene Karten-Skizzen ins Spiel bringen, damit ich Level selbst entwerfen kann.
@@ -1198,7 +1199,7 @@ Als Spieler will ich eine kleine 3-Wege-Schlacht nur aus Kugeln und Klötzen, da
 - [x] Korrektur v0.80: Heilquelle klein (Radius 5 statt 13) in der Ecke hinter dem Kern, als Fläche sichtbar. Julian: „Die Aufladefläche ist nur zu groß … die haben halt unendlich Leben.“ Kaufen geht nur dort.
 *Julians Eindruck (v0.79):* „Das macht mega Bock.“ „An sich hat sich das ganz gut angefühlt.“ „Der Gegner hat eine super Logik.“ Mit dem Finger funktioniert „dieses ganze Kiten … schon ziemlich gut“. Unklar war, wie man kauft und was W ist. Bot bleibt so.
 *Erkenntnis für den Kern:* Der große Spaß liegt laut Julian in „den unterschiedlichen Fähigkeiten“ und darin, „dass die Helden so richtig tiefe Identitäten haben“.
-**Status:** in Arbeit (v0.80, wartet auf Julians Test TP31)
+**Status:** OK (automatisch) (v0.80, wartet auf Julians Test TP31)
 
 ### NT2 Helden-Identität
 Als Spieler will ich vor dem Spiel einen von vier Helden mit ganz eigenen Fähigkeiten wählen, damit ich merke, ob unterschiedliche Fähigkeiten und Helden-Identität den Spaß ausmachen.
@@ -1211,7 +1212,7 @@ Als Spieler will ich vor dem Spiel einen von vier Helden mit ganz eigenen Fähig
 - [x] Zustände sichtbar über dem Lebensbalken: betäubt, verlangsamt, festgehalten
 - [x] Bots nutzen die Fähigkeiten ihres Helden passend (ansprinten, fliehen, Fallen legen, Begleiter rufen)
 - [x] Namen der Fähigkeiten unter Q/W/E/R; zum Start Hinweis „In der Basis kaufen“
-**Status:** in Arbeit (v0.81, wartet auf Julians Test TP32)
+**Status:** OK (automatisch) (v0.81, wartet auf Julians Test TP32)
 
 ### NT3 Dschungel
 Als Spieler will ich einen Dschungel zwischen den Wegen mit Monster-Lagern, damit es neben den Wegen etwas zu holen gibt und Überfälle möglich sind.
@@ -1224,7 +1225,7 @@ Als Spieler will ich einen Dschungel zwischen den Wegen mit Monster-Lagern, dami
 - [x] Bei der Heldenwahl: Rolle Mitte oder Dschungel
 - [x] Aktive Verstärkungen werden über der Leiste mit Restzeit angezeigt
 - [x] Nebenbei behoben: Bots blieben hängen, wenn sie frontal auf einen Turm oder Kern zuliefen oder an schrägen Wänden; sie laufen jetzt außen herum
-**Status:** in Arbeit (v0.82, wartet auf Julians Test TP33)
+**Status:** OK (automatisch) (v0.82, wartet auf Julians Test TP33)
 
 ## Epic 29 – Beide Spiele vermischen: Städtekrieg
 *Wunsch (Julian, 2026-12-19): „ab jetzt greift die eine [Stadt] die andere an und dann laufen die Vasallen von A nach B“; mehrere Fronten gleichzeitig; Türme im großen Spiel wie im Kugel-Test.*
@@ -1248,11 +1249,11 @@ Als Spieler will ich einer feindlichen Stadt den Krieg erklären und meine Vasal
 - Gemessen, wenn die Ork-Welle weggeräumt wird: erster Turmschaden nach 46 s (Laufweg Grünzahn), Türme fallen ca. 40 s nach Ankunft, Sieg nach 144 s. Turm auf Held: 36, 47, 58, 68 … Schaden je Schuss.
 - Die regulären Ork-Überfälle (FX10) laufen unabhängig weiter.
 
-Status: in Arbeit (v0.84, wartet auf Julians Test TP35)
+Status: OK (automatisch) (v0.84, wartet auf Julians Test TP35)
 
 ### NT5 Stadt einnehmen wie in LoL
 Als Spieler will ich eine Ork-Stadt Schritt für Schritt einnehmen (Turm, Kaserne, Halle), damit sich der Angriff wie eine LoL-Partie anfühlt und die Stadt danach mir gehört.
-- Status: in Arbeit (v0.90)
+- Status: OK (automatisch) (v0.90)
 - Prüfpunkte:
   - In der Held-Ansicht erscheint nahe einer Stadt (340 px) der Knopf „⚔ Krieg gegen …“. Ein Angriff des Helden auf ein Stadtgebäude erklärt den Krieg ebenfalls.
   - Die Halle ist angreifbar, sobald ein Weg frei ist (seit NT7: beide Türme eines Wegs).
@@ -1264,7 +1265,7 @@ Als Spieler will ich eine Ork-Stadt Schritt für Schritt einnehmen (Turm, Kasern
 
 ### NT6 Häuptlinge wie die Bots im Kugel-Test
 Als Spieler will ich auf jedem Weg einen Gegner-Helden, der klug kämpft, damit ich wie im Kugel-Test einen Gegenspieler habe.
-- Status: in Arbeit (v0.91)
+- Status: OK (automatisch) (v0.91)
 - Prüfpunkte:
   - Je Stadt 3 Häuptlinge, je Weg einer: Zira (Weg 0, Speerwerferin), Urgul (Weg 1), Krazz (Weg 2).
   - Zira schießt aus der Ferne (Reichweite 70), weicht vor Nahkämpfern zurück, ihr Wurfspeer (Q) verlangsamt 2 s.
@@ -1273,7 +1274,7 @@ Als Spieler will ich auf jedem Weg einen Gegner-Helden, der klug kämpft, damit 
 
 ### NT7 Zwei Türme je Weg
 Als Spieler will ich je Weg zwei Türme hintereinander, damit sich der Vormarsch wie im Kugel-Test in Etappen anfühlt.
-- Status: in Arbeit (v0.91)
+- Status: OK (automatisch) (v0.91)
 - Prüfpunkte:
   - Je Weg ein äußerer (12 Felder vor der Halle) und ein innerer Turm (7 Felder). Findet sich kein Platz, fehlt der äußere (Moorfang: 5 Türme).
   - Der innere Turm ist erst angreifbar, wenn der äußere desselben Wegs gefallen ist.
@@ -1281,7 +1282,7 @@ Als Spieler will ich je Weg zwei Türme hintereinander, damit sich der Vormarsch
 
 ### LD1 Laden im Außenposten
 Als Spieler will ich im Außenposten Gold gegen Werte tauschen, damit Gold aus dem Krieg wie im Kugel-Test direkt stärker macht.
-- Status: in Arbeit (v0.91)
+- Status: OK (automatisch) (v0.91)
 - Prüfpunkte:
   - Nahe einem Außenposten (110 px) erscheint in der Held-Ansicht der Knopf „Laden“.
   - 3 Käufe für den gewählten Helden: +4 Schaden, +40 Leben, +3 Tempo; Preis 100 Gold, je Kauf +50; höchstens 10 je Wert.
@@ -1291,7 +1292,7 @@ Als Spieler will ich im Außenposten Gold gegen Werte tauschen, damit Gold aus d
 ### DP1 Dauerhafte Partie: Türme je Weg entscheiden
 Als Spieler will ich, dass die Zahl meiner Türme auf einem Weg bestimmt, was dort passiert, damit dauerhaft eine LoL-Partie läuft und ich sie durch Bauen steuere.
 *Julian (2026-12-22): „wenn ich keinen habe, wird mein Dorf verteidigt. Wenn ich einen habe, wird der Turm verteidigt. Und wenn ich 2 habe, dann schicken wir selber Minions los. Und so findet quasi eine dauerhafte League of Legends Partie statt.“ Mehr Türme = Tiefe, die der Gegner erst durchstoßen muss.*
-- Status: in Arbeit (v0.92)
+- Status: OK (automatisch) (v0.92)
 - Prüfpunkte:
   - 3 min nach Spielstart greift die nächste Ork-Stadt von selbst an („… greift an!“). Es gibt 3 Wege, die sich auffächern; farbige Punkte am Boden zeigen sie.
   - Ein fertiger Turm zählt für den nächsten Weg, wenn er höchstens 90 px daneben steht. Oben steht „deine Türme a/b/c“.
@@ -1311,7 +1312,7 @@ Als Spieler will ich, dass die Zahl meiner Türme auf einem Weg bestimmt, was do
 
 ### FX13 Ork-Überfälle ohne Kapitel-Sperre
 Als Spieler will ich, dass die Ork-Überfälle sicher kommen und angekündigt werden, damit ich sie nicht verpasse.
-- Status: in Arbeit (v0.90)
+- Status: OK (automatisch) (v0.90)
 - Ursache (gemessen): Überfälle liefen nur nach Kapitel 1 (4 Quests). Mit offenem Kapitel kam nie eine Welle.
 - Prüfpunkte:
   - Erste Welle 3 min nach Spielstart, dann alle 3 min; Welle 1 mit 2 Orks, jede weitere +1 bis 6.
@@ -1328,7 +1329,7 @@ Als Spieler will ich zwei frei wählbare Zauber neben Q W E R, damit ich meinen 
 - [x] v0.88: Das Fenster zeigt unten auch Q W E R mit ihrer Wirkung (z. B. „verlangsamt 1,5 s“) und das Passiv der Klasse; im Querformat zweispaltig, damit es auf das Handy passt
 
 *Bau-Entscheidungen v0.86:* Sprung geht in Laufrichtung (PC: zur Maus), weil ein Zieh-Zielen auf dem kleinen Knopf fummelig wäre. Bannschlag wirkt nicht auf Häuptlinge. Abklingzeiten kürzer als in LoL, weil Kämpfe hier kürzer sind (Balance nur grob).
-Status: in Arbeit (v0.86, wartet auf Julians Test TP37)
+Status: OK (automatisch) (v0.86, wartet auf Julians Test TP37)
 
 ### ST1 Zustände und KP1 Passive
 Als Spieler will ich, dass Fähigkeiten mehr tun als Schaden, damit Kämpfe Entscheidungen brauchen (Erkenntnis aus dem Kugel-Test).
@@ -1337,7 +1338,7 @@ Als Spieler will ich, dass Fähigkeiten mehr tun als Schaden, damit Kämpfe Ents
 - [x] Magier: Feuerball lässt brennen (3 s), Meteor verlangsamt. Passiv „Arkane Glut“: +25 % auf verlangsamte, betäubte, brennende Ziele
 - [x] Über Gegnern steht „langsam“, „brennt“, „gelähmt“; „betäubt“ erscheint kurz
 
-Status: in Arbeit (v0.86, wartet auf Julians Test TP37)
+Status: OK (automatisch) (v0.86, wartet auf Julians Test TP37)
 
 ### WB1 Buff-Monster in der Welt
 Als Spieler will ich in der Wildnis Monster, die eine Stärkung auf Zeit geben, damit sich der Weg in den „Dschungel“ vor einem Krieg lohnt.
@@ -1345,7 +1346,7 @@ Als Spieler will ich in der Wildnis Monster, die eine Stärkung auf Zeit geben, 
 - [x] Alle Helden in der Nähe bekommen sie; über dem Monster steht „◆ Glut“ usw.; Anzeige mit Restzeit über den Knöpfen; endet beim Tod
 
 *Gemessen v0.86:* In der Welt stehen 28 Bergtrolle, 8 Sumpfgolems, 4 Steingolems. Glut ist damit im Gebirge fast immer zu haben – später besser ein eigenes, seltenes Monster.
-Status: in Arbeit (v0.86, wartet auf Julians Test TP37)
+Status: OK (automatisch) (v0.86, wartet auf Julians Test TP37)
 
 ### KL4 Vierte Klasse: Beschwörer
 Als Spieler will ich den Beschwörer aus dem Kugel-Test auch im großen Spiel wählen, damit es einen Helden gibt, der ganz anders spielt (Begleiter statt eigener Schaden).
@@ -1358,7 +1359,7 @@ Als Spieler will ich den Beschwörer aus dem Kugel-Test auch im großen Spiel w�
 - [x] Begleiter folgen, greifen dein Ziel oder den nächsten Gegner an; Türme und Orks greifen sie an (sie zählen wie Vasallen)
 
 *Bau-Entscheidungen v0.87:* Begleiter sind vorerst einfache Klötzchen-Figuren (helles Irrlicht, blauer Golem) – eigene 3D-Figuren wären eine eigene Story. Gemessen (Level 6): Irrlicht 100 Leben, Golem 660 Leben; zwei Irrlichter und Golem machen ca. 23 Schaden/s.
-Status: in Arbeit (v0.87, wartet auf Julians Test TP38)
+Status: OK (automatisch) (v0.87, wartet auf Julians Test TP38)
 
 ## Testpakete (je ≤ 10 Min, Details in TESTS.md)
 - **TP1:** G0.1, K1, H1, S1, K2, K3
