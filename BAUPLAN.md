@@ -1349,6 +1349,17 @@ Als Spieler will ich auf der Minikarte sehen, wo die Wellen stehen und wo gekäm
   - Wildtiere sind nur noch kleine dunkle Punkte, damit der Krieg lesbar bleibt.
   - Die Wege des Kriegs sind als helle Linien zu sehen (aus LW1).
 
+### BM1 Wald mit Hainen, Größen und Farbflecken
+Als Spieler will ich, dass der Wald gewachsen aussieht, damit er nicht wie ein Raster aus gleichen Bäumen wirkt.
+- Status: OK (automatisch) (v0.102)
+- Prüfpunkte:
+  - Laubbäume stehen in Hainen zusammen statt einzeln verstreut. Zwei neue Arten: junge breite Tanne, hoher Laubbaum (jetzt 6 Arten).
+  - Baumgröße wechselt in Flecken (Jungwuchs bis Altbestand, etwa 0,65- bis 1,7-fach).
+  - Die Farbe wandert in Flecken von warm nach kühl, jeder Baum ist dazu heller oder dunkler.
+  - Kronen sind oben heller und unten dunkler.
+  - Fernsicht: dieselben Bäume stehen als einfache Formen an derselben Stelle (kein Raster aus gleichen Kegeln mehr).
+- Gemessen: Fernsicht 433.176 Dreiecke im Bild (Testbrowser). Wie flüssig das auf dem Handy läuft, ist nicht gemessen.
+
 ### WA1 Wasser mit flachem Ufer, Tiefe und Schaum
 Als Spieler will ich, dass Seen und Flüsse wie Wasser aussehen, damit die Welt nicht nach Kacheln aussieht.
 - Status: OK (automatisch) (v0.101)

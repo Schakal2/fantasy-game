@@ -158,6 +158,8 @@ function buildWorld() {
   }
   return { sea, chunks };
 }
+const vn2 = (x, y, s) => { const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v);
+  return (hash2(i, j, s) * (1 - a) + hash2(i + 1, j, s) * a) * (1 - b) + (hash2(i, j + 1, s) * (1 - a) + hash2(i + 1, j + 1, s) * a) * b; };
 function chunkMesh(xa, ya, xb, yb, hi) {
   const m = new Mesh();
   m.trees = [];                                              // NG7: Bäume als [x, z, Größe, Drehung, Art, Neigung] -> gl3.js (Instancing)
@@ -195,14 +197,18 @@ function chunkMesh(xa, ya, xb, yb, hi) {
       m.L = null;
       // Bäume und Felsen (grob: ein Baum je Kachel, ein Block je Fels).
       const r = k => hash2(x, y, SEED + k);
+      if (!hi && LIT3 && typeof TREE3 !== 'undefined' && (t === FOREST || t === DEAD)) continue;   // BM1: in der Fernsicht stehen dieselben Bäume als einfache Form (gl3.js)
       if (t === FOREST) {
         const v = (r(7) * 3) | 0;
         const one = hi && LIT3 && typeof TREE3 !== 'undefined';     // NG7: ein großer Baum je Kachel (wie WC3), leicht versetzt
         for (const [cx, cz] of one ? [[x0 + 5 + v * 2, z0 + 5 + ((r(8) * 6) | 0)]] : hi ? [[x0 + 4 + v, z0 + 5], [x0 + 11 - v, z0 + 11]] : [[x0 + 8, z0 + 8]]) {
           const s = (hi ? 0.8 : 1.1) + 0.4 * hash2(cx, cz, SEED + 5), w = hash2(cz, cx, SEED + 6) * 2;
           if (hi && LIT3 && typeof TREE3 !== 'undefined') {                   // NG7: WC3-Baum per Code (tree3.js); 15 % Laubbäume, sonst zwei Tannen-Arten
-            const k = hash2(cx, cz, SEED + 9);
-            m.trees.push([cx, cz, s * 1.12, w * 3.1, k < 0.12 ? 2 : k < 0.56 ? 0 : 1, hash2(cz, cx, SEED + 10)]);
+            const k = hash2(cx, cz, SEED + 9), k2 = hash2(cz, cx, SEED + 12);
+            const pn = vn2(cx / 150, cz / 150, SEED + 31), sn = vn2(cx / 95, cz / 95, SEED + 32);   // BM1: Haine (Laub) und Altbestand (große Bäume) in Flecken, kein Würfeln je Baum
+            const leaf = k < (pn > 0.64 ? 0.72 : pn > 0.54 ? 0.3 : 0.05);
+            const kind = leaf ? (k2 < 0.5 ? 2 : 5) : k2 < 0.2 ? 4 : k2 < 0.62 ? 0 : 1;
+            m.trees.push([cx, cz, (0.74 + 0.72 * sn) * (0.88 + 0.3 * hash2(cx, cz, SEED + 5)), w * 3.1, kind, hash2(cz, cx, SEED + 10), pn]);
             continue;
           }
           if (hi && LIT3) {                                   // NG2: Tanne in drei Stufen, Stamm, sechseckig

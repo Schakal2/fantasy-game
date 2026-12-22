@@ -601,3 +601,10 @@ Story WA1 · v0.101
 1. An einen See laufen: runde Uferlinie, Sand am Rand, außen türkis, innen dunkelblau.
 2. Am Ufer bewegt sich heller Schaum.
 3. Über eine Furt laufen: der Held läuft auf Kieseln, nicht im Wasser.
+
+## TP50 – Wald (ca. 3 Min)
+Story BM1 · v0.102
+1. Herauszoomen: der Wald zeigt hellere Laubhaine zwischen dunklen Tannen, kein gleichmäßiges Raster.
+2. Heranzoomen: große und kleine Bäume stehen gemischt, Kronen sind oben heller.
+3. Einen Baum fällen lassen: er verschwindet in Nah- und Fernsicht.
+4. Läuft die Fernsicht auf dem Handy flüssig? (Bitte melden, wenn nicht.)

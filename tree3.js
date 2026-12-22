@@ -138,10 +138,34 @@ const TREE3 = (() => {
     return done(G);
   }
 
-  let kinds = null;
+  // BM1: einfache Formen für die Fernsicht (gleiche Farben, wenige Dreiecke).
+  function pineLo(n, H, Rmax, seed) {
+    const G = Geo(), tip = C(0x6c9c42), mid = C(0x2f6428), top = C(0x5c9440), base = H * 0.2;
+    for (let i = 0; i < n; i++) {
+      const f = i / (n - 1 || 1), y1 = base + (H - base) * (i + 1) / n + (i === n - 1 ? 2 : 0), y0 = base + (H - base) * i / n - 2.5, R = Rmax * (1 - f * 0.62), m = 6, rot = h3(seed, i, 5) * 6.28;
+      const Tp = G.v(0, y1, 0, top.clone().multiplyScalar(0.9 + f * 0.25)), ring = [];
+      for (let j = 0; j < m; j++) { const a = rot + j / m * Math.PI * 2, rr = R * (j % 2 ? 0.78 : 1); ring.push(G.v(Math.cos(a) * rr, y0, Math.sin(a) * rr, (j % 2 ? mid : tip).clone().multiplyScalar(0.8 + f * 0.25))); }
+      for (let j = 0; j < m; j++) G.t(Tp, ring[(j + 1) % m], ring[j]);
+    }
+    return done(G);
+  }
+  function oakLo(H, seed) {
+    const G = Geo(), light = C(0x78a844), dark = C(0x24421e), midC = C(0x3e7a2c), m = 6, cy = H * 0.7, R = 8.5;
+    const Tp = G.v(0, cy + R * 0.75, 0, midC.clone().lerp(light, 0.7)), Bt = G.v(0, cy - R * 0.6, 0, dark), r1 = [], r2 = [];
+    for (let j = 0; j < m; j++) { const a = seed + j / m * Math.PI * 2, k = 1 + (h3(seed, j, 2) - 0.5) * 0.3;
+      r1.push(G.v(Math.cos(a) * R * 0.8 * k, cy + R * 0.35, Math.sin(a) * R * 0.8 * k, midC.clone().lerp(light, 0.45))); r2.push(G.v(Math.cos(a + 0.5) * R * k, cy - R * 0.2, Math.sin(a + 0.5) * R * k, dark.clone().lerp(midC, 0.6))); }
+    for (let j = 0; j < m; j++) { const j1 = (j + 1) % m; G.t(Tp, r1[j1], r1[j]); G.t(r1[j], r1[j1], r2[j]); G.t(r1[j1], r2[j1], r2[j]); }
+    return done(G);
+  }
+  function deadLo(H) { const G = Geo(), c0 = C(0x4a4038), c1 = C(0x7a7064);
+    G.tube([[[0, 0, 0], 1.6], [[0.8, H * 0.6, 0.4], 0.8], [[1.6, H, -0.6], 0.2]], 4, [c0, c1, c1], true);
+    G.tube([[[0.6, H * 0.5, 0.3], 0.5], [[-4, H * 0.75, 2.5], 0.15]], 3, [c0, c1], false);
+    return done(G); }
+  let kinds = null, kindsLo = null;
+  function geosLo() { return kindsLo || (kindsLo = [pineLo(2, 30, 9.5, 1.3), pineLo(3, 34, 8, 2.7), oakLo(24, 0.7), deadLo(20), pineLo(2, 21, 11, 4.1), oakLo(30, 2.3)]); }
   // Arten: 0 Tanne (4 Etagen), 1 Tanne (5 Etagen, schlanker), 2 Laubbaum, 3 toter Baum.
   function geos() {
-    return kinds || (kinds = [pine(4, 30, 9, 1.3), pine(5, 34, 7.6, 2.7), oak(24, 0.7), dead(20, 1.9)]);
+    return kinds || (kinds = [pine(4, 30, 9, 1.3), pine(5, 34, 7.6, 2.7), oak(24, 0.7), dead(20, 1.9), pine(3, 21, 10.5, 4.1), oak(30, 2.3)]);   // BM1: 4 = junge breite Tanne, 5 = hoher Laubbaum
   }
-  return { geos };
+  return { geos, geosLo };
 })();

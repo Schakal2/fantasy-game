@@ -162,7 +162,7 @@ function initGL3(canvas) {
       ${G_TER}`).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += gCol * gEm;');
   });
   // Wasser: Wellen (bewegte Normale), Glanz der Sonne, Himmelsfarbe in den Wellen, Schaum am Ufer.
-  const waterMat = hook(new THREE.MeshPhongMaterial({ color: 0x1c5c8c, specular: 0x8aa6c0, shininess: 120, transparent: true, depthWrite: false }), 'water', sh => {   // WA1: durchsichtig, Tiefe aus der Höhenkarte
+  const waterMat = hook(new THREE.MeshPhongMaterial({ color: 0x1c5c8c, specular: 0x2c3c4c, shininess: 140, transparent: true, depthWrite: false }), 'water', sh => {   // WA1: durchsichtig, Tiefe aus der Höhenkarte
     sh.vertexShader = 'varying vec3 vWp;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vWp = position;');
     sh.fragmentShader = 'uniform sampler2DArray uDet; uniform float uT; varying vec3 vWp;\n' + GLSL_H + sh.fragmentShader.replace('#include <normal_fragment_begin>',
       `#include <normal_fragment_begin>
@@ -203,12 +203,13 @@ function initGL3(canvas) {
   const treeMat = new THREE.MeshLambertMaterial({ vertexColors: true });
   treeMat.onBeforeCompile = sh => {
     sh.uniforms.uT = UNI.uT; sh.uniforms.uH = UNI.uH; sh.uniforms.uMS = UNI.uMS;
-    sh.vertexShader = GLSL_H + 'uniform float uT;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+    sh.vertexShader = GLSL_H + 'uniform float uT; varying float vTy;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      vTy = position.y;
       #ifdef USE_INSTANCING
       { vec2 ip = instanceMatrix[3].xz; float h = max(position.y - 9.0, 0.0);
         transformed.x += sin(uT * 1.5 + ip.x * 0.07 + ip.y * 0.05) * 0.022 * h; transformed.z += cos(uT * 1.2 + ip.x * 0.05) * 0.016 * h; }
       #endif` + H_INST);
-    if (GR) sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n' + G_TREE);
+    sh.fragmentShader = 'varying float vTy;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb *= mix(0.72, 1.3, smoothstep(2.0, 27.0, vTy));' + (GR ? G_TREE : ''));   // BM1: unten dunkel (Schatten im Wald), Wipfel hell
     if (CT) {                                                         // CT2: gemalte Büschel (Ebene 20) auf dem Laub, Bretter-Maserung (16) auf der Rinde, kräftigerer Kontrast
       sh.uniforms.uDet = UNI.uDet;
       sh.vertexShader = 'varying vec3 vTp; varying vec3 vTn;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vTp = position; vTn = normal;');
@@ -220,10 +221,10 @@ function initGL3(canvas) {
   };
   treeMat.customProgramCacheKey = () => 'tree' + GR;
   const TM = new THREE.Matrix4(), TQ = new THREE.Quaternion(), TE = new THREE.Euler(), TP = new THREE.Vector3(), TS = new THREE.Vector3(), TC = new THREE.Color();
-  function treeGroup(list) {
+  function treeGroup(list, lo) {
     const grp = new THREE.Group(); grp.matrixAutoUpdate = false;
     if (!list || !list.length || typeof TREE3 === 'undefined') return grp;
-    const G = TREE3.geos(), B = new Map();
+    const G = lo ? TREE3.geosLo() : TREE3.geos(), B = new Map();
     for (const t of list) { const key = t[4] + ':' + ((t[0] / (8 * T)) | 0) + ':' + ((t[1] / (8 * T)) | 0); (B.get(key) || B.set(key, []).get(key)).push(t); }   // Blöcke von 8×8 Kacheln: Unsichtbares fällt weg
     for (const L of B.values()) {
       const k = L[0][4];
@@ -232,7 +233,8 @@ function initGL3(canvas) {
         const [x, z, s, rot, , r] = t, sq = 0.9 + 0.2 * r;
         TE.set((r - 0.5) * 0.12, rot, (r * 7 % 1 - 0.5) * 0.12); TQ.setFromEuler(TE);
         TM.compose(TP.set(x, 0, z), TQ, TS.set(s * sq, s * (1.05 - 0.15 * r), s * sq)); im.setMatrixAt(i, TM);
-        TC.setRGB(0.85 + 0.25 * r, 0.9 + 0.15 * (r * 3 % 1), 0.85 + 0.2 * (r * 5 % 1)); im.setColorAt(i, TC);   // jeder Baum etwas anders getönt
+        const pn = t[6] == null ? 0.5 : t[6], br = 0.78 + 0.4 * (r * 3 % 1);                              // BM1: Farbe wandert in Flecken (warm ↔ kühl), dazu hell/dunkel je Baum
+        TC.setRGB(br * (0.84 + 0.26 * pn), br * (0.95 + 0.06 * pn), br * (1.04 - 0.3 * pn)); im.setColorAt(i, TC);
       });
       im.castShadow = true; im.receiveShadow = true; im.customDepthMaterial = depI; im.computeBoundingSphere(); im.boundingSphere.radius += HG_MAX;
       grp.add(im);
@@ -310,7 +312,7 @@ function initGL3(canvas) {
     setWorld(w) {
       if (sea) scene.remove(sea);
       sea = obj(w.sea, false, waterMat); sea.receiveShadow = false; sea.position.y = WATER_Y - WATER_H; sea.updateMatrix(); sea.renderOrder = 2;
-      for (const c of chunks) { scene.remove(c.hi); scene.remove(c.lo); scene.remove(c.gr); c.hi.geometry.dispose(); c.lo.geometry.dispose(); dropTrees(c.tr); }
+      for (const c of chunks) { scene.remove(c.hi); scene.remove(c.lo); scene.remove(c.gr); c.hi.geometry.dispose(); c.lo.geometry.dispose(); dropTrees(c.tr); dropTrees(c.trLo); }
       chunks = w.chunks.map(c => {
         const g = new THREE.BufferGeometry();     // Boden des Kartenstücks: Gitter mit 8 px Maschen, die Höhe setzt der Shader (GT1)
         const ST = 8, nx = Math.round((c.x1 - c.x0) / ST), nz = Math.round((c.z1 - c.z0) / ST), P = new Float32Array((nx + 1) * (nz + 1) * 3), NN = new Float32Array(P.length), ix = [];
@@ -319,10 +321,10 @@ function initGL3(canvas) {
         g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(NN, 3)); g.setIndex(ix);
         g.computeBoundingSphere();
         const gr = new THREE.Mesh(g, terMat); gr.receiveShadow = true; gr.matrixAutoUpdate = false; gr.frustumCulled = false; scene.add(gr);
-        return { x0: c.x0, z0: c.z0, x1: c.x1, z1: c.z1, gr, hi: obj(c.hi, true, matW), lo: obj(c.lo, true, matW), tr: treeGroup(c.hi.trees) };
+        return { x0: c.x0, z0: c.z0, x1: c.x1, z1: c.z1, gr, hi: obj(c.hi, true, matW), lo: obj(c.lo, true, matW), tr: treeGroup(c.hi.trees), trLo: treeGroup(c.hi.trees, true) };
       });
     },
-    setChunk(i, c) { syncMap(); const o = chunks[i]; o.hi.geometry.dispose(); o.lo.geometry.dispose(); o.hi.geometry = geom(c.hi); o.lo.geometry = geom(c.lo); dropTrees(o.tr); o.tr = treeGroup(c.hi.trees); },
+    setChunk(i, c) { syncMap(); const o = chunks[i]; o.hi.geometry.dispose(); o.lo.geometry.dispose(); o.hi.geometry = geom(c.hi); o.lo.geometry = geom(c.lo); dropTrees(o.tr); dropTrees(o.trLo); o.tr = treeGroup(c.hi.trees); o.trLo = treeGroup(c.hi.trees, true); },
     stats: { tri: 0, chunks: 0 },
     resize() { rd.setPixelRatio(Math.min(window.devicePixelRatio || 1, Q.pr)); rd.setSize(W, H, false); },
     quality: Q,
@@ -338,7 +340,7 @@ function initGL3(canvas) {
       let nc = 0;
       for (const c of chunks) {
         const on = !(vr && (c.x1 < vr[0] || c.x0 > vr[2] || c.z1 < vr[1] || c.z0 > vr[3]));
-        c.hi.visible = on && !lo; c.lo.visible = on && lo; c.gr.visible = on; c.tr.visible = on && !lo; if (on) nc++;
+        c.hi.visible = on && !lo; c.lo.visible = on && lo; c.gr.visible = on; c.tr.visible = on && !lo; c.trLo.visible = on && lo; if (on) nc++;
       }
       // Schatten nur im sichtbaren Bereich, auf Schatten-Pixel eingerastet (kein Flimmern beim Laufen).
       const S = Math.min(900, vr ? Math.max(vr[2] - vr[0], vr[3] - vr[1]) * 0.6 : 400);
