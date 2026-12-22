@@ -229,6 +229,14 @@ function chunkMesh(xa, ya, xb, yb, hi) {
           m.tbox(-0.5, 0, -0.5, 0.5, 5 * s, 0.5, 3, q => { const c = Math.cos(a + 2.5), sn = Math.sin(a + 2.5), yy = q[1] * 0.8 + 9 * s, xx = q[0] + q[1] * 0.6; return [cx + xx * c - q[2] * sn, yy, cz + xx * sn + q[2] * c]; });
         }
       }
+      if (t === ROCK && LIT3) {                                                 // FE1: Fels als schiefer, sich verjüngender Brocken; Höhe in Zügen (Grate), Nachbarn greifen ineinander
+        const hn = vn2(x / 4.3, y / 4.3, SEED + 41), h = 7 + 22 * hn * hn + r(8) * 5, cx = x0 + 8 + (r(9) - 0.5) * 4, cz = z0 + 8 + (r(10) - 0.5) * 4;
+        const rock = (cx, cz, R, h, k) => { const a = r(k) * 1.57, c = Math.cos(a), sn = Math.sin(a), sh = 0.42 + 0.3 * r(k + 1), ox = (r(k + 2) - 0.5) * R * 0.6, oz = (r(k + 3) - 0.5) * R * 0.6, tl = (r(k + 4) - 0.5) * 0.5;
+          m.tbox(-R, 0, -R, R, h, R, 7, q => { const up = q[1] > 0, kx = up ? sh : 1, X = q[0] * kx, Z = q[2] * kx; return [cx + X * c - Z * sn + (up ? ox : 0), q[1] + (up ? q[0] * tl : 0), cz + X * sn + Z * c + (up ? oz : 0)]; }); };
+        rock(cx, cz, 10.5, h, 20);
+        if (hi && r(11) > 0.35) rock(x0 + 3 + r(12) * 10, z0 + 3 + r(13) * 10, 4 + r(14) * 3, h * (0.35 + 0.4 * r(15)), 30);
+        continue;
+      }
       if (t === ROCK) {
         const h = 6 + r(8) * 8;
         m.box(x0 + 0.5, 0, z0 + 0.5, x0 + T - 0.5, h, z0 + T - 0.5, 7);

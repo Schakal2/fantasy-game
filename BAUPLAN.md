@@ -1349,6 +1349,14 @@ Als Spieler will ich auf der Minikarte sehen, wo die Wellen stehen und wo gekäm
   - Wildtiere sind nur noch kleine dunkle Punkte, damit der Krieg lesbar bleibt.
   - Die Wege des Kriegs sind als helle Linien zu sehen (aus LW1).
 
+### FE1 Felsen als Brocken statt Würfel
+Als Spieler will ich, dass Felsen wie Felsen aussehen, damit das Gebirge nicht nach Bauklötzen aussieht.
+- Status: OK (automatisch) (v0.103)
+- Prüfpunkte:
+  - Jede Felskachel ist ein schiefer, nach oben schmaler Brocken, leicht gedreht; Nachbarn greifen ineinander.
+  - Die Höhe läuft in Zügen (Grate und niedrige Stellen), nicht zufällig je Kachel.
+  - In der Nahsicht liegt oft ein kleiner Brocken daneben. Laufen ist unverändert (Fels bleibt gesperrt).
+
 ### BM1 Wald mit Hainen, Größen und Farbflecken
 Als Spieler will ich, dass der Wald gewachsen aussieht, damit er nicht wie ein Raster aus gleichen Bäumen wirkt.
 - Status: OK (automatisch) (v0.102)
