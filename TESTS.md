@@ -559,3 +559,11 @@ Story GT1 · v0.93
 4. Flüsse und Seen liegen tiefer als das Land drumherum.
 5. Haupthaus, Lager und Ork-Städte stehen auf ebenem Boden.
 6. Fühlen: Sind die Höhen stark genug? Ruckelt es auf dem Handy?
+
+## TP44 – LoL-Regeln im Krieg (ca. 8 Min)
+Story LR2 · v0.94
+1. Im Krieg oben lesen: Spielzeit und „K/T/V“. Einen Vasallen mit dem letzten Schlag töten: V steigt.
+2. Die 3. Welle abwarten: Ein großer Katapult-Vasall läuft mit. Letzter Schlag auf den der Orks gibt 40 Gold.
+3. Neben einem Weg steht ein Büschel hohes Gras. Hineinlaufen: „versteckt“ erscheint, Ork-Vasallen laufen vorbei.
+4. Aus dem Busch zuschlagen: Du bist 2 s sichtbar.
+5. Ork-Kaserne zerstören, 5 min warten: Sie steht wieder, die Belagerer bleiben aus.

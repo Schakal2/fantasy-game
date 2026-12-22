@@ -5,7 +5,7 @@
 // ---------- Werte ----------
 const WAVE_EVERY = 30, WAVE_MELEE = 3, WAVE_RANGED = 2;           // Welle je Weg und Seite
 const MIN_AGGRO = 56;                                                // Vasallen greifen an, was so nah kommt
-const LASTHIT_GOLD = { melee: 14, ranged: 11 };                      // Gold nur für den letzten Schlag eines Helden
+const LASTHIT_GOLD = { melee: 14, ranged: 11, cannon: 40 };                      // Gold nur für den letzten Schlag eines Helden
 const OTOWER = { range: 100, dmg: 34, cd: 1.4 };
 const REBUILD = 20 * 60;                                             // zerstörte Stadt baut sich nach 20 min neu auf
 const RECALL_T = 4;
@@ -17,15 +17,18 @@ Object.assign(STATS, {
   vgrunt: { hp: 130, speed: 34, dmg: 9, range: 14, cd: 1.2, xp: 18, gold: 0 },     // Ork-Vasall (Nahkampf)
   vspear: { hp: 80, speed: 34, dmg: 10, range: 60, cd: 1.5, xp: 14, gold: 0 },      // Ork-Vasall (Fernkampf)
   ohero: { hp: 300, speed: 46, dmg: 18, range: 16, cd: 1.0, xp: 120, gold: 150 },
+  vcannon: { hp: 300, speed: 32, dmg: 22, range: 80, cd: 1.8, xp: 40, gold: 0, shot: 15 },   // LR2: Katapult-Vasall, jede 3. Welle
   ohero2: { hp: 220, speed: 48, dmg: 14, range: 70, cd: 1.3, xp: 120, gold: 150, shot: 15 },   // NT6: Speerwerferin   // Werte werden je Stufe neu gesetzt
 });
-Object.assign(SPR_COL, { vgrunt: [11, 1], vspear: [11, 3], ohero: [11, 6], ohero2: [11, 9] });
+Object.assign(SPR_COL, { vgrunt: [11, 1], vspear: [11, 3], ohero: [11, 6], ohero2: [11, 9], vcannon: [11, 14] });
 MODEL.vgrunt = Object.assign({}, MODEL.orc, { s: 1.1, hp: 20 });
 MODEL.vspear = Object.assign({}, MODEL.orkschuetze, { s: 1.0, hp: 19 });
 MODEL.ohero2 = Object.assign({}, MODEL.orkschuetze, { s: 1.6, body: 9, hat: 14, hp: 30 });
+MODEL.vcannon = Object.assign({}, MODEL.orkschuetze, { s: 1.45, hp: 26 });
+MODEL.cmin = Object.assign({}, MODEL.archer, { s: 1.45, hp: 26 });
 MODEL.siege = Object.assign({}, MODEL.soldier, { s: 1.7, hp: 30 });
 MODEL.ohero = Object.assign({}, MODEL.orkkrieger, { s: 1.8, body: 6, hat: 14, hp: 32 });
-if (typeof ENEMY_NAMES !== 'undefined') Object.assign(ENEMY_NAMES, { vgrunt: 'Ork-Vasall', vspear: 'Ork-Speerträger', ohero: 'Ork-Häuptling', ohero2: 'Ork-Speerwerferin' });
+if (typeof ENEMY_NAMES !== 'undefined') Object.assign(ENEMY_NAMES, { vgrunt: 'Ork-Vasall', vspear: 'Ork-Speerträger', ohero: 'Ork-Häuptling', ohero2: 'Ork-Speerwerferin', vcannon: 'Ork-Katapultist' });
 
 // ---------- LM1 Städte ----------
 const CITY_DEF = [
@@ -201,6 +204,7 @@ function laneMid(l) {                                                 // Punkt a
   return l[l.length - 1];
 }
 // ---------- DP1 Dauerhafte Partie: Zahl der eigenen Türme je Weg entscheidet ----------
+const BARR_BACK = 300, BUSH_R = 26;
 const LANE_NEAR = 90, DEF_R = 170, DEF_N = 4, DP = { t: 180 }, LANE_TOWER = { range: 100, dmg: 34, hp: 1200 };   // Türme an einem Weg schießen wie Wachtürme        // Turm gehört zum Weg, wenn er höchstens 90 px daneben steht
 function segDist(px, py, a, b) { const vx = b[0] - a[0], vy = b[1] - a[1], l = vx * vx + vy * vy || 1, k = Math.max(0, Math.min(1, ((px - a[0]) * vx + (py - a[1]) * vy) / l)); return Math.hypot(px - a[0] - vx * k, py - a[1] - vy * k); }
 function laneDist(l, x, y) { let d = Math.hypot(x - l[0][0], y - l[0][1]); for (let i = 1; i < l.length; i++) d = Math.min(d, segDist(x, y, l[i - 1], l[i])); return d; }
@@ -218,6 +222,9 @@ function startFront(c, perm) {
   const src = frontSrc(c);
   if (!src) { showBanner('Kein Ausgangspunkt', 'Baue eine Kaserne (oder ein Haupthaus)', 3); return; }
   const f = { city: c, src, lanes: makeLanes(c, src), waveT: 5, t: 0, kills: 0, gold0: gold, short: 0, perm: !!perm, wn: 0 };
+  f.bush = [];
+  f.lanes.forEach((l, li) => [0.3, 0.5, 0.7].forEach((fr, k) => { const a = laneAt(l, fr), b = laneAt(l, fr + 0.01), dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1, sd = (li + k) % 2 ? 1 : -1;
+    const q = nearFree(a[0] - dy / d * 44 * sd, a[1] + dx / d * 44 * sd); f.bush.push({ x: q[0], y: q[1], s: li * 3 + k }); }));
   countTowers(f);
   f.mid = f.lanes.map(laneMid);
   fronts.push(f); pick = null; buildMenu = false;
@@ -233,6 +240,13 @@ function spawnWave(f) {
     const orcN = orcOf(li);
     if (siege && laneSends(f, li)) mins.push({ kind: 'siege', side: 0, minion: true, ranged: false, front: f, lane: li, wi: 1, x: lane[0][0], y: lane[0][1] + 10, tx: null, ty: null, speed: 30,
       hp: Math.round(SIEGE.hp * k), maxHp: Math.round(SIEGE.hp * k), st: { ...SIEGE, dmg: SIEGE.dmg * k, speed: 30, shot: 15 }, cool: 0, swing: 0, face: 1, anim: 0, rd: 0, onDeath() { this.gone = true; } });
+    if (f.wn % 3 === 0) {                                             // LR2: jede 3. Welle bringt je Seite einen Katapult-Vasallen (stark gegen Gebäude)
+      if (laneSends(f, li)) mins.push({ kind: 'cmin', side: 0, minion: true, ranged: true, cannon: true, bld: 2, front: f, lane: li, wi: 1, x: lane[0][0], y: lane[0][1] - 12, tx: null, ty: null, speed: 32,
+        hp: Math.round(300 * k), maxHp: Math.round(300 * k), st: { hp: 300, dmg: 22 * k, range: 80, cd: 1.8, speed: 32, shot: 15 }, cool: 0.6, swing: 0, face: 1, anim: 0, rd: 0, onDeath() { this.gone = true; } });
+      if (cityAlive(c) && orcN >= 3) { const e = makeEnemy('vcannon', lane[lane.length - 1][0], lane[lane.length - 1][1] + 12);
+        e.st = { ...e.st, hp: Math.round(e.st.hp * k), dmg: e.st.dmg * k }; e.hp = e.maxHp = e.st.hp;
+        e.minion = true; e.ranged = true; e.cannon = true; e.bld = 2; e.side = 1; e.front = f; e.lane = li; e.wi = lane.length - 2; e.raid = true; e.respawn = Infinity; e.ai = minionAI; e.cool = 0.6; enemies.push(e); }
+    }
     for (let j = 0; j < WAVE_MELEE + WAVE_RANGED; j++) {
       const ranged = j >= WAVE_MELEE, off = (j % 3 - 1) * 6;
       // eigene Seite: kostet Nahrung; reicht sie nicht, bleibt die Welle kleiner
@@ -266,7 +280,7 @@ function minionAI(u, dt) {                                            // beide S
     u.tx = u.ty = null; u.face = t.x < u.x ? -1 : 1; u.rd = Math.atan2(t.y - u.y, t.x - u.x);
     if (u.cool <= 0) {
       u.cool = u.st.cd; u.swing = 0.15;
-      const d = Math.round(u.st.dmg * (0.9 + 0.2 * Math.random()));
+      const d = Math.round(u.st.dmg * (0.9 + 0.2 * Math.random()) * (t.building && u.bld ? u.bld : 1));
       if (u.ranged) shots.push({ x: u.x, y: u.y, h: 9, t, dmg: d, src: u, c: u.side ? 4 : 15 }); else hit(t, d, u);
     }
     return;
@@ -328,12 +342,14 @@ hit = function (t, dmg, src, crit) {
   }
   const before = t.hp;
   _hitB(t, dmg, src, crit);
+  if (src && heroes.includes(src)) src.revealT = performance.now();     // LR2: wer zuschlägt, ist im Busch kurz sichtbar
   if (src && heroes.includes(src) && t.ohero) src.aggroT = performance.now();   // Turm nimmt Helden ins Visier, die Gegner-Helden angreifen
   if (before > 0 && t.hp <= 0 && src && heroes.includes(src) && (t.minion || t.ohero)) {
     const f = t.front || (t.city && frontOf(t.city)); if (f) f.kills++;
-    if (t.minion) { const n = LASTHIT_GOLD[t.ranged ? 'ranged' : 'melee']; gold += n; floats.push({ x: t.x, y: t.y, h: 16, t: 0.9, txt: '+' + n, c: 14 }); }
+    if (t.minion) { if (f) f.cs = (f.cs || 0) + 1; const n = LASTHIT_GOLD[t.cannon ? 'cannon' : t.ranged ? 'ranged' : 'melee']; gold += n; floats.push({ x: t.x, y: t.y, h: 16, t: 0.9, txt: '+' + n, c: 14 }); }
   }
-  if (t.ohero && before > 0 && t.hp <= 0) { showBanner(t.name + ' besiegt!', '', 2.5); const c = t.city, i = c.heroes.indexOf(t); if (i >= 0) c.heroT[i] = 10 + 2 * heroLvl(); }
+  if (before > 0 && t.hp <= 0 && heroes.includes(t) && src) { const f = src.front || (src.city && frontOf(src.city)); if (f) f.deaths = (f.deaths || 0) + 1; }
+  if (t.ohero && before > 0 && t.hp <= 0) { const f0 = frontOf(t.city); if (f0 && src && (heroes.includes(src) || src.owner)) f0.hk = (f0.hk || 0) + 1; showBanner(t.name + ' besiegt!', '', 2.5); const c = t.city, i = c.heroes.indexOf(t); if (i >= 0) c.heroT[i] = 10 + 2 * heroLvl(); }
   if (recall && t === sel && t.hp < before) { recall = null; say(sel, 'Rückruf unterbrochen'); }
 };
 const _onKillB = onKill;
@@ -380,6 +396,11 @@ HOOKS.update.push(dt => {
       rings.push({ x, y, r: 16, t: 0.6, c: 13 }); sfx('win'); cam.fly = 0.6;
     }
   }
+  // LR2: Büsche verstecken Helden (nicht, wenn ein Gegner mit drin steht oder der Held gerade zugeschlagen hat)
+  { const now = performance.now(), B = fronts.flatMap(f => f.bush || []);
+    for (const h of heroes) { const b = h.hp > 0 && B.find(b => dist(h, b) < BUSH_R);
+      h.hidden = !!b && now - (h.revealT || 0) > 2000 && !enemies.some(e => e.hp > 0 && dist(e, b) < BUSH_R + 6); h.inBush = !!b; }
+    for (const e of enemies) if (e.target && e.target.hidden && heroes.includes(e.target)) e.target = null; }
   // DP1: dauerhafte Partie gegen die nächste Ork-Stadt
   if (!fronts.some(f => f.perm) && fronts.length < FRONT_MAX && (DP.t -= dt) <= 0) {
     const home = structures.find(b => b.type === 'hall' && b.built >= 1 && b.hp > 0);
@@ -407,6 +428,10 @@ HOOKS.update.push(dt => {
     f.t += dt;
     if ((f.waveT -= dt) <= 0) { f.waveT = WAVE_EVERY; spawnWave(f); }
     if (!cityAlive(f.city)) { endFront(f, true); continue; }
+    { const c = f.city, up = c.barr && c.barr.hp > 0 && foeStructs.includes(c.barr);   // LR2: Ork-Kaserne steht nach 5 min wieder (wie der Inhibitor)
+      if (up) c.barrT = 0;
+      else if ((c.barrT = (c.barrT || 0) + dt) >= BARR_BACK && c.spot) { c.barrT = 0; const o = { tx: c.spot[0] - 3, ty: c.spot[1] + 1, w: 2, h: 2 };
+        if (!mins.some(u => Math.abs(u.x - (o.tx + 1) * T) < 26 && Math.abs(u.y - (o.ty + 1) * T) < 26)) { c.barr = makeFoe('obarr', o.tx, o.ty); c.barr.city = c; f.siege = false; showBanner('Ork-Kaserne steht wieder', 'Die Belagerer bleiben aus', 3); } } }
     if (!f.src.outpost && (f.src.hp <= 0 || !structures.includes(f.src))) {               // Kaserne zerstört: nächstes Gebäude übernimmt, sonst verloren
       const n = frontSrc(f.city); if (n) { f.src = n; f.lanes = makeLanes(f.city, n); f.mid = f.lanes.map(laneMid); } else endFront(f, false);
     }
@@ -430,6 +455,11 @@ HOOKS.mesh.push(m => {
         if (CT) { m.L = 0; m.cone(cx + dx + 2, cz + dz + 2, 1.6, 38, 46, 4, 0, 15); m.L = 13; } }                                   // Knochen-Stacheln
       m.L = null; m.box(cx - 1, 38, cz - 1, cx + 1, 50, cz + 1, c(4)); tx(7); m.box(cx + 1, 44, cz - 0.5, cx + 9, 49, cz + 0.5, c(6)); m.L = null;   // Fahne
     }
+  }
+  for (const f of fronts) for (const b of f.bush || []) if (inView(b.x, b.y)) {   // LR2: Busch = Büschel aus hohem Gras
+    for (let i = 0; i < 16; i++) { const a = i * 2.4 + b.s, r = (i ? 5 + (i * 7 % 17) : 0), x = b.x + Math.cos(a) * r, z = b.y + Math.sin(a) * r * 0.9, hh = 8 + (i * 5 % 8);
+      m.L = 5; m.cone(x, z, 3.6, 0, hh, 5, a, i % 3 ? 5 : 11); }
+    m.L = null;
   }
   for (const c of cities) if (c.own && c.post) {                      // NT5: eingenommene Stadt = Steinhaus mit eigener Fahne
     const b = c.post, x0 = b.tx * T, z0 = b.ty * T, x1 = x0 + 32, z1 = z0 + 32, cx = x0 + 16, cz = z0 + 16, CT = typeof CODETEX !== 'undefined' && CODETEX, tx = n => { m.L = CT ? n : null; };
@@ -457,14 +487,16 @@ HOOKS.ui.push(() => {
       for (let k = 0; k < n; k++) { const x = l[i - 1][0] + (l[i][0] - l[i - 1][0]) * k / n, y = l[i - 1][1] + (l[i][1] - l[i - 1][1]) * k / n;
         if (inView(x, y)) { const [sx, sy] = toScreen(x, y, 0), c = g.fillStyle; g.fillStyle = PAL[0]; g.fillRect(sx - 4, sy - 4, 8, 8); g.fillStyle = c; g.fillRect(sx - 3, sy - 3, 6, 6); } } }
   });
+  for (const h of heroes) if (h.hidden && inView(h.x, h.y)) { const [sx, sy] = toScreen(h.x, h.y, 30); g.font = '10px monospace'; g.fillStyle = PAL[11]; g.fillText('versteckt', sx, sy); }
   const wc = warCity();
   if (wc) { const [x, y, w, h] = warBtn(); g.font = 'bold 13px monospace'; g.fillStyle = PAL[0]; g.fillRect(x - 2, y - 2, w + 4, h + 4); g.fillStyle = PAL[6]; g.fillRect(x, y, w, h);
     g.fillStyle = PAL[15]; g.fillText('⚔ Krieg gegen ' + wc.name, x + w / 2, y + h / 2 + 1); }
   for (const u of mins) if (u.hp > 0 && u.hp < u.maxHp && inView(u.x, u.y)) hpBar(u.x, u.y, 22 * USC, u.hp / u.maxHp, 12);
   if (!(typeof alarm !== 'undefined' && alarm.t > 0)) fronts.forEach((f, i) => {   // je Krieg eine Zeile oben
-    const txt = '⚔ ' + f.city.name + (f.siege ? ' ★' : '') + ' · Welle in ' + Math.ceil(f.waveT) + ' s · Türme ' + f.city.towers.filter(t => t.hp > 0 && foeStructs.includes(t)).length + '/' + f.city.towers.length + (f.src.outpost ? '' : ' · deine Türme ' + (f.own || [0, 0, 0]).join('/'));
-    g.font = '12px monospace'; const w = g.measureText(txt).width + 14, y = 38 + i * 22;
-    g.fillStyle = PAL[0]; g.fillRect(W / 2 - w / 2, y, w, 20); g.fillStyle = PAL[f.short ? 9 : 15]; g.fillText(txt, W / 2, y + 11);
+    const tm = Math.floor(f.t), txt = '⚔ ' + f.city.name + (f.siege ? ' ★' : '') + ' ' + (tm / 60 | 0) + ':' + String(tm % 60).padStart(2, '0') + ' · Welle ' + Math.ceil(f.waveT) + ' s · Türme ' + f.city.towers.filter(twAlive).length + '/' + f.city.towers.length
+      + (f.src.outpost ? '' : ' · eigene ' + (f.own || [0, 0, 0]).join('/')) + ' · K/T/V ' + (f.hk || 0) + '/' + (f.deaths || 0) + '/' + (f.cs || 0);   // LR2: Punktestand wie in LoL (Kills, Tode, Vasallen)
+    fitFont(txt, W - 150, 12); const w = g.measureText(txt).width + 14, y = 38 + i * 22;
+    g.fillStyle = PAL[0]; g.fillRect(W / 2 - w / 2, y, w, 20); g.fillStyle = PAL[15]; g.fillText(txt, W / 2, y + 11);
   });
   if (heroView()) {                                                   // Rückruf-Knopf links neben Q
     const [x, y] = recallPos();

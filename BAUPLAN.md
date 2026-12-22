@@ -1313,6 +1313,16 @@ Als Spieler will ich, dass die Zahl meiner Türme auf einem Weg bestimmt, was do
   - Der Hauptmann (Quest-Figur) kämpft nicht mit.
 - Offen: Wege auf der Minikarte; Verteidiger-Zahl; ob Türme fern vom Dorf baubar sein sollen.
 
+### LR2 LoL-Regeln im Krieg: Katapult-Vasall, Büsche, Punktestand, Kaserne kehrt zurück
+Als Spieler will ich die bekannten LoL-Regeln im Krieg wiederfinden, damit sich die Partie vertraut anfühlt.
+- Status: OK (automatisch) (v0.94)
+- Prüfpunkte:
+  - Jede 3. Welle bringt je Weg und Seite einen Katapult-Vasallen: 300 Leben, Fernkampf, doppelter Schaden gegen Gebäude, 40 Gold für den letzten Schlag.
+  - Büsche: je Weg 3 Büschel hohes Gras neben dem Weg. Ein Held darin ist versteckt („versteckt“ über dem Kopf): Gegner und Türme greifen ihn nicht an und verlieren ihr Ziel. Sichtbar wird er 2 s nach einem eigenen Schlag oder wenn ein Gegner mit im Busch steht.
+  - Punktestand in der Kriegszeile: Spielzeit und K/T/V (besiegte Häuptlinge / eigene Tode / letzte Schläge auf Vasallen).
+  - Die zerstörte Ork-Kaserne steht nach 5 min wieder; dann bleiben die Belagerer aus (wie beim Inhibitor).
+- Entscheidung (von mir): Büsche gehören zum Krieg (entstehen mit den Wegen), nicht fest zur Welt.
+
 ### FX13 Ork-Überfälle ohne Kapitel-Sperre
 Als Spieler will ich, dass die Ork-Überfälle sicher kommen und angekündigt werden, damit ich sie nicht verpasse.
 - Status: OK (automatisch) (v0.90)
