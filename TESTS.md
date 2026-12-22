@@ -587,3 +587,11 @@ Story SP1, BR1 · v0.99
 2. Zu einer Ork-Stadt laufen: dunkler Steinboden mit roten Linien, auch unter den Türmen.
 3. Eine Stadt einnehmen: nach kurzer Zeit wird ihr Boden hell mit blauen Linien.
 4. Auf einem Weg stehen: nur noch wenige Steine, der Rand zum Gras ist weich.
+
+## TP48 – Stadt-Stufen (ca. 8 Min)
+Story ST1 · v0.100
+1. Über einer Ork-Stadt steht „(Stufe 5)“ statt „5–8“.
+2. 10 Minuten spielen: die Stufe ist um 1 gestiegen.
+3. Krieg erklären und Frieden schließen: Stufe +1.
+4. Stadt einnehmen, am Außenposten den Laden öffnen: Knopf „▲ … ausbauen“ mit Preis. Kaufen: Stufe steigt, Gold sinkt.
+5. Seite neu laden: Stufen sind noch da.

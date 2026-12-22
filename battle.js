@@ -32,10 +32,10 @@ if (typeof ENEMY_NAMES !== 'undefined') Object.assign(ENEMY_NAMES, { vgrunt: 'Or
 
 // ---------- LM1 Städte ----------
 const CITY_DEF = [
-  { name: 'Grünzahn', zone: 1, at: [128, 132], lvl: '5–8' },          // FX4: aus dem Wald in den Sumpf (Wald = ruhiges Startgebiet)
-  { name: 'Moorfang', zone: 1, at: [172, 72], lvl: '6–10' },
-  { name: 'Felsenschlund', zone: 2, at: [178, 12], lvl: '10–15' },
-  { name: 'Gor', zone: 3, fort: true, lvl: '10–15' },                // die Ork-Festung im Ödland
+  { name: 'Grünzahn', zone: 1, at: [128, 132], lvl: 5 },          // FX4: aus dem Wald in den Sumpf (Wald = ruhiges Startgebiet)
+  { name: 'Moorfang', zone: 1, at: [172, 72], lvl: 8 },
+  { name: 'Felsenschlund', zone: 2, at: [178, 12], lvl: 12 },
+  { name: 'Gor', zone: 3, fort: true, lvl: 15 },                // die Ork-Festung im Ödland
 ];
 const spotOk = (tx, ty, z) => { for (let y = ty; y < ty + 2; y++) for (let x = tx; x < tx + 2; x++) if (!tileOk(x, y) || zoneT(x, y) !== z) return false; return true; };
 function citySpot(d) {                                                // nächster Platz für Halle + Kaserne zum Wunschort
@@ -46,7 +46,7 @@ function citySpot(d) {                                                // nächst
   }
   return best;
 }
-const cities = CITY_DEF.map(d => ({ ...d, spot: d.fort ? FORT : citySpot(d), hall: null, barr: null, towers: [], heroes: [], dead: 0 }));
+const cities = CITY_DEF.map(d => ({ ...d, lvl0: d.lvl, spot: d.fort ? FORT : citySpot(d), hall: null, barr: null, towers: [], heroes: [], dead: 0 }));
 const zoneCamp = z => CAMPS[z];
 function towerSpots(c) {                                              // NT7: je Weg 2 Türme hintereinander (innen 7, außen 12 Felder vor der Halle), zur Seite des eigenen Lagers hin
   const [hx, hy] = [(c.spot[0] + 1) * T, (c.spot[1] + 1) * T], cp = zoneCamp(c.zone), a0 = Math.atan2(cp[1] - hy, cp[0] - hx), out = [];
@@ -73,6 +73,7 @@ function buildCity(c) {
     c.hall = foeStructs.find(b => b.type === 'ohall'); c.barr = foeStructs.find(b => b.type === 'obarr') || null;
   } else { c.hall = makeFoe('chall', tx, ty); c.barr = makeFoe('obarr', tx - 3, ty + 1); }
   c.towers = towerSpots(c).map(([x, y, lane, outer]) => Object.assign(makeFoe('otower', x, y), { lane, outer }));
+  for (const b of c.towers) { b.base = b.maxHp; b.maxHp = b.hp = Math.round(b.base * cityK(c) / cityK({ lvl: c.lvl0 })); }   // ST1: Türme wachsen mit der Stadt-Stufe
   for (const b of [c.hall, c.barr, ...c.towers]) if (b) b.city = c;
   c.heroes = []; c.heroT = [0, 0, 0];
   for (let i = 0; i < OH_N; i++) spawnOHero(c, i);
@@ -85,11 +86,19 @@ function ruinCity(c) {                                                // Stadt f
 }
 const cityAlive = c => c.hall && c.hall.hp > 0 && foeStructs.includes(c.hall);
 const heroLvl = () => Math.max(...heroes.map(h => h.lvl));
+// ST1: Stadt-Stufen 1–200. Ork-Städte sind so stark wie ihre Stufe (nicht mehr wie der Held) und wachsen; eigene Städte baut man mit Gold aus.
+const CITY_MAX = 200, CITY_GROW = 600;                                // Ork-Stadt: +1 Stufe alle 10 min und nach jedem abgewehrten Krieg
+const cityUp = c => 40 + 10 * c.lvl;                                  // Gold für die nächste Stufe einer eigenen Stadt
+const postGold = c => 1 + Math.floor(c.lvl / 10);                     // Gold je 3 s
+const cityK = c => 1 + 0.06 * (c.lvl - 1);                            // Stärke der Ork-Vasallen und -Türme
+const ownK = c => 1 + 0.01 * c.lvl;                                   // eigene Vasallen aus einer eigenen Stadt: +1 % je Stufe
+function cityLevel(c, n) { c.lvl = Math.max(1, Math.min(CITY_MAX, c.lvl + n)); for (const e of c.heroes) if (e && e.hp > 0) oheroStats(e);
+  for (const b of c.towers) if (b && b.hp > 0 && b.base) { const f = b.hp / b.maxHp; b.maxHp = Math.round(b.base * cityK(c) / cityK({ lvl: c.lvl0 })); b.hp = Math.round(b.maxHp * f); } }
 
 // ---------- LM3 Gegner-Helden ----------
 const OH_N = 3;
 function oheroStats(e) {
-  const L = heroLvl(), st = e.kite ? { ...STATS.ohero2, hp: 120 + 22 * L, dmg: 9 + 2 * L, xp: 60 + 15 * L } : { ...STATS.ohero, hp: 160 + 30 * L, dmg: 11 + 2.4 * L, xp: 60 + 15 * L };
+  const L = e.city ? e.city.lvl : heroLvl(), st = e.kite ? { ...STATS.ohero2, hp: 120 + 22 * L, dmg: 9 + 2 * L, xp: 60 + 15 * L } : { ...STATS.ohero, hp: 160 + 30 * L, dmg: 11 + 2.4 * L, xp: 60 + 15 * L };
   const f = e.hp > 0 ? e.hp / e.maxHp : 1;
   e.st = st; e.maxHp = st.hp; e.hp = Math.round(st.hp * f); e.speed = st.speed; e.lvl = L;
 }
@@ -106,7 +115,7 @@ function oheroAI(e, dt) {
   for (const k in e.cds) e.cds[k] -= dt;                             // cool/swing zählt guard() herunter
   const c = e.city, home = c.hall;
   if (!home || home.hp <= 0) return;
-  if (e.lvl !== heroLvl()) oheroStats(e);
+  if (e.lvl !== c.lvl) oheroStats(e);
   const fr = frontOf(c), battle = !!fr;
   if (e.hp < e.maxHp * 0.3) e.flee = true;
   if (e.flee) {                                                      // fliehen und an der Halle heilen
@@ -243,7 +252,7 @@ function startFront(c, perm) {
   showBanner(perm ? c.name + ' greift an!' : 'Krieg gegen ' + c.name + '!', src.outpost ? 'Alle ' + WAVE_EVERY + ' s Vasallen aus dem Außenposten' : '2 Türme an einem Weg = eigene Vasallen dort', 5); sfx(perm ? 'alarm' : 'win');
 }
 function spawnWave(f) {
-  const c = f.city, L = heroLvl(), k0 = 1 + 0.06 * (L - 1), ke = f.empT > 0 ? 1.5 : 1;
+  const c = f.city, L = heroLvl(), kc = cityK(c), k0 = (1 + 0.06 * (L - 1)) * (f.src && f.src.outpost && f.src.city ? ownK(f.src.city) : 1), ke = f.empT > 0 ? 1.5 : 1;
   f.short = 0; countTowers(f);
   const orcOf = li => !f.src.outpost ? Math.min(WAVE_MELEE + WAVE_RANGED, 1 + 2 * f.own[li]) : WAVE_MELEE + WAVE_RANGED; f.wn++;   // vom Dorf aus (auch selbst erklärter Krieg): je Weg 1 Ork ohne Turm, 3 mit einem, volle Welle ab 2 Türmen
   const siege = !(c.barr && c.barr.hp > 0 && foeStructs.includes(c.barr));
@@ -256,7 +265,7 @@ function spawnWave(f) {
       if (laneSends(f, li)) mins.push({ kind: 'cmin', side: 0, minion: true, emp: ke > 1, ranged: true, cannon: true, bld: 2, front: f, lane: li, wi: 1, x: lane[0][0], y: lane[0][1] - 12, tx: null, ty: null, speed: 32,
         hp: Math.round(300 * (k0 * ke)), maxHp: Math.round(300 * (k0 * ke)), st: { hp: 300, dmg: 22 * (k0 * ke), range: 80, cd: 1.8, speed: 32, shot: 15 }, cool: 0.6, swing: 0, face: 1, anim: 0, rd: 0, onDeath() { this.gone = true; } });
       if (cityAlive(c) && orcN >= 3) { const e = makeEnemy('vcannon', lane[lane.length - 1][0], lane[lane.length - 1][1] + 12);
-        e.st = { ...e.st, hp: Math.round(e.st.hp * k0), dmg: e.st.dmg * k0 }; e.hp = e.maxHp = e.st.hp;
+        e.st = { ...e.st, hp: Math.round(e.st.hp * kc), dmg: e.st.dmg * kc }; e.hp = e.maxHp = e.st.hp;
         e.minion = true; e.ranged = true; e.cannon = true; e.bld = 2; e.side = 1; e.front = f; e.lane = li; e.wi = lane.length - 2; e.raid = true; e.respawn = Infinity; e.ai = minionAI; e.cool = 0.6; enemies.push(e); }
     }
     for (let j = 0; j < WAVE_MELEE + WAVE_RANGED; j++) {
@@ -271,7 +280,7 @@ function spawnWave(f) {
       // Ork-Seite (von der Halle aus, Weg rückwärts)
       if (!cityAlive(c) || j >= WAVE_MELEE && j - WAVE_MELEE >= orcN - Math.min(orcN, WAVE_MELEE) || j < WAVE_MELEE && j >= orcN) continue;
       const e = makeEnemy(ranged ? 'vspear' : 'vgrunt', lane[lane.length - 1][0] + off, lane[lane.length - 1][1] - (j - 2) * 4);
-      e.st = { ...e.st, hp: Math.round(e.st.hp * k0), dmg: e.st.dmg * k0 }; e.hp = e.maxHp = e.st.hp;
+      e.st = { ...e.st, hp: Math.round(e.st.hp * kc), dmg: e.st.dmg * kc }; e.hp = e.maxHp = e.st.hp;
       e.minion = true; e.ranged = ranged; e.side = 1; e.front = f; e.lane = li; e.wi = lane.length - 2; e.raid = true; e.respawn = Infinity; e.ai = minionAI; e.cool = j * 0.1;
       enemies.push(e);
     }
@@ -319,6 +328,7 @@ function endFront(f, win) {                                           // win: tr
   for (let i = enemies.length - 1; i >= 0; i--) if (enemies[i].front === f) enemies.splice(i, 1);
   for (let i = mins.length - 1; i >= 0; i--) if (mins[i].front === f) mins.splice(i, 1);
   fronts.splice(fronts.indexOf(f), 1);
+  if (!win && cityAlive(c) && c.lvl < CITY_MAX) cityLevel(c, 1);        // ST1: abgewehrt = die Stadt wird stärker
   if (f.perm) DP.t = win ? 120 : 300;                                 // nächste Stadt meldet sich nach 2 min, Frieden hält 5 min
   if (!fronts.length) fshots.length = 0;
   const txt = 'Dauer ' + (secs / 60 | 0) + ':' + String(secs % 60).padStart(2, '0') + ' · Kills ' + f.kills + ' · Gold +' + (win ? dg + 200 + 100 * c.zone : Math.max(0, dg)) + (win ? ' · Außenposten' : '');
@@ -379,7 +389,8 @@ onKill = function (e, src) {
 };
 HOOKS.update.push(dt => {
   // Städte neu aufbauen, gefallene Gegner-Helden zurückholen
-  if ((postT -= dt) <= 0) { postT = POST_EVERY; gold += POST_GOLD * cities.filter(c => c.own).length; }
+  if ((postT -= dt) <= 0) { postT = POST_EVERY; for (const c of cities) if (c.own) gold += POST_GOLD * postGold(c); }
+  for (const c of cities) if (!c.own && cityAlive(c) && (c.growT = (c.growT || CITY_GROW) - dt) <= 0) { c.growT = CITY_GROW; if (c.lvl < CITY_MAX) cityLevel(c, 1); }
   for (const c of cities) {
     if (c.own) continue;
     if (c.dead > 0) { if ((c.dead -= dt) <= 0) { buildCity(c); saveCities(); } continue; }
@@ -569,9 +580,11 @@ HOOKS.cmd.unshift((wx, wy) => {
 HOOKS.left.unshift((wx, wy) => { if (heroView() || (pick && pick.units)) return false; const c = cityAt(wx, wy); if (!c) return false; pick = { city: c }; return true; });
 const _panelB = panelSpec;
 panelSpec = function () {
-  if (pick && pick.shop) { const h = pick.shop;
+  if (pick && pick.shop) { const h = pick.shop, sp = shopPost(), pc = sp && (sp.city || (sp.post ? sp : null));
     return { title: 'Laden · Gold ' + Math.floor(gold), text: 'Für ' + (h.name || 'den gewählten Helden') + ' · bleibt dauerhaft',
       btns: [...Object.keys(LADEN).map(k => ({ label: LADEN[k][2], sub: h.shop[k] >= LADEN_MAX ? 'voll' : shopCost(h.shop[k]) + ' Gold · ' + h.shop[k] + '/' + LADEN_MAX, ok: h.shop[k] < LADEN_MAX && gold >= shopCost(h.shop[k]), fn: () => shopBuy(h, k) })),
+        ...(pc && pc.own ? [{ label: '▲ ' + pc.name + ' ausbauen', sub: pc.lvl >= CITY_MAX ? 'Stufe ' + CITY_MAX + ' (voll)' : 'Stufe ' + pc.lvl + ' → ' + (pc.lvl + 1) + ' · ' + cityUp(pc) + ' Gold', ok: pc.lvl < CITY_MAX && gold >= cityUp(pc),
+          fn: () => { gold -= cityUp(pc); cityLevel(pc, 1); sfx('win'); floats.push({ x: pc.post.x, y: pc.post.y, h: 40, t: 1.6, txt: pc.name + ' Stufe ' + pc.lvl, c: 13 }); saveCities(); } }] : []),
         { label: '✕', ok: true, fn: () => { pick = null; } }] }; }
   if (!pick || !pick.city) return _panelB();
   const c = pick.city, f = frontOf(c), alive = cityAlive(c), tw = c.towers.filter(t => t.hp > 0 && foeStructs.includes(t)).length;
@@ -617,12 +630,13 @@ drawMinimap = function () {
 };
 // ---------- Speichern ----------
 const CITYSAVE = 'fantasy-city-1';
-function saveCities() { try { localStorage.setItem(CITYSAVE, JSON.stringify({ v: 1, dead: cities.map(c => Math.round(c.dead)), own: cities.map(c => c.own ? 1 : 0) })); } catch (e) {} }
+function saveCities() { try { localStorage.setItem(CITYSAVE, JSON.stringify({ v: 1, dead: cities.map(c => Math.round(c.dead)), own: cities.map(c => c.own ? 1 : 0), lvl: cities.map(c => c.lvl) })); } catch (e) {} }
 window.addEventListener('pagehide', () => saveCities());
 (function loadCities() {
   let d = null;
   try { d = JSON.parse(localStorage.getItem(CITYSAVE)); } catch (e) {}
   cities.forEach((c, i) => {
+    if (d && d.v === 1 && d.lvl && +d.lvl[i] > 0) c.lvl = Math.min(CITY_MAX, +d.lvl[i]);
     const dead = d && d.v === 1 ? +d.dead[i] || 0 : 0;
     if (d && d.v === 1 && d.own && d.own[i] && c.spot) {               // NT5: eingenommen bleibt eingenommen
       if (c.fort) for (const b of foeStructs.filter(b => b.type === 'ohall' || b.type === 'obarr')) { occupy(b, false); foeStructs.splice(foeStructs.indexOf(b), 1); }

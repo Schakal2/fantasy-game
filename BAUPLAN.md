@@ -1349,6 +1349,19 @@ Als Spieler will ich auf der Minikarte sehen, wo die Wellen stehen und wo gekäm
   - Wildtiere sind nur noch kleine dunkle Punkte, damit der Krieg lesbar bleibt.
   - Die Wege des Kriegs sind als helle Linien zu sehen (aus LW1).
 
+### ST1 Stadt-Stufen bis 200
+Als Spieler will ich, dass Städte Stufen von 1 bis 200 haben, damit es ein langes Ziel gibt: fremde Städte werden stärker, eigene baue ich aus.
+- Status: OK (automatisch) (v0.100)
+- Prüfpunkte:
+  - Jede Stadt zeigt eine feste Stufe (Start: Grünzahn 5, Moorfang 8, Felsenschlund 12, Gor 15), höchstens 200.
+  - Ork-Städte sind so stark wie ihre Stufe (Häuptlinge, Vasallen, Türme), nicht mehr so stark wie der Held.
+  - Ork-Städte steigen alle 10 min um 1 Stufe und um 1 nach jedem Krieg, den sie überstehen (Frieden oder Niederlage).
+  - Eine eingenommene Stadt behält ihre Stufe. Im Laden am Außenposten: „▲ Stadt ausbauen“ für 40 + 10 × Stufe Gold.
+  - Eigene Stadt: Gold je 3 s = 1 + Stufe/10 (abgerundet); Vasallen aus dieser Stadt +1 % Stärke je Stufe.
+  - Stufen bleiben nach dem Neuladen.
+- Gemessen: nach 10 min 5/8/12/15 → 6/9/13/16; Häuptling 310 → 340 Leben, Turm 1200 → 1258; Außenposten Stufe 21 bringt 30 Gold in 30 s.
+- Annahme (von mir, bitte bestätigen): „200 Level bei Städten“ heißt Stadt-Stufen. Die Helden bleiben bei höchstens Stufe 15.
+
 ### SP1 Stadtboden: gepflasterter Platz mit leuchtenden Rinnen
 Als Spieler will ich, dass Dorf und Städte einen eigenen Boden haben, damit sie sich wie eine Basis anfühlen und man sie von weitem erkennt.
 - Status: OK (automatisch) (v0.99)
