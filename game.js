@@ -1,7 +1,7 @@
 // Fantasy – Stufe 1. Reines JS + Canvas, kein Build.
 'use strict';
 
-const VERSION = 'v0.98';
+const VERSION = 'v0.99';
 
 // DawnBringer 16 (freie Palette). Index -> Farbe.
 const PAL = ['#140c1c', '#442434', '#30346d', '#4e4a4e', '#854c30', '#346524', '#d04648', '#757161',
@@ -62,6 +62,7 @@ const FLOOR = [GRASS, SWAMP, MOUNT, WASTE];      // Boden je Gebiet
 const map = new Uint8Array(MW * MH);
 // ---------- GT3: Wald gibt die Struktur vor (Prinzipien wie in Warcraft 3) ----------
 // Wege verbinden Lager, Lichtungen, Furten und Pässe; daneben dichte Waldwände; Gegnerlager in Lichtungen abseits der Wege.
+const PAVE = new Uint8Array(MW * MH);         // SP1: Stadtpflaster (nur Bodenbild): 1 = eigener Platz, 2 = Ork-Platz
 const ROAD = new Uint8Array(MW * MH);         // Weg (Bodenbild + Minikarte); die Kachel bleibt Boden
 const DEEP = new Uint8Array(MW * MH);         // tiefer Wald: Baum mit 8 Baum-Nachbarn = nicht begehbar (Holz gibt es am Waldrand)
 const CLEARINGS = [];                         // Lichtungen {x, y, r, z} in Kacheln – Plätze für Gegnerlager

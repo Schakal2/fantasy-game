@@ -580,3 +580,10 @@ Story FA1 · v0.98
 1. Spiel öffnen: Gras ist olivgrün, Erde braun, Bäume dunkler, die Bildränder leicht dunkler.
 2. Menü (Zahnrad) → „Farbabgleich: an (ausschalten)“: das alte, buntere Bild erscheint. Wieder einschalten.
 3. Figuren und Lebensbalken heben sich klarer vom Boden ab als vorher.
+
+## TP47 – Stadtboden und ruhiger Boden (ca. 5 Min)
+Story SP1, BR1 · v0.99
+1. Im Dorf: um das Haupthaus liegen helle Steinplatten mit blau leuchtenden Linien, die langsam pulsieren.
+2. Zu einer Ork-Stadt laufen: dunkler Steinboden mit roten Linien, auch unter den Türmen.
+3. Eine Stadt einnehmen: nach kurzer Zeit wird ihr Boden hell mit blauen Linien.
+4. Auf einem Weg stehen: nur noch wenige Steine, der Rand zum Gras ist weich.

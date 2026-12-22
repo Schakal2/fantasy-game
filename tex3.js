@@ -33,6 +33,8 @@ const TER_FN = [
   (x, y) => { const n = tfbm(x, y, 4, 4, 19), r = ridge(x, y, 6, 20); return mixc(mixc([150, 98, 68], [188, 136, 96], n), [92, 56, 40], r > 0.93 ? 0.85 : 0); },                                             // Ödland mit Rissen
   (x, y) => { const n = tfbm(x, y, 8, 4, 41), s = vnoise(x * 40, y * 40, 40, 42), g = hashT(x * TEX_N | 0, y * TEX_N | 0, 43);   // 10: Weg (GT3) – festgetretene Erde, Kiesel, Fahrspuren
     let c = mixc([112, 86, 58], [146, 116, 80], n); if (s > 0.74) c = mixc(c, [168, 152, 124], 0.6); if (g > 0.93) c = mixc(c, [70, 54, 38], 0.6); return c; },
+  (x, y) => { const k = cellT(x, y, 3, 211), e = k[1]; if (e < 0.03) return [52, 48, 44]; const n = tfbm(x, y, 4, 3, 212); return mixc([128, 120, 104], [156, 148, 128], n); },   // 11: Pflaster eigener Platz (SP1)
+  (x, y) => { const k = cellT(x, y, 3, 221), e = k[1]; if (e < 0.03) return [14, 10, 10]; const n = tfbm(x, y, 4, 3, 222); return mixc([50, 44, 46], [74, 64, 64], n); },          // 12: Pflaster Ork-Platz
 ];
 // CT2: gemalt wirkende Böden (nur bei CODETEX): wenige feste Töne, klare Flecken, Büschel und Steine statt Rauschen. Gleiche Ebenen wie TER_FN.
 // Büschel/Tupfer: Zellen (p je Kachel); +1 = heller Pinselstrich (Fächer nach oben), −1 = Schatten darunter, 0 = nichts. dens = Anteil der Zellen.
@@ -53,7 +55,7 @@ const plate3 = (x, y, f, s, a, b, c) => { const n = tfbm(x, y, f, 2, s); return 
 const TER_FN2 = [
   (x, y) => { let c = plate3(x, y, 3, 101, [34, 74, 30], [44, 90, 32], [56, 106, 36]);                                      // Gras
     const k = cellT(x, y, 4, 105); if (k[2] > 0.8 && k[0] < 0.36) c = [30, 66, 28];
-    const d = dab(x, y, 8, 102, 0.42); if (d === 2) c = [118, 164, 54]; else if (d === 1) c = [78, 132, 42]; else if (d < 0) c = [28, 62, 28];
+    const d = dab(x, y, 8, 102, 0.3); if (d === 2) c = [96, 146, 48]; else if (d === 1) c = [70, 122, 40]; else if (d < 0) c = [32, 70, 30];   // BR1: weniger und blassere Büschel
     return c; },
   (x, y) => { let c = plate3(x, y, 3, 111, [24, 44, 24], [32, 56, 28], [42, 66, 30]);                                       // Waldboden: dunkel, Laub, Moos
     const k = cellT(x, y, 7, 112); if (k[2] > 0.6 && k[0] < 0.36) c = k[4] < -0.1 ? [104, 78, 40] : [72, 52, 30];
@@ -90,8 +92,20 @@ const TER_FN2 = [
     const k = cellT(x + (vnoise(x * 5, y * 5, 5, 192) - 0.5) * 0.07, y, 4, 193); if (k[1] < 0.04) c = [58, 30, 26]; else if (k[1] < 0.1) c = (-k[3] - k[4]) > 0 ? [204, 140, 92] : [100, 56, 40];
     return c; },
   (x, y) => { let c = plate3(x, y, 3, 201, [98, 74, 48], [114, 88, 56], [130, 102, 66]);                                    // 10: Weg – Erde mit eingetretenen Steinen
-    const st = stone(x, y, 6, 202, 0.3); if (st && st[2] < 0.2) c = st[0] ? [50, 36, 26] : st[1] > 0 ? [190, 176, 146] : st[1] < 0 ? [104, 92, 74] : [150, 136, 110];
-    else { const k = cellT(x, y, 11, 203); if (k[2] > 0.8 && k[0] < 0.2) c = [74, 54, 36]; }
+    const st = stone(x, y, 4, 202, 0.3); if (st && st[2] < 0.09) c = st[0] ? [70, 52, 36] : st[1] > 0 ? [158, 144, 118] : st[1] < 0 ? [102, 88, 68] : [136, 122, 98];   // BR1: wenige, größere, blassere Steine
+    else { const k = cellT(x, y, 7, 203); if (k[2] > 0.88 && k[0] < 0.2) c = [88, 66, 44]; }
+    return c; },
+  (x, y) => { const k = cellT(x + (vnoise(x * 4, y * 4, 4, 213) - 0.5) * 0.05, y, 3, 211), e = k[1];                              // 11: Pflaster eigener Platz (SP1) – große helle Platten, wenig Fuge
+    if (e < 0.022) return [58, 52, 46];
+    let c = pick3(k[2], [132, 124, 108], [146, 138, 120], [120, 114, 102]);
+    if (e < 0.075) c = (-k[3] - k[4]) > 0 ? [176, 168, 148] : [98, 92, 82];                                                      // Lichtkante oben links, Schatten unten rechts
+    else if (tfbm(x, y, 5, 2, 214) > 0.66) c = [112, 116, 98];                                                                   // etwas Moos auf der Fläche
+    return c; },
+  (x, y) => { const k = cellT(x + (vnoise(x * 4, y * 4, 4, 223) - 0.5) * 0.07, y, 3, 221), e = k[1];                              // 12: Pflaster Ork-Platz – dunkler Basalt, breite schwarze Fugen
+    if (e < 0.035) return [12, 8, 8];
+    let c = pick3(k[2], [56, 48, 50], [68, 58, 58], [46, 40, 44]);
+    if (e < 0.09) c = (-k[3] - k[4]) > 0 ? [104, 88, 80] : [30, 24, 26];
+    else if (tfbm(x, y, 5, 2, 224) > 0.68) c = [74, 46, 40];                                                                     // Rost/Asche
     return c; },
 ];
 // Muster für Gegenstände: Grauwert 0..1 (0,5 = Farbe unverändert).

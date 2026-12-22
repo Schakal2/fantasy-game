@@ -582,6 +582,26 @@ panelSpec = function () {
            { label: '✕', ok: true, fn: () => { pick = null; } }] };
 };
 
+// ---------- SP1: Stadtboden – gepflasterter Platz um Halle, Außenposten und Ork-Städte (nur Bodenbild) ----------
+const PLAZA = { own: 8, post: 7, city: 10, fort: 12, tower: 2.2 };
+function pavePlaza(cx, cy, R, kind) {                                 // Mitte in Kacheln; Rand leicht ausgefranst, nur auf Boden und unter Gebäuden
+  const q = typeof mmImg !== 'undefined' ? mmImg.getContext('2d') : null; if (q) q.fillStyle = kind === 1 ? '#a39c8a' : '#4c4246';
+  for (let ty = Math.max(0, Math.floor(cy - R - 1)); ty <= Math.min(MH - 1, Math.ceil(cy + R + 1)); ty++) for (let tx = Math.max(0, Math.floor(cx - R - 1)); tx <= Math.min(MW - 1, Math.ceil(cx + R + 1)); tx++) {
+    const i = ty * MW + tx, t = map[i]; if (!(FLOOR.includes(t) || t === BUILD)) continue;
+    const n = ((tx * 73856093 ^ ty * 19349663) >>> 0) % 100 / 100;
+    if (Math.hypot(tx + 0.5 - cx, ty + 0.5 - cy) + n * 1.6 > R) continue;
+    PAVE[i] = kind; if (q && t !== BUILD) q.fillRect(tx, ty, 1, 1);
+  }
+}
+let paveT = 0;
+HOOKS.update.push(dt => {
+  if ((paveT -= dt) > 0) return; paveT = 1.5;
+  for (const b of structures) if (!b.paved && b.built >= 1) { b.paved = true;
+    if (b.type === 'hall') pavePlaza(b.tx + b.w / 2, b.ty + b.h / 2, PLAZA.own, 1); else if (b.type === 'tower') pavePlaza(b.tx + b.w / 2, b.ty + b.h / 2, PLAZA.tower, 1); }
+  for (const c of cities) { if (!c.spot) continue; const k = c.own ? 1 : 2; if (c.paveK === k) continue; if (k === 2 && !c.hall && !c.fort) continue; c.paveK = k;
+    pavePlaza(c.spot[0] + 1, c.spot[1] + 1, c.own ? PLAZA.post : c.fort ? PLAZA.fort : PLAZA.city, k);
+    for (const b of c.towers || []) if (b && b.tx != null) pavePlaza(b.tx + b.w / 2, b.ty + b.h / 2, PLAZA.tower, k); }
+});
 // ---------- MK1: die Partie auf der Minikarte (eigene Vasallen, Außenposten, wo gerade gekämpft wird) ----------
 const _drawMinimapB = drawMinimap;
 drawMinimap = function () {

@@ -1349,6 +1349,25 @@ Als Spieler will ich auf der Minikarte sehen, wo die Wellen stehen und wo gekäm
   - Wildtiere sind nur noch kleine dunkle Punkte, damit der Krieg lesbar bleibt.
   - Die Wege des Kriegs sind als helle Linien zu sehen (aus LW1).
 
+### SP1 Stadtboden: gepflasterter Platz mit leuchtenden Rinnen
+Als Spieler will ich, dass Dorf und Städte einen eigenen Boden haben, damit sie sich wie eine Basis anfühlen und man sie von weitem erkennt.
+- Status: OK (automatisch) (v0.99)
+- Prüfpunkte:
+  - Um das Haupthaus liegt ein Platz aus hellen Steinplatten (8 Kacheln Radius), darin ein Rautennetz aus blau leuchtenden Rinnen mit Knoten; das Leuchten pulsiert langsam.
+  - Ork-Städte haben dunklen Basalt mit rot leuchtenden Rinnen (10 Kacheln, Festung Gor 12), ihre Türme stehen auf kleinen Platten.
+  - Eine eingenommene Stadt wechselt auf den eigenen Boden (hell, blau). Eigene Türme bekommen eine kleine Platte.
+  - Der Platz steht auch auf der Minikarte. Er ändert nur das Bild: Laufen und Bauen sind wie vorher.
+- Entscheidung (von mir): Eigenes Muster (Rautennetz), kein Nachbau einer LoL-Basis.
+
+### BR1 Ruhigerer Boden
+Als Spieler will ich einen ruhigeren Boden, damit Figuren und Kampf besser zu lesen sind.
+- Status: OK (automatisch) (v0.99)
+- Prüfpunkte:
+  - Wege: wenige, größere, blassere Steine statt vieler heller Steinchen.
+  - Gras: weniger und blassere Büschel.
+  - Übergang Gras/Erde weicher, die dunkle Kante am Weg schwächer.
+- Gemessen: Unruhe im Kleinen 2,7 → 2,4 (LoL 1,7).
+
 ### FA1 Farbabgleich nach Messung an LoL-Bildern
 Als Spieler will ich ein ruhigeres, stimmigeres Bild, damit Figuren und Kampf sich vom Boden abheben wie in LoL.
 - Status: OK (automatisch) (v0.98)

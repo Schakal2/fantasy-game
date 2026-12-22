@@ -73,7 +73,7 @@ function initGL3(canvas) {
   const TX = makeTextures();
   // GT3: Bodenkarte für den Shader = Kachelart, Wege auf Boden als eigene Schicht 10 (Erde).
   const RMAP = new Uint8Array(MW * MH), FL = new Uint8Array(16); for (const f of FLOOR) FL[f] = 1;
-  const syncMap = () => { for (let i = 0; i < MW * MH; i++) { const t = map[i]; RMAP[i] = ROAD[i] && FL[t] ? 10 : t; } mapTex.needsUpdate = true; };
+  const syncMap = () => { for (let i = 0; i < MW * MH; i++) { const t = map[i]; RMAP[i] = PAVE[i] && (FL[t] || t === 7) ? 10 + PAVE[i] : ROAD[i] && FL[t] ? 10 : t; } mapTex.needsUpdate = true; };
   const mapTex = new THREE.DataTexture(RMAP, MW, MH, THREE.RedFormat, THREE.UnsignedByteType);
   mapTex.magFilter = mapTex.minFilter = THREE.NearestFilter; mapTex.generateMipmaps = false; syncMap();
   buildHeights();
@@ -121,11 +121,11 @@ function initGL3(canvas) {
       { float e = 8.0, hc = hgt(position.xz), a = hgt(position.xz + vec2(e, 0.0)), b = hgt(position.xz - vec2(e, 0.0)), c = hgt(position.xz + vec2(0.0, e)), d = hgt(position.xz - vec2(0.0, e));
         objectNormal = normalize(vec3(b - a, 2.0 * e, d - c)); vSl = 1.0 - objectNormal.y; vHh = hc;
         float e2 = 20.0; vCv = hgt(position.xz + vec2(e2, 0.0)) + hgt(position.xz - vec2(e2, 0.0)) + hgt(position.xz + vec2(0.0, e2)) + hgt(position.xz - vec2(0.0, e2)) - 4.0 * hc; }`);
-    sh.fragmentShader = 'uniform sampler2DArray uTer; uniform sampler2DArray uDet; varying vec3 vWp; varying float vSl; varying float vHh; varying float vCv;\n' + GLSL_TILE + sh.fragmentShader.replace('#include <color_fragment>',
+    sh.fragmentShader = 'uniform sampler2DArray uTer; uniform sampler2DArray uDet; uniform float uT; varying vec3 vWp; varying float vSl; varying float vHh; varying float vCv;\n' + GLSL_TILE + sh.fragmentShader.replace('#include <color_fragment>',
       `vec2 p = vWp.xz / 16.0;
       if (tileAt(ivec2(floor(p))) == 2) discard;
       float nz = texture(uDet, vec3(vWp.xz / 90.0, 7.0)).r - 0.5 + (texture(uDet, vec3(vWp.xz / 23.0, 6.0)).r - 0.5) * 0.6;
-      vec2 q = p - 0.5 + nz * 0.9; ivec2 i = ivec2(floor(q)); vec2 f = smoothstep(${CT ? '0.36, 0.64' : '0.25, 0.75'}, fract(q)); vec2 uv = vWp.xz / 32.0;
+      vec2 q = p - 0.5 + nz * 0.9; ivec2 i = ivec2(floor(q)); vec2 f = smoothstep(${CT ? (GR ? '0.26, 0.74' : '0.36, 0.64') : '0.25, 0.75'}, fract(q)); vec2 uv = vWp.xz / 32.0;
       int t00 = tileAt(i), t10 = tileAt(i + ivec2(1, 0)), t01 = tileAt(i + ivec2(0, 1)), t11 = tileAt(i + ivec2(1, 1));
       vec3 tc;
       if (t00 == t10 && t00 == t01 && t00 == t11) { tc = texture(uTer, vec3(uv, float(t00))${G_TB}).rgb;   // meist: alle gleich, nur einmal lesen
@@ -134,14 +134,22 @@ function initGL3(canvas) {
       else tc = mix(mix(texture(uTer, vec3(uv, float(t00))${G_TB}).rgb, texture(uTer, vec3(uv, float(t10))${G_TB}).rgb, f.x),
                     mix(texture(uTer, vec3(uv, float(t01))${G_TB}).rgb, texture(uTer, vec3(uv, float(t11))${G_TB}).rgb, f.x), f.y);
       ${CT ? `{ float rd = mix(mix(float(t00 == 10), float(t10 == 10), f.x), mix(float(t01 == 10), float(t11 == 10), f.x), f.y);   // CT2: Wege mit dunkler, gemalter Kante
-        float ed = 4.0 * rd * (1.0 - rd); tc *= 1.0 - 0.5 * ed * ed; }` : ''}
+        float ed = 4.0 * rd * (1.0 - rd); tc *= 1.0 - ${GR ? '0.3' : '0.5'} * ed * ed; }` : ''}
+      float gEm = 0.0; vec3 gCol = vec3(0.0);                                                              // SP1: Stadtpflaster – leuchtende Rinnen im Rautennetz (blau = eigen, rot = Ork)
+      { float po = mix(mix(float(t00 == 11), float(t10 == 11), f.x), mix(float(t01 == 11), float(t11 == 11), f.x), f.y);
+        float pk = mix(mix(float(t00 == 12), float(t10 == 12), f.x), mix(float(t01 == 12), float(t11 == 12), f.x), f.y), pw = max(po, pk);
+        if (pw > 0.5) { vec2 r = vec2(vWp.x + vWp.z, vWp.x - vWp.z) / 136.0; vec2 gd = abs(fract(r) - 0.5); float d = min(gd.x, gd.y);
+          float ln = smoothstep(0.0085, 0.0035, d), gr = smoothstep(0.022, 0.011, d) * (1.0 - ln), nd = smoothstep(0.05, 0.036, max(gd.x, gd.y)) * (1.0 - smoothstep(0.03, 0.018, max(gd.x, gd.y)) * 0.6);
+          tc *= 1.0 - 0.55 * gr; tc = mix(tc, tc * 0.45, max(ln, nd));
+          gCol = po > pk ? vec3(0.16, 0.62, 1.0) : vec3(1.0, 0.24, 0.05);
+          gEm = (ln * 0.6 + nd * 0.8) * (0.75 + 0.25 * sin(uT * 1.7 + r.x * 6.0 + r.y * 4.0)) * smoothstep(0.5, 0.9, pw); } }
       diffuseColor.rgb = tc * (0.9 + 0.45 * (texture(uDet, vec3(vWp.xz / 211.0, 7.0)).r - 0.5) * 2.0 + nz * 0.25);   // großflächige Helligkeit gegen sichtbare Wiederholung
       { float st = smoothstep(0.02, 0.09, vSl + nz * 0.012);                                      // GT1: Hänge sind dunkler Fels mit Schichten, so liest man die Stufen
         float band = 0.75 + 0.5 * texture(uDet, vec3(vWp.x / 37.0 + vWp.z / 53.0, vHh / 9.0, 6.0)).r;   // waagrechte Gesteinsschichten (nach Höhe)
         diffuseColor.rgb *= 0.84 + 0.34 * vHh / ${HG_MAX}.0;
         diffuseColor.rgb *= 1.0 - clamp(vCv * 0.055, -0.3, 0.42);                                    // Fuß des Hangs dunkel, Oberkante hell                                         // oben heller, unten am Wasser satter
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.075, 0.058, 0.043) * band * (0.7 + 0.8 * texture(uDet, vec3(vWp.xz / 19.0, 7.0)).r), st * 0.9); }
-      ${G_TER}`);
+      ${G_TER}`).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += gCol * gEm;');
   });
   // Wasser: Wellen (bewegte Normale), Glanz der Sonne, Himmelsfarbe in den Wellen, Schaum am Ufer.
   const waterMat = hook(new THREE.MeshPhongMaterial({ color: 0x1a4a88, specular: 0x5a7896, shininess: 90 }), 'water', sh => {
