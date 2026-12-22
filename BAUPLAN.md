@@ -1349,6 +1349,16 @@ Als Spieler will ich auf der Minikarte sehen, wo die Wellen stehen und wo gekäm
   - Wildtiere sind nur noch kleine dunkle Punkte, damit der Krieg lesbar bleibt.
   - Die Wege des Kriegs sind als helle Linien zu sehen (aus LW1).
 
+### WA1 Wasser mit flachem Ufer, Tiefe und Schaum
+Als Spieler will ich, dass Seen und Flüsse wie Wasser aussehen, damit die Welt nicht nach Kacheln aussieht.
+- Status: OK (automatisch) (v0.101)
+- Prüfpunkte:
+  - Die Uferlinie ist rund, nicht mehr eckig. Die braunen senkrechten Kanten sind weg.
+  - Der Grund fällt vom Ufer flach ab (Sand), das Wasser ist am Rand durchsichtig türkis und wird zur Mitte tiefblau.
+  - Am Ufer liegt ein heller Schaumsaum, eine Welle läuft aufs Ufer zu; im flachen Wasser flimmert ein Lichtnetz.
+  - Furten bleiben trocken und begehbar. Laufen ist unverändert.
+- Technik: Die Höhenkarte reicht jetzt bis 12 unter null; die Wassertiefe kommt je Bildpunkt aus der Höhenkarte.
+
 ### ST1 Stadt-Stufen bis 200
 Als Spieler will ich, dass Städte Stufen von 1 bis 200 haben, damit es ein langes Ziel gibt: fremde Städte werden stärker, eigene baue ich aus.
 - Status: OK (automatisch) (v0.100)

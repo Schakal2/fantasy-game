@@ -595,3 +595,9 @@ Story ST1 · v0.100
 3. Krieg erklären und Frieden schließen: Stufe +1.
 4. Stadt einnehmen, am Außenposten den Laden öffnen: Knopf „▲ … ausbauen“ mit Preis. Kaufen: Stufe steigt, Gold sinkt.
 5. Seite neu laden: Stufen sind noch da.
+
+## TP49 – Wasser (ca. 3 Min)
+Story WA1 · v0.101
+1. An einen See laufen: runde Uferlinie, Sand am Rand, außen türkis, innen dunkelblau.
+2. Am Ufer bewegt sich heller Schaum.
+3. Über eine Furt laufen: der Held läuft auf Kieseln, nicht im Wasser.

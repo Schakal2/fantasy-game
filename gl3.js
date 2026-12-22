@@ -11,7 +11,8 @@ function hAt(x, z) {
   const fx = Math.max(0, Math.min(MW - 1.001, x / T - 0.5)), fz = Math.max(0, Math.min(MH - 1.001, z / T - 0.5)), i = fx | 0, j = fz | 0, u = fx - i, v = fz - j, k = j * MW + i;
   return (HG[k] * (1 - u) + HG[k + 1] * u) * (1 - v) + (HG[k + MW] * (1 - u) + HG[k + MW + 1] * u) * v;
 }
-function hgSync(k0, k1) { for (let k = k0; k < k1; k++) HG_T[k] = Math.max(0, Math.min(255, Math.round(HG[k] / HG_MAX * 255))); if (HG_TEX) HG_TEX.needsUpdate = true; }
+const HG_LOW = 12, WATER_Y = -1.3;                       // WA1: Seegrund bis 12 unter null, Wasserspiegel knapp unter dem Ufer
+function hgSync(k0, k1) { for (let k = k0; k < k1; k++) HG_T[k] = Math.max(0, Math.min(255, Math.round((HG[k] + HG_LOW) / (HG_MAX + HG_LOW) * 255))); if (HG_TEX) HG_TEX.needsUpdate = true; }
 function buildHeights() {
   const N = MW * MH, h = new Float32Array(N), dw = new Float32Array(N).fill(99);
   // Abstand zum Wasser (in Kacheln), zwei Durchläufe
@@ -31,7 +32,16 @@ function buildHeights() {
   }
   for (let pass = 0; pass < 2; pass++) { const o = h.slice();           // zweimal glätten
     for (let y = 1; y < MH - 1; y++) for (let x = 1; x < MW - 1; x++) { const i = y * MW + x; h[i] = (o[i] * 4 + (o[i - 1] + o[i + 1] + o[i - MW] + o[i + MW]) * 2 + o[i - MW - 1] + o[i - MW + 1] + o[i + MW - 1] + o[i + MW + 1]) / 16; } }
-  for (let i = 0; i < N; i++) if (dw[i] === 0) h[i] = 0;
+  { const dl = new Float32Array(N).fill(99);                           // WA1: Abstand zum Land → der Grund fällt vom Ufer weg ab (flaches Ufer statt Kante)
+    for (let i = 0; i < N; i++) if (map[i] !== WATER) dl[i] = 0;
+    const rl = (i, x, y, dx, dy, c) => { const a = x + dx, b = y + dy; if (a >= 0 && b >= 0 && a < MW && b < MH && dl[b * MW + a] + c < dl[i]) dl[i] = dl[b * MW + a] + c; };
+    for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { const i = y * MW + x; rl(i, x, y, -1, 0, 1); rl(i, x, y, 0, -1, 1); rl(i, x, y, -1, -1, 1.4); rl(i, x, y, 1, -1, 1.4); }
+    for (let y = MH - 1; y >= 0; y--) for (let x = MW - 1; x >= 0; x--) { const i = y * MW + x; rl(i, x, y, 1, 0, 1); rl(i, x, y, 0, 1, 1); rl(i, x, y, 1, 1, 1.4); rl(i, x, y, -1, 1, 1.4); }
+    for (let i = 0; i < N; i++) if (dw[i] === 0) h[i] = -Math.min(HG_LOW - 1, 2.2 + 2.6 * Math.min(dl[i], 9));
+    const o = h.slice();                                                // Uferlinie runden: nur am Wasser noch einmal glätten
+    for (let y = 1; y < MH - 1; y++) for (let x = 1; x < MW - 1; x++) { const i = y * MW + x; if (dw[i] > 1.5 && dl[i] > 1.5) continue; if (map[i] === FORD) continue;
+      h[i] = (o[i] * 4 + (o[i - 1] + o[i + 1] + o[i - MW] + o[i + MW]) * 2 + o[i - MW - 1] + o[i - MW + 1] + o[i + MW - 1] + o[i + MW + 1]) / 16; }
+    for (let i = 0; i < N; i++) if (map[i] !== WATER && h[i] < 0.4) h[i] = 0.4; }   // Land bleibt trocken
   HG = h; HG_T = new Uint8Array(N); hgSync(0, N);
 }
 function flatAt(x, z, r) {                              // Bauplatz einebnen: innen die Höhe der Mitte, außen 3 Kacheln Übergang
@@ -80,7 +90,7 @@ function initGL3(canvas) {
   HG_TEX = new THREE.DataTexture(HG_T, MW, MH, THREE.RedFormat, THREE.UnsignedByteType);
   HG_TEX.magFilter = HG_TEX.minFilter = THREE.LinearFilter; HG_TEX.generateMipmaps = false; HG_TEX.needsUpdate = true;
   const UNI = { uT: { value: 0 }, uDet: { value: TX.det }, uTer: { value: TX.ter }, uMap: { value: mapTex }, uMS: { value: new THREE.Vector2(MW, MH) }, uH: { value: HG_TEX } };
-  const GLSL_H = `uniform sampler2D uH; uniform vec2 uMS;\n float hgt(vec2 p) { return texture(uH, p / (uMS * 16.0)).r * ${HG_MAX}.0; }\n`;   // GT1: Höhe aus der Höhenkarte (im Eckpunkt-Shader)
+  const GLSL_H = `uniform sampler2D uH; uniform vec2 uMS;\n float hgt(vec2 p) { return texture(uH, p / (uMS * 16.0)).r * ${HG_MAX + HG_LOW}.0 - ${HG_LOW}.0; }\n`;   // GT1: Höhe aus der Höhenkarte (im Eckpunkt-Shader)
   const H_OBJ = ' transformed.y += hgt(position.xz);', H_INST = '\n#ifdef USE_INSTANCING\n transformed += inverse(mat3(instanceMatrix)) * vec3(0.0, hgt(instanceMatrix[3].xz), 0.0);\n#endif\n';
   const depthMat = inst => { const d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });   // Schatten werfen von der richtigen Höhe
     d.onBeforeCompile = sh => { sh.uniforms.uH = UNI.uH; sh.uniforms.uMS = UNI.uMS; sh.vertexShader = GLSL_H + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n' + (inst ? H_INST : H_OBJ)); };
@@ -123,7 +133,6 @@ function initGL3(canvas) {
         float e2 = 20.0; vCv = hgt(position.xz + vec2(e2, 0.0)) + hgt(position.xz - vec2(e2, 0.0)) + hgt(position.xz + vec2(0.0, e2)) + hgt(position.xz - vec2(0.0, e2)) - 4.0 * hc; }`);
     sh.fragmentShader = 'uniform sampler2DArray uTer; uniform sampler2DArray uDet; uniform float uT; varying vec3 vWp; varying float vSl; varying float vHh; varying float vCv;\n' + GLSL_TILE + sh.fragmentShader.replace('#include <color_fragment>',
       `vec2 p = vWp.xz / 16.0;
-      if (tileAt(ivec2(floor(p))) == 2) discard;
       float nz = texture(uDet, vec3(vWp.xz / 90.0, 7.0)).r - 0.5 + (texture(uDet, vec3(vWp.xz / 23.0, 6.0)).r - 0.5) * 0.6;
       vec2 q = p - 0.5 + nz * 0.9; ivec2 i = ivec2(floor(q)); vec2 f = smoothstep(${CT ? (GR ? '0.26, 0.74' : '0.36, 0.64') : '0.25, 0.75'}, fract(q)); vec2 uv = vWp.xz / 32.0;
       int t00 = tileAt(i), t10 = tileAt(i + ivec2(1, 0)), t01 = tileAt(i + ivec2(0, 1)), t11 = tileAt(i + ivec2(1, 1));
@@ -149,25 +158,33 @@ function initGL3(canvas) {
         diffuseColor.rgb *= 0.84 + 0.34 * vHh / ${HG_MAX}.0;
         diffuseColor.rgb *= 1.0 - clamp(vCv * 0.055, -0.3, 0.42);                                    // Fuß des Hangs dunkel, Oberkante hell                                         // oben heller, unten am Wasser satter
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.075, 0.058, 0.043) * band * (0.7 + 0.8 * texture(uDet, vec3(vWp.xz / 19.0, 7.0)).r), st * 0.9); }
+      { float dp = ${WATER_Y.toFixed(1)} - vHh; if (dp > 0.0) diffuseColor.rgb *= mix(vec3(1.0), vec3(0.42, 0.62, 0.66), smoothstep(0.0, 5.0, dp)); else diffuseColor.rgb *= 1.0 - 0.22 * smoothstep(1.6, 0.0, -dp); }   // WA1: nasser Rand, Grund schimmert grünlich
       ${G_TER}`).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += gCol * gEm;');
   });
   // Wasser: Wellen (bewegte Normale), Glanz der Sonne, Himmelsfarbe in den Wellen, Schaum am Ufer.
-  const waterMat = hook(new THREE.MeshPhongMaterial({ color: 0x1a4a88, specular: 0x5a7896, shininess: 90 }), 'water', sh => {
+  const waterMat = hook(new THREE.MeshPhongMaterial({ color: 0x1c5c8c, specular: 0x8aa6c0, shininess: 120, transparent: true, depthWrite: false }), 'water', sh => {   // WA1: durchsichtig, Tiefe aus der Höhenkarte
     sh.vertexShader = 'varying vec3 vWp;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vWp = position;');
-    sh.fragmentShader = 'uniform sampler2DArray uDet; uniform float uT; varying vec3 vWp;\n' + GLSL_TILE +
-      'float landAt(ivec2 i) { return tileAt(i) == 2 ? 0.0 : 1.0; }\n' + sh.fragmentShader.replace('#include <normal_fragment_begin>',
+    sh.fragmentShader = 'uniform sampler2DArray uDet; uniform float uT; varying vec3 vWp;\n' + GLSL_H + sh.fragmentShader.replace('#include <normal_fragment_begin>',
       `#include <normal_fragment_begin>
       { vec2 w = vWp.xz; float t = uT;
-        vec2 g = vec2(cos(w.x * 0.09 + t * 1.3) * 0.5 + cos(w.x * 0.05 - w.y * 0.07 + t * 0.9) * 0.6 + cos((w.x + w.y) * 0.21 + t * 2.1) * 0.25,
-                      cos(w.y * 0.08 + t * 1.1) * 0.5 + cos(w.y * 0.06 + w.x * 0.04 + t * 0.7) * 0.6 + cos((w.y - w.x) * 0.19 + t * 1.9) * 0.25);
-        vec3 nW = normalize(vec3(-g.x * 0.16, 1.0, -g.y * 0.16));
+        float dp = ${WATER_Y.toFixed(1)} - hgt(w);                                                     // Wassertiefe an dieser Stelle
+        if (w.x < 0.0 || w.y < 0.0 || w.x > uMS.x * 16.0 || w.y > uMS.y * 16.0) dp = 12.0;
+        if (dp < 0.0) discard;
+        float n1 = texture(uDet, vec3(w / 61.0 + vec2(t * 0.021, t * 0.013), 7.0)).r, n2 = texture(uDet, vec3(w / 37.0 - vec2(t * 0.017, -t * 0.024), 7.0)).r;
+        vec2 g = vec2(cos(w.x * 0.09 + t * 1.3 + n1 * 5.0) * 0.5 + cos(w.x * 0.05 - w.y * 0.07 + t * 0.9) * 0.6 + cos((w.x + w.y) * 0.21 + t * 2.1 + n2 * 4.0) * 0.3,
+                      cos(w.y * 0.08 + t * 1.1 + n2 * 5.0) * 0.5 + cos(w.y * 0.06 + w.x * 0.04 + t * 0.7) * 0.6 + cos((w.y - w.x) * 0.19 + t * 1.9 + n1 * 4.0) * 0.3);
+        float calm = smoothstep(0.0, 4.0, dp);
+        vec3 nW = normalize(vec3(-g.x * 0.2 * calm, 1.0, -g.y * 0.2 * calm));
         normal = normalize((viewMatrix * vec4(nW, 0.0)).xyz);
-        vec2 p = w / 16.0 - 0.5; ivec2 i = ivec2(floor(p)); vec2 f = fract(p);
-        float land = mix(mix(landAt(i), landAt(i + ivec2(1, 0)), f.x), mix(landAt(i + ivec2(0, 1)), landAt(i + ivec2(1, 1)), f.x), f.y);
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.36, 0.55, 0.72), clamp(0.05 + (1.0 - nW.y) * 5.0, 0.0, 0.3));
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.12, 0.36, 0.42), smoothstep(0.0, 0.35, land) * 0.45);
-        float fo = smoothstep(0.3, 0.5, land) * (0.55 + 0.45 * sin(t * 2.0 + (w.x + w.y) * 0.15 + texture(uDet, vec3(w / 40.0, 7.0)).r * 12.0));
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.92, 0.96, 1.0), clamp(fo, 0.0, 1.0) * 0.7); }`);
+        vec3 shallow = vec3(0.07, 0.40, 0.42), mid = vec3(0.035, 0.21, 0.38), deep = vec3(0.018, 0.08, 0.22);
+        vec3 col = mix(mix(shallow, mid, smoothstep(0.2, 2.4, dp)), deep, smoothstep(2.0, 7.0, dp));
+        col = mix(col, vec3(0.42, 0.62, 0.78), clamp((1.0 - nW.y) * 7.0, 0.0, 0.35));              // Himmel in den Wellenflanken
+        float ca = abs(n1 - n2); col += vec3(0.35, 0.5, 0.42) * smoothstep(0.05, 0.0, ca) * smoothstep(5.0, 0.6, dp) * 0.3;   // Lichtnetz im flachen Wasser
+        float fl = smoothstep(1.3, 0.15, dp), wv = 0.5 + 0.5 * sin(dp * 5.5 - t * 1.7 + n1 * 9.0);     // Schaum: Saum am Ufer und eine wandernde Welle
+        float fo = clamp(smoothstep(0.3, 0.0, dp) * 0.7 + fl * smoothstep(0.55, 0.95, wv) * (0.4 + 0.6 * n2), 0.0, 1.0);
+        col = mix(col, vec3(0.86, 0.94, 0.98), fo * 0.7);
+        diffuseColor.rgb = col;
+        diffuseColor.a = clamp(max(mix(0.55, 0.96, smoothstep(0.1, 4.0, dp)), fo * 0.9) * smoothstep(0.0, 0.18, dp), 0.0, 1.0); }`);
   });
   // Mesh (gl.js) -> Geometrie: a = x,y,z,r,g,b je Ecke, n = Normale je Ecke.
   const geom = (m, g) => {
@@ -292,7 +309,7 @@ function initGL3(canvas) {
   return {
     setWorld(w) {
       if (sea) scene.remove(sea);
-      sea = obj(w.sea, false, waterMat); sea.receiveShadow = false;
+      sea = obj(w.sea, false, waterMat); sea.receiveShadow = false; sea.position.y = WATER_Y - WATER_H; sea.updateMatrix(); sea.renderOrder = 2;
       for (const c of chunks) { scene.remove(c.hi); scene.remove(c.lo); scene.remove(c.gr); c.hi.geometry.dispose(); c.lo.geometry.dispose(); dropTrees(c.tr); }
       chunks = w.chunks.map(c => {
         const g = new THREE.BufferGeometry();     // Boden des Kartenstücks: Gitter mit 8 px Maschen, die Höhe setzt der Shader (GT1)

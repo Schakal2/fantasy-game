@@ -184,12 +184,14 @@ function chunkMesh(xa, ya, xb, yb, hi) {
           m.quad([a, 0.05, b], [a, 0.05, b + 4], [a + 4, 0.05, b + 4], [a + 4, 0.05, b], n < SP[1] ? SP[3] : SP[4], true);
         }
       }
-      // Ufer: senkrechte Kante zum Wasser.
+      // Ufer: senkrechte Kante zum Wasser (nur ohne three.js; mit gl3.js fällt der Grund flach ab, WA1).
       m.L = 6;
+      if (!LIT3) {
       if (isWater(x, y + 1)) m.quad([x0, 0, z1], [x0, WATER_H, z1], [x1, WATER_H, z1], [x1, 0, z1], 4, false);
       if (hi && isWater(x, y - 1)) m.quad([x1, 0, z0], [x1, WATER_H, z0], [x0, WATER_H, z0], [x0, 0, z0], 4, false);
       if (hi && isWater(x - 1, y)) m.quad([x0, 0, z0], [x0, WATER_H, z0], [x0, WATER_H, z1], [x0, 0, z1], 4, false);
       if (hi && isWater(x + 1, y)) m.quad([x1, 0, z1], [x1, WATER_H, z1], [x1, WATER_H, z0], [x1, 0, z0], 4, false);
+      }
       m.L = null;
       // Bäume und Felsen (grob: ein Baum je Kachel, ein Block je Fels).
       const r = k => hash2(x, y, SEED + k);
