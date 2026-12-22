@@ -156,7 +156,7 @@ function laneFront(f, i) {                                            // vorders
 }
 
 // ---------- NT4 Städtekrieg: Kriegsmodus je Stadt, Vasallen aus der eigenen Kaserne (ersetzt das Kriegslager aus LM2) ----------
-const FRONT_MAX = 3, MIN_FOOD = 1, SRC_DEF = { range: 120, dmg: 60, cd: 1.0 };   // SRC_DEF: Kaserne/Haupthaus schießt im Krieg                                    // höchstens 3 Fronten; jeder eigene Vasall kostet 1 Nahrung
+const FRONT_MAX = 3, MIN_FOOD = 0, SRC_DEF = { range: 120, dmg: 60, cd: 1.0 };   // SRC_DEF: Kaserne/Haupthaus schießt im Krieg                                    // höchstens 3 Fronten; jeder eigene Vasall kostet 1 Nahrung
 const fronts = [];                                                    // laufende Kriege: {city, src, lanes, waveT, t, kills, gold0, short}
 const mins = [];                                                      // eigene Vasallen (nicht in allies: kein Speichern, keine Auswahl)
 const frontOf = c => fronts.find(f => f.city === c);
@@ -177,50 +177,72 @@ function makePost(c) {                                                // eingeno
 function makeLanes(c, src) {                                          // 3 Wege: eigener Startpunkt → äußerer Turm → innerer Turm → Halle (Gelände formt sie)
   const goal = [c.hall.x, c.hall.y + c.hall.r + 8];
   const a0 = Math.atan2(c.hall.y - src.y, c.hall.x - src.x), s0 = nearFree(src.x + Math.cos(a0) * (src.r + 14), src.y + Math.sin(a0) * (src.r + 14));
-  return [0, 1, 2].map(i => {
+  const build = (i, way) => {
     const tw = c.towers.filter(w => w.lane === i).sort((a, b) => (b.outer ? 1 : 0) - (a.outer ? 1 : 0));
-    const pts = [s0];
+    const pts = [s0]; if (way) pts.push(way);
     for (const t of tw.length ? tw : [c.hall]) { const q = pts[pts.length - 1], a = Math.atan2(q[1] - t.y, q[0] - t.x); pts.push(nearFree(t.x + Math.cos(a) * (t.r + 14), t.y + Math.sin(a) * (t.r + 14))); }
     pts.push(goal);
     const L = [[s0[0], s0[1]]];
     for (let k = 1; k < pts.length; k++) L.push(...findPath(pts[k - 1][0], pts[k - 1][1], pts[k][0], pts[k][1]).map(p => [p[0], p[1]]));
     return L;
-  });
+  };
+  // DP1: Wege fächern sich auf, gemessen am wirklichen mittleren Weg (nicht an der Luftlinie), damit ein Turm zu genau einem Weg gehört
+  const mid = build(1), M = laneAt(mid, 0.45), M2 = laneAt(mid, 0.55), dx = M2[0] - M[0], dy = M2[1] - M[1], d = Math.hypot(dx, dy) || 1, D = Math.min(260, pathLen(mid) * 0.2);
+  const cand = [1, -1].map(k => nearFree(Math.max(3 * T, Math.min((MW - 3) * T, M[0] - dy / d * D * k)), Math.max(3 * T, Math.min((MH - 3) * T, M[1] + dx / d * D * k))));
+  const t0 = c.towers.find(w => w.lane === 0) || c.hall, t2 = c.towers.find(w => w.lane === 2) || c.hall, H2 = (p, t) => Math.hypot(p[0] - t.x, p[1] - t.y);
+  const flip = H2(cand[0], t0) + H2(cand[1], t2) > H2(cand[1], t0) + H2(cand[0], t2);   // Seiten so, dass sich die Wege nicht kreuzen
+  return [build(0, cand[flip ? 1 : 0]), mid, build(2, cand[flip ? 0 : 1])];
 }
+function laneAt(l, fr) { let left = pathLen(l) * fr; for (let i = 1; i < l.length; i++) { const d = Math.hypot(l[i][0] - l[i - 1][0], l[i][1] - l[i - 1][1]); if (d >= left) { const k = left / (d || 1); return [l[i - 1][0] + (l[i][0] - l[i - 1][0]) * k, l[i - 1][1] + (l[i][1] - l[i - 1][1]) * k]; } left -= d; } return l[l.length - 1]; }
 function laneMid(l) {                                                 // Punkt auf 45 % des Wegs, von der Ork-Stadt aus: so weit gehen die Häuptlinge höchstens
   let left = pathLen(l) * 0.55;
   for (let i = 1; i < l.length; i++) { const d = Math.hypot(l[i][0] - l[i - 1][0], l[i][1] - l[i - 1][1]); if (d >= left) { const k = left / d; return [l[i - 1][0] + (l[i][0] - l[i - 1][0]) * k, l[i - 1][1] + (l[i][1] - l[i - 1][1]) * k]; } left -= d; }
   return l[l.length - 1];
 }
-function startFront(c) {
+// ---------- DP1 Dauerhafte Partie: Zahl der eigenen Türme je Weg entscheidet ----------
+const LANE_NEAR = 90, DEF_R = 170, DEF_N = 4, DP = { t: 180 }, LANE_TOWER = { range: 100, dmg: 34, hp: 1200 };   // Türme an einem Weg schießen wie Wachtürme        // Turm gehört zum Weg, wenn er höchstens 90 px daneben steht
+function segDist(px, py, a, b) { const vx = b[0] - a[0], vy = b[1] - a[1], l = vx * vx + vy * vy || 1, k = Math.max(0, Math.min(1, ((px - a[0]) * vx + (py - a[1]) * vy) / l)); return Math.hypot(px - a[0] - vx * k, py - a[1] - vy * k); }
+function laneDist(l, x, y) { let d = Math.hypot(x - l[0][0], y - l[0][1]); for (let i = 1; i < l.length; i++) d = Math.min(d, segDist(x, y, l[i - 1], l[i])); return d; }
+function countTowers(f) {                                             // jeder fertige Turm zählt für den nächsten Weg
+  f.tw = [[], [], []];
+  for (const b of structures) if (b.type === 'tower' && b.built >= 1 && b.hp > 0) {
+    const d = f.lanes.map(l => laneDist(l, b.x, b.y)), i = d.indexOf(Math.min(...d));
+    if (d[i] <= LANE_NEAR) { f.tw[i].push(b); if (!b.laneTw) { b.laneTw = true; b.hp = Math.round(b.hp / b.maxHp * LANE_TOWER.hp); b.maxHp = LANE_TOWER.hp; } }   // Turm am Weg: so stark wie ein Ork-Wachturm
+  }
+  f.own = f.tw.map(a => a.length);
+}
+const laneSends = (f, i) => f.src.outpost || f.own[i] >= 2;           // Außenposten schickt immer; daheim ab 2 Türmen
+function startFront(c, perm) {
   if (fronts.length >= FRONT_MAX || frontOf(c) || !cityAlive(c)) return;
   const src = frontSrc(c);
   if (!src) { showBanner('Kein Ausgangspunkt', 'Baue eine Kaserne (oder ein Haupthaus)', 3); return; }
-  const f = { city: c, src, lanes: makeLanes(c, src), waveT: 5, t: 0, kills: 0, gold0: gold, short: 0 };
+  const f = { city: c, src, lanes: makeLanes(c, src), waveT: 5, t: 0, kills: 0, gold0: gold, short: 0, perm: !!perm, wn: 0 };
+  countTowers(f);
   f.mid = f.lanes.map(laneMid);
   fronts.push(f); pick = null; buildMenu = false;
-  showBanner('Krieg gegen ' + c.name + '!', 'Alle ' + WAVE_EVERY + ' s Vasallen · je ' + MIN_FOOD + ' Nahrung', 5); sfx('win');
+  showBanner(perm ? c.name + ' greift an!' : 'Krieg gegen ' + c.name + '!', src.outpost ? 'Alle ' + WAVE_EVERY + ' s Vasallen aus dem Außenposten' : '2 Türme an einem Weg = eigene Vasallen dort', 5); sfx(perm ? 'alarm' : 'win');
 }
 function spawnWave(f) {
   const c = f.city, L = heroLvl(), k = 1 + 0.06 * (L - 1);
-  f.short = 0;
+  f.short = 0; countTowers(f);
+  const orcOf = li => !f.src.outpost ? Math.min(WAVE_MELEE + WAVE_RANGED, 1 + 2 * f.own[li]) : WAVE_MELEE + WAVE_RANGED; f.wn++;   // vom Dorf aus (auch selbst erklärter Krieg): je Weg 1 Ork ohne Turm, 3 mit einem, volle Welle ab 2 Türmen
   const siege = !(c.barr && c.barr.hp > 0 && foeStructs.includes(c.barr));
   if (siege && !f.siege) { f.siege = true; showBanner('Ork-Kaserne gefallen!', 'Ab jetzt läuft auf jedem Weg ein Belagerer mit', 4); }
   f.lanes.forEach((lane, li) => {
-    if (siege) mins.push({ kind: 'siege', side: 0, minion: true, ranged: false, front: f, lane: li, wi: 1, x: lane[0][0], y: lane[0][1] + 10, tx: null, ty: null, speed: 30,
+    const orcN = orcOf(li);
+    if (siege && laneSends(f, li)) mins.push({ kind: 'siege', side: 0, minion: true, ranged: false, front: f, lane: li, wi: 1, x: lane[0][0], y: lane[0][1] + 10, tx: null, ty: null, speed: 30,
       hp: Math.round(SIEGE.hp * k), maxHp: Math.round(SIEGE.hp * k), st: { ...SIEGE, dmg: SIEGE.dmg * k, speed: 30, shot: 15 }, cool: 0, swing: 0, face: 1, anim: 0, rd: 0, onDeath() { this.gone = true; } });
     for (let j = 0; j < WAVE_MELEE + WAVE_RANGED; j++) {
       const ranged = j >= WAVE_MELEE, off = (j % 3 - 1) * 6;
       // eigene Seite: kostet Nahrung; reicht sie nicht, bleibt die Welle kleiner
-      if (res.food >= MIN_FOOD) {
-        res.food -= MIN_FOOD;
+      if (laneSends(f, li)) {
         const S = ranged ? { hp: 80, dmg: 10, range: 60, cd: 1.5 } : { hp: 130, dmg: 9, range: 14, cd: 1.2 };
         mins.push({ kind: ranged ? 'archer' : 'soldier', side: 0, minion: true, ranged, front: f, lane: li, wi: 1, x: lane[0][0] + off, y: lane[0][1] + (j - 2) * 4,
           tx: null, ty: null, speed: 34, hp: Math.round(S.hp * k), maxHp: Math.round(S.hp * k), st: { ...S, dmg: S.dmg * k, speed: 34, shot: 15 }, cool: j * 0.1, swing: 0, face: 1, anim: 0, rd: 0,
           onDeath() { this.gone = true; } });
-      } else f.short++;
+      }
       // Ork-Seite (von der Halle aus, Weg rückwärts)
-      if (!cityAlive(c)) continue;
+      if (!cityAlive(c) || j >= WAVE_MELEE && j - WAVE_MELEE >= orcN - Math.min(orcN, WAVE_MELEE) || j < WAVE_MELEE && j >= orcN) continue;
       const e = makeEnemy(ranged ? 'vspear' : 'vgrunt', lane[lane.length - 1][0] + off, lane[lane.length - 1][1] - (j - 2) * 4);
       e.st = { ...e.st, hp: Math.round(e.st.hp * k), dmg: e.st.dmg * k }; e.hp = e.maxHp = e.st.hp;
       e.minion = true; e.ranged = ranged; e.side = 1; e.front = f; e.lane = li; e.wi = lane.length - 2; e.raid = true; e.respawn = Infinity; e.ai = minionAI; e.cool = j * 0.1;
@@ -270,6 +292,7 @@ function endFront(f, win) {                                           // win: tr
   for (let i = enemies.length - 1; i >= 0; i--) if (enemies[i].front === f) enemies.splice(i, 1);
   for (let i = mins.length - 1; i >= 0; i--) if (mins[i].front === f) mins.splice(i, 1);
   fronts.splice(fronts.indexOf(f), 1);
+  if (f.perm) DP.t = win ? 120 : 300;                                 // nächste Stadt meldet sich nach 2 min, Frieden hält 5 min
   if (!fronts.length) fshots.length = 0;
   const txt = 'Dauer ' + (secs / 60 | 0) + ':' + String(secs % 60).padStart(2, '0') + ' · Kills ' + f.kills + ' · Gold +' + (win ? dg + 200 + 100 * c.zone : Math.max(0, dg)) + (win ? ' · Außenposten' : '');
   showBanner(win ? c.name + ' eingenommen!' : win === null ? 'Frieden mit ' + c.name : 'Niederlage gegen ' + c.name, txt + (item ? ' · ' + ITEMS[item].name + ' in der Truhe' : ''), win === null ? 3 : 7);
@@ -356,6 +379,28 @@ HOOKS.update.push(dt => {
       rings.push({ x, y, r: 16, t: 0.6, c: 13 }); sfx('win'); cam.fly = 0.6;
     }
   }
+  // DP1: dauerhafte Partie gegen die nächste Ork-Stadt
+  if (!fronts.some(f => f.perm) && fronts.length < FRONT_MAX && (DP.t -= dt) <= 0) {
+    const home = structures.find(b => b.type === 'hall' && b.built >= 1 && b.hp > 0);
+    const c = home && cities.filter(c => cityAlive(c) && !frontOf(c)).sort((a, b) => dist(a.hall, home) - dist(b.hall, home))[0];
+    if (c) startFront(c, true); else DP.t = 30;
+  }
+  // DP1: Wer nichts zu tun hat, verteidigt – ohne Turm das Dorf, mit einem Turm den Turm
+  if ((DP.dT = (DP.dT || 0) - dt) <= 0) {
+    DP.dT = 0.5;
+    for (const f of fronts) {
+      countTowers(f);
+      if (f.src.outpost) continue;
+      for (let i = 0; i < 3; i++) if (f.own[i] < 2) {
+        const P = f.own[i] === 1 ? f.tw[i][0] : f.src;
+        const orcs = enemies.filter(e => e.minion && e.front === f && e.lane === i && e.hp > 0 && dist(e, P) < DEF_R);
+        if (!orcs.length) continue;
+        const free = allies.filter(u => u.hp > (isArmy(u) ? 0 : u.maxHp * 0.4) && !u.job && !u.amove && !(u.target && u.target.hp > 0) && (u.tx === null || u.defT > 0) && dist(u, P) < 420).sort((a, b) => dist(a, P) - dist(b, P)).slice(0, DEF_N);
+        for (const u of free) { u.target = orcs.sort((a, b) => dist(a, u) - dist(b, u))[0]; u.defT = 2; }
+      }
+    }
+  }
+  for (const u of allies) if (u.defT > 0) { u.defT -= dt; if (!isArmy(u) && u.hp > 0 && !u.job) { if (u.hp < u.maxHp * 0.4) { u.target = null; u.defT = 0; const hb = structures.find(b => b.type === 'hall'); if (hb) goTo(u, hb.x, hb.y + hb.r + 6); continue; } if (u.target && u.target.hp <= 0) u.target = null; allyFight(u, dt); } }   // Arbeiter kämpfen nur als Verteidiger
   // Kriege (NT4)
   for (const f of [...fronts]) {
     f.t += dt;
@@ -405,12 +450,18 @@ HOOKS.ui.push(() => {
     g.fillStyle = PAL[0]; g.fillText(c.name + ' (eingenommen)', sx + 1, sy + 1); g.fillStyle = PAL[13]; g.fillText(c.name + ' (eingenommen)', sx, sy); }
   if (shopPost() && !panelOn()) { const [x, y, w, h] = shopBtn(); g.font = 'bold 13px monospace'; g.fillStyle = PAL[0]; g.fillRect(x - 2, y - 2, w + 4, h + 4); g.fillStyle = PAL[9]; g.fillRect(x, y, w, h);
     g.fillStyle = PAL[15]; g.fillText('Laden', x + w / 2, y + h / 2 + 1); }
+  for (const f of fronts) f.lanes.forEach((l, li) => {                 // DP1: Wege sichtbar
+    g.fillStyle = PAL[f.src.outpost || (f.own && f.own[li] >= 2) ? 11 : f.own && f.own[li] === 1 ? 9 : 6];
+    for (let i = 1; i < l.length; i++) { const d = Math.hypot(l[i][0] - l[i - 1][0], l[i][1] - l[i - 1][1]), n = Math.max(1, Math.round(d / 32));
+      for (let k = 0; k < n; k++) { const x = l[i - 1][0] + (l[i][0] - l[i - 1][0]) * k / n, y = l[i - 1][1] + (l[i][1] - l[i - 1][1]) * k / n;
+        if (inView(x, y)) { const [sx, sy] = toScreen(x, y, 0), c = g.fillStyle; g.fillStyle = PAL[0]; g.fillRect(sx - 4, sy - 4, 8, 8); g.fillStyle = c; g.fillRect(sx - 3, sy - 3, 6, 6); } } }
+  });
   const wc = warCity();
   if (wc) { const [x, y, w, h] = warBtn(); g.font = 'bold 13px monospace'; g.fillStyle = PAL[0]; g.fillRect(x - 2, y - 2, w + 4, h + 4); g.fillStyle = PAL[6]; g.fillRect(x, y, w, h);
     g.fillStyle = PAL[15]; g.fillText('⚔ Krieg gegen ' + wc.name, x + w / 2, y + h / 2 + 1); }
   for (const u of mins) if (u.hp > 0 && u.hp < u.maxHp && inView(u.x, u.y)) hpBar(u.x, u.y, 22 * USC, u.hp / u.maxHp, 12);
   if (!(typeof alarm !== 'undefined' && alarm.t > 0)) fronts.forEach((f, i) => {   // je Krieg eine Zeile oben
-    const txt = '⚔ ' + f.city.name + (f.siege ? ' ★' : '') + ' · Welle in ' + Math.ceil(f.waveT) + ' s · Türme ' + f.city.towers.filter(t => t.hp > 0 && foeStructs.includes(t)).length + '/' + f.city.towers.length + (f.short ? ' · ' + f.short + ' Vasallen fehlen (Nahrung)' : '');
+    const txt = '⚔ ' + f.city.name + (f.siege ? ' ★' : '') + ' · Welle in ' + Math.ceil(f.waveT) + ' s · Türme ' + f.city.towers.filter(t => t.hp > 0 && foeStructs.includes(t)).length + '/' + f.city.towers.length + (f.src.outpost ? '' : ' · deine Türme ' + (f.own || [0, 0, 0]).join('/'));
     g.font = '12px monospace'; const w = g.measureText(txt).width + 14, y = 38 + i * 22;
     g.fillStyle = PAL[0]; g.fillRect(W / 2 - w / 2, y, w, 20); g.fillStyle = PAL[f.short ? 9 : 15]; g.fillText(txt, W / 2, y + 11);
   });
@@ -474,7 +525,7 @@ panelSpec = function () {
   return { title: c.name + ' · Stufe ' + c.lvl,
     text: alive ? (f ? 'Krieg läuft · ' : '') + 'Türme ' + tw + '/' + c.towers.length + ' · 3 Häuptlinge · Halle ' + Math.ceil(c.hall.hp) + '/' + c.hall.maxHp : 'Zerstört – baut sich in ' + Math.ceil(c.dead / 60) + ' min neu auf',
     btns: [f ? { label: '☮ Frieden', sub: 'Krieg beenden', ok: true, fn: () => { endFront(f, null); pick = null; } }
-             : { label: '⚔ Krieg erklären', sub: fronts.length >= FRONT_MAX ? 'höchstens ' + FRONT_MAX + ' Kriege' : 'Vasallen: je 1 Nahrung', ok: alive && fronts.length < FRONT_MAX, fn: () => startFront(c) },
+             : { label: '⚔ Krieg erklären', sub: fronts.length >= FRONT_MAX ? 'höchstens ' + FRONT_MAX + ' Kriege' : 'Vasallen ab 2 Türmen je Weg', ok: alive && fronts.length < FRONT_MAX, fn: () => startFront(c) },
            { label: '✕', ok: true, fn: () => { pick = null; } }] };
 };
 

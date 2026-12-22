@@ -289,8 +289,9 @@ HOOKS.update.push(dt => {
     }
     if (b.type === 'farm') foodAcc += 0.5 * dt;
     if (b.type === 'tower' && (b.cool -= dt) <= 0) {
-      const e = enemies.filter(e => e.hp > 0 && dist(e, b) <= TOWER.range).sort((a, c) => dist(a, b) - dist(c, b))[0];
-      if (e) { shots.push({ x: b.x, y: b.y, h: 28, t: e, dmg: TOWER.dmg, src: b, c: 9 }); b.cool = TOWER.cd; }
+      const TW = b.laneTw && typeof LANE_TOWER !== 'undefined' ? LANE_TOWER : TOWER;   // DP1: Turm an einem Weg ist stärker
+      const e = enemies.filter(e => e.hp > 0 && dist(e, b) <= TW.range).sort((a, c) => dist(a, b) - dist(c, b))[0];
+      if (e) { shots.push({ x: b.x, y: b.y, h: 28, t: e, dmg: TW.dmg, src: b, c: 9 }); b.cool = TOWER.cd; }
     }
   }
   if (foodAcc >= 1) { res.food += Math.floor(foodAcc); foodAcc -= Math.floor(foodAcc); }

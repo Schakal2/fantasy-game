@@ -1288,6 +1288,27 @@ Als Spieler will ich im Außenposten Gold gegen Werte tauschen, damit Gold aus d
   - Käufe bleiben nach Neuladen.
 - Entscheidung (von mir): Käufe bleiben dauerhaft, weil Partien bei uns nicht bei 0 anfangen.
 
+### DP1 Dauerhafte Partie: Türme je Weg entscheiden
+Als Spieler will ich, dass die Zahl meiner Türme auf einem Weg bestimmt, was dort passiert, damit dauerhaft eine LoL-Partie läuft und ich sie durch Bauen steuere.
+*Julian (2026-12-22): „wenn ich keinen habe, wird mein Dorf verteidigt. Wenn ich einen habe, wird der Turm verteidigt. Und wenn ich 2 habe, dann schicken wir selber Minions los. Und so findet quasi eine dauerhafte League of Legends Partie statt.“ Mehr Türme = Tiefe, die der Gegner erst durchstoßen muss.*
+- Status: in Arbeit (v0.92)
+- Prüfpunkte:
+  - 3 min nach Spielstart greift die nächste Ork-Stadt von selbst an („… greift an!“). Es gibt 3 Wege, die sich auffächern; farbige Punkte am Boden zeigen sie.
+  - Ein fertiger Turm zählt für den nächsten Weg, wenn er höchstens 90 px daneben steht. Oben steht „deine Türme a/b/c“.
+  - 0 Türme am Weg (Punkte rot): je Welle 1 Ork-Vasall; wer nichts zu tun hat (Arbeiter ohne Auftrag, Soldaten), verteidigt das Dorf. Bis zu 4 je Weg.
+  - 1 Turm (orange): je Welle 3 Ork-Vasallen; die Verteidiger gehen zum Turm.
+  - 2 oder mehr Türme (grün): volle Welle auf beiden Seiten, eigene Vasallen laufen los.
+  - Türme an einem Weg sind so stark wie ein Ork-Wachturm (34 Schaden, Reichweite 100, 1200 Leben statt 12 / 80 / 600).
+  - Vasallen kosten keine Nahrung mehr; die Türme sind der Preis.
+  - Arbeiter ziehen sich unter 40 % Leben zum Haupthaus zurück.
+  - Frieden hält 5 min, nach einem Sieg meldet sich nach 2 min die nächste Stadt.
+- Entscheidungen (von mir, bitte prüfen):
+  - Gegner ist immer nur die nächste Stadt (eine Partie zur Zeit), sonst kämen bis zu 12 Wege zusammen.
+  - Die Ork-Welle wächst mit deinen Türmen (1 / 3 / 5). Sonst fällt das Dorf ohne Türme in 4 min (gemessen). Gilt auch für selbst erklärte Kriege vom Dorf aus (sonst stauten sich in 10 min 135 Orks, gemessen).
+  - Vom Außenposten aus laufen Vasallen immer auf allen Wegen; die Turm-Regel gilt nur daheim.
+  - Der Hauptmann (Quest-Figur) kämpft nicht mit.
+- Offen: Wege auf der Minikarte; Verteidiger-Zahl; ob Türme fern vom Dorf baubar sein sollen.
+
 ### FX13 Ork-Überfälle ohne Kapitel-Sperre
 Als Spieler will ich, dass die Ork-Überfälle sicher kommen und angekündigt werden, damit ich sie nicht verpasse.
 - Status: in Arbeit (v0.90)

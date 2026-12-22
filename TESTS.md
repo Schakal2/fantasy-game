@@ -541,3 +541,12 @@ Story NT6, NT7, LD1 · v0.91
 6. Am Außenposten erscheint oben der Knopf „Laden“. Antippen, „+4 Schaden“ kaufen: Gold sinkt um 100, der nächste Kauf kostet 150.
 7. Seite neu laden: Der Kauf ist noch da (Held-Fenster zeigt den höheren Schaden).
 
+## TP42 – Dauerhafte Partie (ca. 10 Min)
+Story DP1 · v0.92
+1. Spiel starten, 3 min warten: Meldung „Grünzahn greift an!“. Am Boden laufen vom Haupthaus drei Punkt-Reihen los (rot). Oben steht „deine Türme 0/0/0“.
+2. Ohne Turm: Je Weg kommt ein einzelner Ork-Vasall. Arbeiter ohne Auftrag laufen hin und kämpfen.
+3. Einen Turm direkt neben eine Punkt-Reihe bauen: Die Punkte werden orange, oben steht z. B. 0/1/0. Es kommen 3 Orks, die Verteidiger gehen zum Turm.
+4. Zweiten Turm an denselben Weg bauen: Punkte grün, mit der nächsten Welle laufen 5 eigene Vasallen los.
+5. Fühlen: Ist klar, wo ein Weg verläuft und zu welchem Weg ein Turm zählt?
+6. Fällt ein Turm, laufen auf dem Weg keine eigenen Vasallen mehr und die Ork-Welle wird kleiner.
+
