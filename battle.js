@@ -618,6 +618,74 @@ HOOKS.update.push(dt => {
     pavePlaza(c.spot[0] + 1, c.spot[1] + 1, c.own ? PLAZA.post : c.fort ? PLAZA.fort : PLAZA.city, k);
     for (const b of c.towers || []) if (b && b.tx != null) pavePlaza(b.tx + b.w / 2, b.ty + b.h / 2, PLAZA.tower, k); }
 });
+// ---------- HK1: Eigenleben der Helden – wer gerade nicht gespielt wird, kämpft im Krieg selbst auf einem Weg (und hilft bei Überfällen) ----------
+const HAI = { on: true, near: 125, safe: 0.5, fit: 0.8, rest: 0.08, base: 0.16 };   // base: Heilung je s am eigenen Ende des Wegs
+try { HAI.on = localStorage.getItem('fantasy-heroai') !== 'off'; } catch (e) {}
+const aiLaneD = (l, u) => { let b = 1e9; for (const q of l) b = Math.min(b, Math.hypot(q[0] - u.x, q[1] - u.y)); return b; };
+const aiGo = (h, x, y) => { if (h.tx == null || Math.hypot(h.tx - x, h.ty - y) > 12) { h.tx = x; h.ty = y; } };
+const canHitB = (c, b) => b && b.hp > 0 && foeStructs.includes(b) && !(b === c.hall && !hallOpen(c)) && !(b.type === 'otower' && !b.outer && c.towers.some(w => w.outer && w.lane === b.lane && twAlive(w)));
+function aiCast(h, t) {                                               // Fähigkeiten: nur was ohne Zielen sicher trifft
+  const S = skillsOf(h);
+  for (const k of KEYS) { const s = S[k]; if (!s || h.lvl < s.lvl || h.cds[k] > 0 || h.mana < s.mana) continue;
+    if (s.type === 'strike' && t && t.enemy && dist(h, t) <= h.range + 6) { cast(k, h); return; }
+    if (s.type === 'heal' && heroes.some(o => o.hp > 0 && o.hp < o.maxHp * 0.6 && dist(o, h) <= s.r)) { cast(k, h); return; }
+    if ((s.type === 'spin' || s.type === 'nova') && enemies.filter(e => e.hp > 0 && dist(e, h) < 34).length >= 2) { cast(k, h); return; }
+    if (s.type === 'summon' && t) { cast(k, h); return; } }
+}
+function heroAI(h, dt) {
+  const A = h.ai || (h.ai = { t: 0, lane: 1, back: false });
+  const f = fronts.length ? fronts.reduce((a, b) => dist(h, b.city.hall || h) < dist(h, a.city.hall || h) ? b : a) : null;
+  if (!f) {                                                           // kein Krieg: nur bei einem Überfall zum Dorf laufen und kämpfen
+    const r = enemies.filter(e => e.raider && e.go && e.hp > 0); A.busy = r.length > 0; if (!r.length) return;
+    const t = r.reduce((a, b) => dist(h, b) < dist(h, a) ? b : a); h.target = t; aiCast(h, t); return; }
+  A.busy = true;
+  if ((A.t -= dt) <= 0) { A.t = 8;                                    // Weg wählen: nicht den des gespielten Helden, sonst den mit den meisten Kämpfern
+    const mine = sel && sel !== h && sel.hp > 0 ? [0, 1, 2].reduce((a, i) => aiLaneD(f.lanes[i], sel) < aiLaneD(f.lanes[a], sel) ? i : a, 0) : -1;
+    const taken = heroes.filter(o => o !== h && o !== sel && o.ai && o.hp > 0).map(o => o.ai.lane);
+    let best = -1, bs = -1e9; for (let i = 0; i < 3; i++) { const sc = mins.filter(u => u.front === f && u.lane === i && u.hp > 0).length * 2 + enemies.filter(e => e.front === f && e.lane === i && e.minion && e.hp > 0).length
+      + (i === 1 ? 0.5 : 0) - (i === mine && aiLaneD(f.lanes[i], sel) < 160 ? 6 : 0) - (taken.includes(i) ? 4 : 0) + (i === A.lane ? 1 : 0); if (sc > bs) { bs = sc; best = i; } }
+    A.lane = best; }
+  const L = f.lanes[A.lane], c = f.city;
+  if (h.hp < h.maxHp * HAI.safe) A.back = true; else if (A.back && h.hp > h.maxHp * HAI.fit) A.back = false;
+  const bite = enemies.filter(e => e.hp > 0 && e.target === h && dist(e, h) < 60).sort((a, b) => dist(a, h) - dist(b, h))[0];   // wer ihn gerade beißt (auch Wildtiere am Weg)
+  const big = enemies.filter(e => e.hp > 0 && !e.minion && !e.ohero && !e.raider && e.maxHp > h.maxHp * 1.2 && dist(e, h) < 95).sort((a, b) => dist(a, h) - dist(b, h))[0];   // starkes Wildtier (Golem, Troll): ausweichen, nicht kämpfen
+  if (big && (big.target === h || dist(big, h) < 40)) { const q = laneAt(L, 0.3); h.target = null; aiGo(h, q[0], q[1]); return; }   // weglaufen den Weg entlang, das Tier kehrt um
+  if (A.back) {                                                       // Rückzug: weg vom Kampf, in Ruhe verschnaufen, am eigenen Ende des Wegs heilt es schneller
+    const war = enemies.some(e => e.hp > 0 && (e.minion || e.ohero) && dist(e, h) < 150), calm = !enemies.some(e => e.hp > 0 && (e.minion || e.ohero || e.raider || e.target === h) && dist(e, h) < 190), home = Math.hypot(h.x - L[0][0], h.y - L[0][1]) < 70;
+    if (bite && !war && !bite.ohero && !bite.minion && h.hp > h.maxHp * 0.35) { h.target = bite; h.tx = h.ty = null; aiCast(h, bite); }       // nur ein Wildtier hängt dran: abwehren
+    else if (calm && !home) { h.target = null; h.tx = h.ty = null; }
+    else { h.target = null; aiGo(h, L[0][0], L[0][1]); }
+    if (home || calm) { h.hp = Math.min(h.maxHp, h.hp + h.maxHp * (home ? HAI.base : HAI.rest) * dt); h.mana = Math.min(h.maxMana || h.mana, h.mana + (h.maxMana || 0) * 0.05 * dt); } return; }
+  const tw = c.towers.find(b => twAlive(b) && dist(h, b) < OTOWER.range + 18);   // nie allein in einen Turm laufen
+  if (tw && mins.filter(u => u.hp > 0 && dist(u, tw) < OTOWER.range).length < 2) { h.target = null; const a = Math.atan2(h.y - tw.y, h.x - tw.x); aiGo(h, tw.x + Math.cos(a) * (OTOWER.range + 40), tw.y + Math.sin(a) * (OTOWER.range + 40)); return; }
+  const hot = c.towers.filter(b => twAlive(b) && mins.filter(u => u.hp > 0 && dist(u, b) < OTOWER.range).length < 2);   // Türme ohne eigene Vasallen davor: dort nicht hineinjagen
+  const foes = enemies.filter(e => e.hp > 0 && (e.minion || e.ohero || e.raider) && dist(e, h) < HAI.near && !hot.some(b => dist(e, b) < OTOWER.range + 12));
+  if (bite && !foes.includes(bite)) foes.unshift(bite);
+  for (let i = foes.length - 1; i >= 0; i--) if (foes[i] === big) foes.splice(i, 1);
+  if (h.hp < h.maxHp * 0.6 && foes.some(e => e.ohero && e.hp > e.maxHp * 0.4) && mins.filter(u => u.hp > 0 && dist(u, h) < 110).length < 3) A.back = true;   // angeschlagen vor einem Häuptling: lieber gehen
+  let t = null;
+  if (foes.length) { const dmg = (h.dmg || 10) * 1.6, pals = mins.filter(u => u.hp > 0 && dist(u, h) < 110).length;
+    t = foes.filter(e => e.minion && e.hp <= dmg).sort((a, b) => dist(a, h) - dist(b, h))[0]                  // letzter Schlag zuerst
+      || foes.filter(e => e.ohero && (pals >= 2 || e.hp < e.maxHp * 0.5)).sort((a, b) => a.hp - b.hp)[0]
+      || foes.filter(e => !e.ohero).sort((a, b) => dist(a, h) - dist(b, h))[0] || foes[0];
+    if (foes.length >= pals + 5 || pals < 1 && foes.length >= 3 && h.hp < h.maxHp * 0.85) { const a = Math.atan2(L[0][1] - h.y, L[0][0] - h.x); h.target = null; aiGo(h, h.x + Math.cos(a) * 70, h.y + Math.sin(a) * 70); aiCast(h, t); return; } }   // allein gegen eine Welle: zurückweichen bis die eigenen Vasallen da sind
+  if (!t) { const bs = [...c.towers, c.barr, c.hall].filter(b => canHitB(c, b) && dist(h, b) < 150 && mins.filter(u => u.hp > 0 && dist(u, b) < 115).length >= 2);
+    if (bs.length) t = bs.reduce((a, b) => dist(h, b) < dist(h, a) ? b : a); }
+  if (t) { h.target = t; aiCast(h, t); return; }
+  h.target = null; aiCast(h, null);
+  const own = mins.filter(u => u.front === f && u.lane === A.lane && u.hp > 0);
+  if (own.length) { const lead = own.reduce((a, b) => dist(b, c.hall || b) < dist(a, c.hall || a) ? b : a), a = Math.atan2(L[0][1] - lead.y, L[0][0] - lead.x); aiGo(h, lead.x + Math.cos(a) * 24, lead.y + Math.sin(a) * 24); return; }
+  const orc = enemies.filter(e => e.front === f && e.lane === A.lane && e.minion && e.hp > 0);
+  if (orc.length) { const o = orc.reduce((a, b) => dist(b, { x: L[0][0], y: L[0][1] }) < dist(a, { x: L[0][0], y: L[0][1] }) ? b : a); aiGo(h, o.x, o.y); return; }
+  const q = laneAt(L, 0.22); aiGo(h, q[0], q[1]);
+}
+HOOKS.update.push(dt => { for (const h of heroes) { const on = HAI.on && h !== sel && h.hp > 0 && !(h.dead > 0); h.warpath = on && fronts.length > 0; if (on) heroAI(h, dt); else if (h.ai) h.ai.busy = false; } });
+HOOKS.ui.push(() => {                                                 // kleines Zeichen über Helden, die gerade selbst kämpfen
+  g.setTransform(DPR, 0, 0, DPR, 0, 0); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '10px monospace';
+  for (const h of heroes) if (h !== sel && h.hp > 0 && h.ai && h.ai.busy && inView(h.x, h.y)) { const [sx, sy] = toScreen(h.x, h.y, 44), txt = h.ai.back ? '↩ zieht sich zurück' : '⚔ kämpft selbst';
+    if (hudFree(sx, sy)) { g.fillStyle = PAL[0]; g.fillText(txt, sx + 1, sy + 1); g.fillStyle = PAL[h.ai.back ? 9 : 13]; g.fillText(txt, sx, sy); } }
+});
+if (typeof MENU_EXTRA !== 'undefined') MENU_EXTRA.push([HAI.on ? 'Helden-Eigenleben: an (ausschalten)' : 'Helden-Eigenleben: aus (einschalten)', () => { try { localStorage.setItem('fantasy-heroai', HAI.on ? 'off' : 'on'); } catch (e) {} location.reload(); }]);
 // ---------- FS1: Feuerschalen – leuchtende Punkte an Dorf, Außenposten, Städten und Türmen (eigene blau-weiß, Ork rot-orange) ----------
 const BRAZ = { list: [], key: '', t: 0, objs: [], tex: null };
 function brazierSpots() {

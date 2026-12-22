@@ -1,7 +1,7 @@
 // Fantasy – Stufe 1. Reines JS + Canvas, kein Build.
 'use strict';
 
-const VERSION = 'v0.106';
+const VERSION = 'v0.107';
 
 // DawnBringer 16 (freie Palette). Index -> Farbe.
 const PAL = ['#140c1c', '#442434', '#30346d', '#4e4a4e', '#854c30', '#346524', '#d04648', '#757161',
@@ -691,7 +691,7 @@ function guard(e, dt) {
   }
   if (hd > LEASH) { e.back = true; e.target = null; return; }
   let t = e.target && e.target.hp > 0 ? e.target : null, bd = AGGRO;
-  if (!t) for (const h of [...heroes, ...allies, ...structures]) { const d = dist(h, e) - (h.r || 0); if (h.hp > 0 && !h.hidden && d <= bd) { t = h; bd = d; } }   // hidden = Waldtarnung (RA3)
+  if (!t) for (const h of [...heroes, ...allies, ...structures]) { const d = dist(h, e) - (h.r || 0); if (h.hp > 0 && !h.hidden && !(h.warpath && !e.minion && !e.ohero && !e.raider && !e.raid) && d <= bd) { t = h; bd = d; } }   // hidden = Waldtarnung (RA3); warpath = Held kämpft selbst im Krieg, Wildtiere lassen ihn ziehen (HK1)
   e.target = t;
   if (!t) { if (hd > 4) e.back = true; return; }
   if (dist(t, e) - (t.r || 0) > e.st.range) { e.tx = t.x; e.ty = t.y + (t.r ? t.r + 4 : 0); return; }

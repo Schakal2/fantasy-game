@@ -621,3 +621,11 @@ Story UI1 · v0.106
 1. Herauszoomen und die Karte so schieben, dass „Glut“-Schilder oben links wären: über den Helden-Bildern steht nichts mehr.
 2. Auf „Ork-Überfall in …“ warten: die Meldung steht oben, die Knöpfe unten sind frei.
 3. Krieg erklären: die Kriegszeile passt zwischen Helden-Bilder und Zahnrad, die Unterzeile der Einblendung ist ganz lesbar.
+
+## TP53 – Eigenleben der Helden (ca. 8 Min)
+Story HK1 · v0.107
+1. Krieg erklären und mit einem Helden auf einen Weg gehen: der andere läuft selbst auf einen anderen Weg, über ihm steht „⚔ kämpft selbst“.
+2. Zuschauen: er kämpft mit den Vasallen, läuft nicht allein in einen Turm.
+3. Hat er wenig Leben: „↩ zieht sich zurück“, kurz darauf kommt er wieder.
+4. Den anderen Helden oben links antippen: er gehorcht sofort wieder dir, der bisherige kämpft jetzt selbst.
+5. Menü → „Helden-Eigenleben: an (ausschalten)“: der freie Held bleibt stehen wie früher.

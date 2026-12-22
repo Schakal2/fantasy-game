@@ -1349,6 +1349,24 @@ Als Spieler will ich auf der Minikarte sehen, wo die Wellen stehen und wo gekäm
   - Wildtiere sind nur noch kleine dunkle Punkte, damit der Krieg lesbar bleibt.
   - Die Wege des Kriegs sind als helle Linien zu sehen (aus LW1).
 
+### HK1 Eigenleben der Helden
+Als Spieler will ich, dass die Helden, die ich gerade nicht spiele, im Krieg selbst kämpfen, damit nicht nur einer kämpft und wir gewinnen können.
+- Status: OK (automatisch) (v0.107)
+- Prüfpunkte:
+  - Im Krieg nimmt jeder nicht gespielte Held selbst einen Weg: nicht den des gespielten Helden, sonst den mit den meisten Kämpfern. Alle 8 s prüft er neu.
+  - Er läuft hinter der vordersten eigenen Welle, holt letzte Schläge, greift Häuptlinge an, wenn Vasallen dabei sind oder der Häuptling angeschlagen ist, und greift Türme, Kaserne und Halle an, wenn mindestens 2 eigene Vasallen davor stehen.
+  - Er nutzt Fähigkeiten, die ohne Zielen treffen (Schlag, Heilung, Wirbel/Nova, Begleiter rufen).
+  - Er läuft nie allein in einen Turm und weicht zurück, wenn er deutlich in Unterzahl ist.
+  - Unter 50 % Leben zieht er sich zurück, verschnauft außerhalb des Kampfs (8 % Leben je s, am eigenen Ende des Wegs 16 %) und kommt ab 80 % wieder.
+  - Über dem Helden steht „⚔ kämpft selbst“ oder „↩ zieht sich zurück“. Wähle ich den Helden an, steuere ich ihn sofort wieder selbst.
+  - Ohne Krieg: Bei einem Ork-Überfall greift er die Angreifer an, sonst bleibt er stehen.
+  - Menü: „Helden-Eigenleben: an/aus“.
+- Gemessen (6 min Krieg gegen Grünzahn, Held Stufe 8 ohne Ausrüstung, gespielter Held steht still): freier Held 2 Häuptlinge besiegt, 14 letzte Schläge, 1 Tod, Stufe 8 → 11; etwa die Hälfte der Zeit auf dem Rückzug.
+- Entscheidungen (von mir):
+  - Wildtiere greifen einen Helden, der selbst im Krieg kämpft, nicht von sich aus an. Grund: Rudel am Weg haben ihn im Test 12-mal in 6 min getötet.
+  - Starken Wildtieren (Golem, Troll) weicht er aus.
+  - Er zielt nicht (keine gezielten Würfe, kein Sprung) und kauft nichts im Laden.
+
 ### UI1 Keine überlappenden Texte oben und unten
 Als Spieler will ich, dass Schilder und Meldungen die Bedienflächen nicht überdecken, damit ich auf dem Handy alles lesen und treffen kann.
 - Status: OK (automatisch) (v0.106)
