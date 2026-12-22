@@ -356,7 +356,8 @@ function drawMinimap() {
   if (typeof nodes !== 'undefined') for (const n of nodes) dot(n.x, n.y, NODE_T[n.res].c, 3);   // Vorkommen (WK2)
   for (const b of structures) dot(b.x, b.y, 11, 4);                  // eigene Gebäude (econ.js)
   for (const b of foeStructs) dot(b.x, b.y, 1, 6);                   // Ork-Festung (army.js)
-  for (const e of enemies) if (e.hp > 0) dot(e.x, e.y, 6, e === boss || e === witch ? 6 : 2);
+  for (const e of enemies) if (e.hp > 0) { const war = e.minion || e.ohero || e.raider, big = e === boss || e === witch;   // MK1: Wildtiere klein und dunkel, Kriegs-Gegner rot
+    dot(e.x, e.y, war || big ? 6 : 4, big ? 6 : e.ohero ? 4 : war ? 2 : 1); }
   const t = questTarget();
   if (t && blink) dot(t.x, t.y, t === boss || t === witch ? 6 : 14, 7);
   for (const h of heroes) if (h.hp > 0) { dot(h.x, h.y, 0, 6); dot(h.x, h.y, h.tc[0], 4); }

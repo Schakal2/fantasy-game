@@ -1340,6 +1340,15 @@ Als Spieler will ich große Momente angesagt bekommen und ein großes Ziel in de
   - Fällt ein Held im Krieg, dauert die Wiederbelebung 5 s + 2 s je Stufe (höchstens 30 s). Außerhalb des Kriegs bleibt es bei 5 s.
   - Kriegssegen: Wer im Krieg einen Steingolem besiegt, stärkt alle eigenen Vasallen 3 min lang um 50 % (Leben und Schaden), auch die schon laufenden. Zeichen ✦ in der Kriegszeile.
 
+### MK1 Die Partie auf der Minikarte
+Als Spieler will ich auf der Minikarte sehen, wo die Wellen stehen und wo gekämpft wird, damit ich wie in LoL entscheiden kann, wohin ich gehe.
+- Status: OK (automatisch) (v0.97)
+- Prüfpunkte:
+  - Eigene Vasallen als hellblaue Punkte, Ork-Vasallen rot, Häuptlinge größer rot, Außenposten als hellblaues Quadrat.
+  - Wo auf einem Weg gerade gekämpft wird, blinkt ein gelber Punkt.
+  - Wildtiere sind nur noch kleine dunkle Punkte, damit der Krieg lesbar bleibt.
+  - Die Wege des Kriegs sind als helle Linien zu sehen (aus LW1).
+
 ### FX13 Ork-Überfälle ohne Kapitel-Sperre
 Als Spieler will ich, dass die Ork-Überfälle sicher kommen und angekündigt werden, damit ich sie nicht verpasse.
 - Status: OK (automatisch) (v0.90)

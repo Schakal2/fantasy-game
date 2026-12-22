@@ -582,6 +582,19 @@ panelSpec = function () {
            { label: '✕', ok: true, fn: () => { pick = null; } }] };
 };
 
+// ---------- MK1: die Partie auf der Minikarte (eigene Vasallen, Außenposten, wo gerade gekämpft wird) ----------
+const _drawMinimapB = drawMinimap;
+drawMinimap = function () {
+  _drawMinimapB();
+  const [x, y] = mmPos(), k = MM / (MW * T), blink = (performance.now() / 250 | 0) % 2;
+  const dot = (wx, wy, c, sz) => { g.fillStyle = PAL[c]; g.fillRect(Math.round(x + wx * k - sz / 2), Math.round(y + wy * k - sz / 2), sz, sz); };
+  for (const c of cities) if (c.own && c.post) { dot(c.post.x, c.post.y, 0, 7); dot(c.post.x, c.post.y, 13, 5); }
+  for (const u of mins) if (u.hp > 0) dot(u.x, u.y, 13, 2);
+  if (blink) for (const f of fronts) for (let i = 0; i < 3; i++) {
+    const u = mins.find(u => u.front === f && u.lane === i && u.hp > 0 && u.target && u.target.hp > 0) || enemies.find(e => e.front === f && e.lane === i && e.minion && e.hp > 0 && e.target && e.target.hp > 0);
+    if (u) { dot(u.x, u.y, 0, 6); dot(u.x, u.y, 14, 4); }
+  }
+};
 // ---------- Speichern ----------
 const CITYSAVE = 'fantasy-city-1';
 function saveCities() { try { localStorage.setItem(CITYSAVE, JSON.stringify({ v: 1, dead: cities.map(c => Math.round(c.dead)), own: cities.map(c => c.own ? 1 : 0) })); } catch (e) {} }
