@@ -636,7 +636,7 @@ function heroAI(h, dt) {
   const A = h.ai || (h.ai = { t: 0, lane: 1, back: false });
   const f = fronts.length ? fronts.reduce((a, b) => dist(h, b.city.hall || h) < dist(h, a.city.hall || h) ? b : a) : null;
   if (!f) {                                                           // kein Krieg: nur bei einem Überfall zum Dorf laufen und kämpfen
-    const r = enemies.filter(e => e.raider && e.go && e.hp > 0); A.busy = r.length > 0; if (!r.length) return;
+    const hb = structures.find(b => b.type === 'hall' && b.hp > 0), r = hb ? enemies.filter(e => e.raider && e.go && e.hp > 0 && dist(e, hb) < 420) : []; A.busy = r.length > 0; if (!r.length || dist(h, hb) > 900) return;   // nur Angreifer am Dorf, nicht quer über die Karte
     const t = r.reduce((a, b) => dist(h, b) < dist(h, a) ? b : a); h.target = t; aiCast(h, t); return; }
   A.busy = true;
   if ((A.t -= dt) <= 0) { A.t = 8;                                    // Weg wählen: nicht den des gespielten Helden, sonst den mit den meisten Kämpfern

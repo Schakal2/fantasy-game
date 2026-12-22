@@ -1359,7 +1359,7 @@ Als Spieler will ich, dass die Helden, die ich gerade nicht spiele, im Krieg sel
   - Er läuft nie allein in einen Turm und weicht zurück, wenn er deutlich in Unterzahl ist.
   - Unter 50 % Leben zieht er sich zurück, verschnauft außerhalb des Kampfs (8 % Leben je s, am eigenen Ende des Wegs 16 %) und kommt ab 80 % wieder.
   - Über dem Helden steht „⚔ kämpft selbst“ oder „↩ zieht sich zurück“. Wähle ich den Helden an, steuere ich ihn sofort wieder selbst.
-  - Ohne Krieg: Bei einem Ork-Überfall greift er die Angreifer an, sonst bleibt er stehen.
+  - Ohne Krieg: Sind Ork-Angreifer am Dorf (420 px um das Haupthaus) und er ist in der Nähe, greift er sie an; sonst bleibt er stehen. (v0.108: läuft ihnen nicht mehr quer über die Karte entgegen.)
   - Menü: „Helden-Eigenleben: an/aus“.
 - Gemessen (6 min Krieg gegen Grünzahn, Held Stufe 8 ohne Ausrüstung, gespielter Held steht still): freier Held 2 Häuptlinge besiegt, 14 letzte Schläge, 1 Tod, Stufe 8 → 11; etwa die Hälfte der Zeit auf dem Rückzug.
 - Entscheidungen (von mir):
