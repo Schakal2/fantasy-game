@@ -1332,6 +1332,14 @@ Als Spieler will ich die drei Wege als Erdwege im Boden sehen, damit ich weiß, 
   - Die Farb-Punkte (rot / orange / grün) bleiben als Marken alle 64 px.
 - Entscheidung (von mir): Gefällte Bäume auf dem Weg geben kein Holz.
 
+### AN1 Ansagen und Wiederbelebung wie in LoL, KS1 Kriegssegen
+Als Spieler will ich große Momente angesagt bekommen und ein großes Ziel in der Wildnis haben, damit die Partie Höhepunkte hat.
+- Status: OK (automatisch) (v0.96)
+- Prüfpunkte:
+  - Ansagen: „Erstes Blut!“ beim ersten besiegten Häuptling eines Kriegs, „Doppelkill!“ und „Dreifachkill!“ bei mehreren innerhalb von 10 s, „Alle Häuptlinge sind gefallen“, „Turm zerstört!“ mit Weg, „Dein Turm ist gefallen“.
+  - Fällt ein Held im Krieg, dauert die Wiederbelebung 5 s + 2 s je Stufe (höchstens 30 s). Außerhalb des Kriegs bleibt es bei 5 s.
+  - Kriegssegen: Wer im Krieg einen Steingolem besiegt, stärkt alle eigenen Vasallen 3 min lang um 50 % (Leben und Schaden), auch die schon laufenden. Zeichen ✦ in der Kriegszeile.
+
 ### FX13 Ork-Überfälle ohne Kapitel-Sperre
 Als Spieler will ich, dass die Ork-Überfälle sicher kommen und angekündigt werden, damit ich sie nicht verpasse.
 - Status: OK (automatisch) (v0.90)

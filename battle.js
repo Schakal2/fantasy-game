@@ -204,7 +204,7 @@ function laneMid(l) {                                                 // Punkt a
   return l[l.length - 1];
 }
 // ---------- DP1 Dauerhafte Partie: Zahl der eigenen Türme je Weg entscheidet ----------
-const BARR_BACK = 300, BUSH_R = 26;
+const BARR_BACK = 300, BUSH_R = 26, EMP_T = 180;
 const LANE_NEAR = 90, DEF_R = 170, DEF_N = 4, DP = { t: 180 }, LANE_TOWER = { range: 100, dmg: 34, hp: 1200 };   // Türme an einem Weg schießen wie Wachtürme        // Turm gehört zum Weg, wenn er höchstens 90 px daneben steht
 function segDist(px, py, a, b) { const vx = b[0] - a[0], vy = b[1] - a[1], l = vx * vx + vy * vy || 1, k = Math.max(0, Math.min(1, ((px - a[0]) * vx + (py - a[1]) * vy) / l)); return Math.hypot(px - a[0] - vx * k, py - a[1] - vy * k); }
 function laneDist(l, x, y) { let d = Math.hypot(x - l[0][0], y - l[0][1]); for (let i = 1; i < l.length; i++) d = Math.min(d, segDist(x, y, l[i - 1], l[i])); return d; }
@@ -243,20 +243,20 @@ function startFront(c, perm) {
   showBanner(perm ? c.name + ' greift an!' : 'Krieg gegen ' + c.name + '!', src.outpost ? 'Alle ' + WAVE_EVERY + ' s Vasallen aus dem Außenposten' : '2 Türme an einem Weg = eigene Vasallen dort', 5); sfx(perm ? 'alarm' : 'win');
 }
 function spawnWave(f) {
-  const c = f.city, L = heroLvl(), k = 1 + 0.06 * (L - 1);
+  const c = f.city, L = heroLvl(), k0 = 1 + 0.06 * (L - 1), ke = f.empT > 0 ? 1.5 : 1;
   f.short = 0; countTowers(f);
   const orcOf = li => !f.src.outpost ? Math.min(WAVE_MELEE + WAVE_RANGED, 1 + 2 * f.own[li]) : WAVE_MELEE + WAVE_RANGED; f.wn++;   // vom Dorf aus (auch selbst erklärter Krieg): je Weg 1 Ork ohne Turm, 3 mit einem, volle Welle ab 2 Türmen
   const siege = !(c.barr && c.barr.hp > 0 && foeStructs.includes(c.barr));
   if (siege && !f.siege) { f.siege = true; showBanner('Ork-Kaserne gefallen!', 'Ab jetzt läuft auf jedem Weg ein Belagerer mit', 4); }
   f.lanes.forEach((lane, li) => {
     const orcN = orcOf(li);
-    if (siege && laneSends(f, li)) mins.push({ kind: 'siege', side: 0, minion: true, ranged: false, front: f, lane: li, wi: 1, x: lane[0][0], y: lane[0][1] + 10, tx: null, ty: null, speed: 30,
-      hp: Math.round(SIEGE.hp * k), maxHp: Math.round(SIEGE.hp * k), st: { ...SIEGE, dmg: SIEGE.dmg * k, speed: 30, shot: 15 }, cool: 0, swing: 0, face: 1, anim: 0, rd: 0, onDeath() { this.gone = true; } });
+    if (siege && laneSends(f, li)) mins.push({ kind: 'siege', side: 0, minion: true, emp: ke > 1, ranged: false, front: f, lane: li, wi: 1, x: lane[0][0], y: lane[0][1] + 10, tx: null, ty: null, speed: 30,
+      hp: Math.round(SIEGE.hp * (k0 * ke)), maxHp: Math.round(SIEGE.hp * (k0 * ke)), st: { ...SIEGE, dmg: SIEGE.dmg * (k0 * ke), speed: 30, shot: 15 }, cool: 0, swing: 0, face: 1, anim: 0, rd: 0, onDeath() { this.gone = true; } });
     if (f.wn % 3 === 0) {                                             // LR2: jede 3. Welle bringt je Seite einen Katapult-Vasallen (stark gegen Gebäude)
-      if (laneSends(f, li)) mins.push({ kind: 'cmin', side: 0, minion: true, ranged: true, cannon: true, bld: 2, front: f, lane: li, wi: 1, x: lane[0][0], y: lane[0][1] - 12, tx: null, ty: null, speed: 32,
-        hp: Math.round(300 * k), maxHp: Math.round(300 * k), st: { hp: 300, dmg: 22 * k, range: 80, cd: 1.8, speed: 32, shot: 15 }, cool: 0.6, swing: 0, face: 1, anim: 0, rd: 0, onDeath() { this.gone = true; } });
+      if (laneSends(f, li)) mins.push({ kind: 'cmin', side: 0, minion: true, emp: ke > 1, ranged: true, cannon: true, bld: 2, front: f, lane: li, wi: 1, x: lane[0][0], y: lane[0][1] - 12, tx: null, ty: null, speed: 32,
+        hp: Math.round(300 * (k0 * ke)), maxHp: Math.round(300 * (k0 * ke)), st: { hp: 300, dmg: 22 * (k0 * ke), range: 80, cd: 1.8, speed: 32, shot: 15 }, cool: 0.6, swing: 0, face: 1, anim: 0, rd: 0, onDeath() { this.gone = true; } });
       if (cityAlive(c) && orcN >= 3) { const e = makeEnemy('vcannon', lane[lane.length - 1][0], lane[lane.length - 1][1] + 12);
-        e.st = { ...e.st, hp: Math.round(e.st.hp * k), dmg: e.st.dmg * k }; e.hp = e.maxHp = e.st.hp;
+        e.st = { ...e.st, hp: Math.round(e.st.hp * k0), dmg: e.st.dmg * k0 }; e.hp = e.maxHp = e.st.hp;
         e.minion = true; e.ranged = true; e.cannon = true; e.bld = 2; e.side = 1; e.front = f; e.lane = li; e.wi = lane.length - 2; e.raid = true; e.respawn = Infinity; e.ai = minionAI; e.cool = 0.6; enemies.push(e); }
     }
     for (let j = 0; j < WAVE_MELEE + WAVE_RANGED; j++) {
@@ -264,14 +264,14 @@ function spawnWave(f) {
       // eigene Seite: kostet Nahrung; reicht sie nicht, bleibt die Welle kleiner
       if (laneSends(f, li)) {
         const S = ranged ? { hp: 80, dmg: 10, range: 60, cd: 1.5 } : { hp: 130, dmg: 9, range: 14, cd: 1.2 };
-        mins.push({ kind: ranged ? 'archer' : 'soldier', side: 0, minion: true, ranged, front: f, lane: li, wi: 1, x: lane[0][0] + off, y: lane[0][1] + (j - 2) * 4,
-          tx: null, ty: null, speed: 34, hp: Math.round(S.hp * k), maxHp: Math.round(S.hp * k), st: { ...S, dmg: S.dmg * k, speed: 34, shot: 15 }, cool: j * 0.1, swing: 0, face: 1, anim: 0, rd: 0,
+        mins.push({ kind: ranged ? 'archer' : 'soldier', side: 0, minion: true, emp: ke > 1, ranged, front: f, lane: li, wi: 1, x: lane[0][0] + off, y: lane[0][1] + (j - 2) * 4,
+          tx: null, ty: null, speed: 34, hp: Math.round(S.hp * (k0 * ke)), maxHp: Math.round(S.hp * (k0 * ke)), st: { ...S, dmg: S.dmg * (k0 * ke), speed: 34, shot: 15 }, cool: j * 0.1, swing: 0, face: 1, anim: 0, rd: 0,
           onDeath() { this.gone = true; } });
       }
       // Ork-Seite (von der Halle aus, Weg rückwärts)
       if (!cityAlive(c) || j >= WAVE_MELEE && j - WAVE_MELEE >= orcN - Math.min(orcN, WAVE_MELEE) || j < WAVE_MELEE && j >= orcN) continue;
       const e = makeEnemy(ranged ? 'vspear' : 'vgrunt', lane[lane.length - 1][0] + off, lane[lane.length - 1][1] - (j - 2) * 4);
-      e.st = { ...e.st, hp: Math.round(e.st.hp * k), dmg: e.st.dmg * k }; e.hp = e.maxHp = e.st.hp;
+      e.st = { ...e.st, hp: Math.round(e.st.hp * k0), dmg: e.st.dmg * k0 }; e.hp = e.maxHp = e.st.hp;
       e.minion = true; e.ranged = ranged; e.side = 1; e.front = f; e.lane = li; e.wi = lane.length - 2; e.raid = true; e.respawn = Infinity; e.ai = minionAI; e.cool = j * 0.1;
       enemies.push(e);
     }
@@ -360,13 +360,21 @@ hit = function (t, dmg, src, crit) {
     const f = t.front || (t.city && frontOf(t.city)); if (f) f.kills++;
     if (t.minion) { if (f) f.cs = (f.cs || 0) + 1; const n = LASTHIT_GOLD[t.cannon ? 'cannon' : t.ranged ? 'ranged' : 'melee']; gold += n; floats.push({ x: t.x, y: t.y, h: 16, t: 0.9, txt: '+' + n, c: 14 }); }
   }
-  if (before > 0 && t.hp <= 0 && heroes.includes(t) && src) { const f = src.front || (src.city && frontOf(src.city)); if (f) f.deaths = (f.deaths || 0) + 1; }
-  if (t.ohero && before > 0 && t.hp <= 0) { const f0 = frontOf(t.city); if (f0 && src && (heroes.includes(src) || src.owner)) f0.hk = (f0.hk || 0) + 1; showBanner(t.name + ' besiegt!', '', 2.5); const c = t.city, i = c.heroes.indexOf(t); if (i >= 0) c.heroT[i] = 10 + 2 * heroLvl(); }
+  if (before > 0 && t.hp <= 0 && heroes.includes(t) && src) { const f = src.front || (src.city && frontOf(src.city)); if (f) { f.deaths = (f.deaths || 0) + 1;
+    t.dead = Math.min(30, 5 + 2 * (t.lvl - 1)); showBanner((t.name || 'Dein Held') + ' ist gefallen', 'Zurück in ' + Math.round(t.dead) + ' s', 3); } }   // AN1: Wiederbelebung dauert im Krieg mit der Stufe länger (wie in LoL)
+  if (before > 0 && t.hp <= 0 && t.type === 'otower' && t.city && frontOf(t.city)) { showBanner('Turm zerstört!', ['Oberer', 'Mittlerer', 'Unterer'][t.lane] + ' Weg · ' + (t.outer ? 'jetzt der innere Turm' : 'der Weg zur Halle ist frei'), 3); sfx('win'); }
+  if (before > 0 && t.hp <= 0 && t.type === 'tower' && t.laneTw && fronts.length) { showBanner('Dein Turm ist gefallen', '', 3); sfx('lose'); }
+  if (t.ohero && before > 0 && t.hp <= 0) { const f0 = frontOf(t.city); if (f0 && src && (heroes.includes(src) || src.owner)) f0.hk = (f0.hk || 0) + 1;
+    { const now = performance.now(), AN = hit.an || (hit.an = { t: 0, n: 0 }); AN.n = now - AN.t < 10000 ? AN.n + 1 : 1; AN.t = now;   // AN1: Ansagen wie in LoL
+      const all = t.city.heroes.every(e => !e || e.hp <= 0), first = f0 && !f0.fb; if (f0) f0.fb = true;
+      showBanner(AN.n >= 3 ? 'Dreifachkill!' : AN.n === 2 ? 'Doppelkill!' : first ? 'Erstes Blut!' : t.name + ' besiegt!', all ? 'Alle Häuptlinge sind gefallen' : AN.n >= 2 || first ? t.name + ' besiegt' : '', 3); if (AN.n >= 2 || first || all) sfx('win'); } const c = t.city, i = c.heroes.indexOf(t); if (i >= 0) c.heroT[i] = 10 + 2 * heroLvl(); }
   if (recall && t === sel && t.hp < before) { recall = null; say(sel, 'Rückruf unterbrochen'); }
 };
 const _onKillB = onKill;
 onKill = function (e, src) {
   if (e.minion) { for (const h of heroes) if (h.hp > 0 && dist(h, e) < XP_R) gainXp(h, e.st.xp); return; }   // keine Beute, keine Quests
+  if (e.kind === 'steingolem' && fronts.length) { for (const f of fronts) f.empT = EMP_T; for (const u of mins) if (!u.emp) { u.emp = true; u.maxHp = Math.round(u.maxHp * 1.5); u.hp = Math.round(u.hp * 1.5); u.st = { ...u.st, dmg: u.st.dmg * 1.5 }; }
+    showBanner('Kriegssegen!', 'Deine Vasallen sind 3 min lang 50 % stärker', 5); sfx('win'); }   // KS1: der Steingolem ist unser „Baron“
   _onKillB(e, src);
 };
 HOOKS.update.push(dt => {
@@ -437,7 +445,7 @@ HOOKS.update.push(dt => {
   for (const u of allies) if (u.defT > 0) { u.defT -= dt; if (!isArmy(u) && u.hp > 0 && !u.job) { if (u.hp < u.maxHp * 0.4) { u.target = null; u.defT = 0; const hb = structures.find(b => b.type === 'hall'); if (hb) goTo(u, hb.x, hb.y + hb.r + 6); continue; } if (u.target && u.target.hp <= 0) u.target = null; allyFight(u, dt); } }   // Arbeiter kämpfen nur als Verteidiger
   // Kriege (NT4)
   for (const f of [...fronts]) {
-    f.t += dt;
+    f.t += dt; if (f.empT > 0) f.empT -= dt;
     if ((f.waveT -= dt) <= 0) { f.waveT = WAVE_EVERY; spawnWave(f); }
     if (!cityAlive(f.city)) { endFront(f, true); continue; }
     { const c = f.city, up = c.barr && c.barr.hp > 0 && foeStructs.includes(c.barr);   // LR2: Ork-Kaserne steht nach 5 min wieder (wie der Inhibitor)
@@ -505,7 +513,7 @@ HOOKS.ui.push(() => {
     g.fillStyle = PAL[15]; g.fillText('⚔ Krieg gegen ' + wc.name, x + w / 2, y + h / 2 + 1); }
   for (const u of mins) if (u.hp > 0 && u.hp < u.maxHp && inView(u.x, u.y)) hpBar(u.x, u.y, 22 * USC, u.hp / u.maxHp, 12);
   if (!(typeof alarm !== 'undefined' && alarm.t > 0)) fronts.forEach((f, i) => {   // je Krieg eine Zeile oben
-    const tm = Math.floor(f.t), txt = '⚔ ' + f.city.name + (f.siege ? ' ★' : '') + ' ' + (tm / 60 | 0) + ':' + String(tm % 60).padStart(2, '0') + ' · Welle ' + Math.ceil(f.waveT) + ' s · Türme ' + f.city.towers.filter(twAlive).length + '/' + f.city.towers.length
+    const tm = Math.floor(f.t), txt = '⚔ ' + f.city.name + (f.siege ? ' ★' : '') + (f.empT > 0 ? ' ✦' : '') + ' ' + (tm / 60 | 0) + ':' + String(tm % 60).padStart(2, '0') + ' · Welle ' + Math.ceil(f.waveT) + ' s · Türme ' + f.city.towers.filter(twAlive).length + '/' + f.city.towers.length
       + (f.src.outpost ? '' : ' · eigene ' + (f.own || [0, 0, 0]).join('/')) + ' · K/T/V ' + (f.hk || 0) + '/' + (f.deaths || 0) + '/' + (f.cs || 0);   // LR2: Punktestand wie in LoL (Kills, Tode, Vasallen)
     fitFont(txt, W - 150, 12); const w = g.measureText(txt).width + 14, y = 38 + i * 22;
     g.fillStyle = PAL[0]; g.fillRect(W / 2 - w / 2, y, w, 20); g.fillStyle = PAL[15]; g.fillText(txt, W / 2, y + 11);

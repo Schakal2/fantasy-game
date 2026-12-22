@@ -567,3 +567,10 @@ Story LR2 · v0.94
 3. Neben einem Weg steht ein Büschel hohes Gras. Hineinlaufen: „versteckt“ erscheint, Ork-Vasallen laufen vorbei.
 4. Aus dem Busch zuschlagen: Du bist 2 s sichtbar.
 5. Ork-Kaserne zerstören, 5 min warten: Sie steht wieder, die Belagerer bleiben aus.
+
+## TP45 – Ansagen und Kriegssegen (ca. 8 Min)
+Story AN1, KS1 · v0.96
+1. Im Krieg den ersten Häuptling besiegen: „Erstes Blut!“. Zwei kurz nacheinander: „Doppelkill!“.
+2. Einen Ork-Turm zerstören: „Turm zerstört!“ mit dem Namen des Wegs.
+3. Im Krieg sterben: Meldung mit Wartezeit, sie wächst mit der Stufe.
+4. Im Krieg einen Steingolem (Gebirge) besiegen: „Kriegssegen!“, deine Vasallen haben mehr Leben, in der Kriegszeile steht ✦.
