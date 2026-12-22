@@ -236,7 +236,7 @@ HOOKS.ui.push(() => {                               // Stärkungen des gewählte
   g.setTransform(DPR, 0, 0, DPR, 0, 0); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = 'bold 10px monospace';
   for (const e of enemies) if (e.hp > 0 && WBUFF_OF[e.kind] && inView(e.x, e.y)) {                // Buff-Monster erkennbar machen
     const B = WBUFF[WBUFF_OF[e.kind]], [sx, sy] = toScreen(e.x, e.y, 46);
-    g.fillStyle = PAL[0]; g.fillText('◆ ' + B.name, sx + 1, sy + 1); g.fillStyle = PAL[B.c]; g.fillText('◆ ' + B.name, sx, sy);
+    if (hudFree(sx, sy)) { g.fillStyle = PAL[0]; g.fillText('◆ ' + B.name, sx + 1, sy + 1); g.fillStyle = PAL[B.c]; g.fillText('◆ ' + B.name, sx, sy); }
   }
   if (!zShown()) return;
   g.setTransform(DPR, 0, 0, DPR, 0, 0); g.textAlign = 'right'; g.textBaseline = 'middle'; g.font = 'bold 11px monospace';

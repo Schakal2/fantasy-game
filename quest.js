@@ -309,7 +309,7 @@ function drawQuest() {
     const [sx, sy] = toScreen(n.x, n.y, 30 * USC), q = cur();
     const mark = q && Q.st === 'avail' && q.giver === n ? '!' : q && Q.st === 'ready' && q.back === n ? '?' : '';
     g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.font = '11px monospace'; g.fillStyle = PAL[0]; g.fillText(n.name, sx + 1, sy + 1); g.fillStyle = PAL[15]; g.fillText(n.name, sx, sy);
+    g.font = '11px monospace'; if (hudFree(sx, sy)) { g.fillStyle = PAL[0]; g.fillText(n.name, sx + 1, sy + 1); g.fillStyle = PAL[15]; g.fillText(n.name, sx, sy); }
     if (mark) { g.font = 'bold 26px monospace'; g.fillStyle = PAL[0]; g.fillText(mark, sx + 2, sy - 20); g.fillStyle = PAL[14]; g.fillText(mark, sx, sy - 22); }
   }
   drawTrack();
@@ -320,7 +320,7 @@ function drawQuest() {
     g.font = 'bold ' + fs + 'px monospace';
     g.fillStyle = PAL[0]; g.fillText(bannerTxt, W / 2 + 2, H / 3 + 2);
     g.fillStyle = PAL[14]; g.fillText(bannerTxt, W / 2, H / 3);
-    if (bannerSub) { g.font = Math.round(fs * 0.6) + 'px monospace'; g.fillStyle = PAL[0]; g.fillText(bannerSub, W / 2 + 1, H / 3 + fs + 1); g.fillStyle = PAL[15]; g.fillText(bannerSub, W / 2, H / 3 + fs); }
+    if (bannerSub) { let fb = Math.round(fs * 0.6); g.font = fb + 'px monospace'; const bw = g.measureText(bannerSub).width; if (bw > W - 16) { fb = Math.max(9, Math.floor(fb * (W - 16) / bw)); g.font = fb + 'px monospace'; } g.fillStyle = PAL[0]; g.fillText(bannerSub, W / 2 + 1, H / 3 + fs + 1); g.fillStyle = PAL[15]; g.fillText(bannerSub, W / 2, H / 3 + fs); }
     g.globalAlpha = 1;
   }
 }

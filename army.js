@@ -164,7 +164,7 @@ HOOKS.ui.push(() => {
   if (!A.won && foeStructs.some(b => b.type === 'obarr' && !b.city || b.type === 'obarr' && b.city && b.city.fort) && !(typeof alarm !== 'undefined' && alarm.t > 0)) {   // FX13: Überfall ankündigen
     const go = enemies.filter(e => e.raider && e.go && e.hp > 0).length, s = Math.ceil(A.raidT);
     const txt = go ? '☠ ' + go + ' Orks greifen an' : s <= 90 ? '☠ Ork-Überfall in ' + (s / 60 | 0) + ':' + String(s % 60).padStart(2, '0') : '';
-    if (txt) { g.font = '12px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; const w = g.measureText(txt).width + 14, y = H - 44;
+    if (txt) { g.font = '12px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; const w = g.measureText(txt).width + 14, y = 68 + (typeof fronts !== 'undefined' ? fronts.length * 22 : 0) + (typeof warCity === 'function' && warCity() ? 36 : 0);   // UI1: oben unter den Kriegszeilen statt über den Knöpfen unten
       g.fillStyle = PAL[0]; g.fillRect(W / 2 - w / 2, y, w, 18); g.fillStyle = PAL[go ? 6 : 9]; g.fillText(txt, W / 2, y + 10); }
   }
   if (dragBox) { const [a, b, c, d] = dragBox; g.strokeStyle = PAL[14]; g.lineWidth = 1; g.strokeRect(Math.min(a, c) + 0.5, Math.min(b, d) + 0.5, Math.abs(c - a), Math.abs(d - b)); }

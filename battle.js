@@ -507,10 +507,10 @@ HOOKS.ui.push(() => {
   g.setTransform(DPR, 0, 0, DPR, 0, 0); g.textAlign = 'center'; g.textBaseline = 'middle';
   for (const c of cities) if (c.hall && inView(c.hall.x, c.hall.y, 40)) {      // Stadtname über der Halle
     const [sx, sy] = toScreen(c.hall.x, c.hall.y, 48); g.font = 'bold 12px monospace';
-    g.fillStyle = PAL[0]; g.fillText(c.name + ' (Stufe ' + c.lvl + ')', sx + 1, sy + 1); g.fillStyle = PAL[6]; g.fillText(c.name + ' (Stufe ' + c.lvl + ')', sx, sy);
+    if (hudFree(sx, sy)) { g.fillStyle = PAL[0]; g.fillText(c.name + ' (Stufe ' + c.lvl + ')', sx + 1, sy + 1); g.fillStyle = PAL[6]; g.fillText(c.name + ' (Stufe ' + c.lvl + ')', sx, sy); }
   }
   for (const c of cities) if (c.own && c.post && inView(c.post.x, c.post.y, 40)) { const [sx, sy] = toScreen(c.post.x, c.post.y, 48); g.font = 'bold 12px monospace';
-    g.fillStyle = PAL[0]; g.fillText(c.name + ' (eingenommen)', sx + 1, sy + 1); g.fillStyle = PAL[13]; g.fillText(c.name + ' (eingenommen)', sx, sy); }
+    if (hudFree(sx, sy)) { g.fillStyle = PAL[0]; g.fillText(c.name + ' (eingenommen)', sx + 1, sy + 1); g.fillStyle = PAL[13]; g.fillText(c.name + ' (eingenommen)', sx, sy); } }
   if (shopPost() && !panelOn()) { const [x, y, w, h] = shopBtn(); g.font = 'bold 13px monospace'; g.fillStyle = PAL[0]; g.fillRect(x - 2, y - 2, w + 4, h + 4); g.fillStyle = PAL[9]; g.fillRect(x, y, w, h);
     g.fillStyle = PAL[15]; g.fillText('Laden', x + w / 2, y + h / 2 + 1); }
   for (const f of fronts) f.lanes.forEach((l, li) => {                 // DP1: Wege sichtbar
@@ -525,7 +525,8 @@ HOOKS.ui.push(() => {
     g.fillStyle = PAL[15]; g.fillText('⚔ Krieg gegen ' + wc.name, x + w / 2, y + h / 2 + 1); }
   for (const u of mins) if (u.hp > 0 && u.hp < u.maxHp && inView(u.x, u.y)) hpBar(u.x, u.y, 22 * USC, u.hp / u.maxHp, 12);
   if (!(typeof alarm !== 'undefined' && alarm.t > 0)) fronts.forEach((f, i) => {   // je Krieg eine Zeile oben
-    const tm = Math.floor(f.t), txt = '⚔ ' + f.city.name + (f.siege ? ' ★' : '') + (f.empT > 0 ? ' ✦' : '') + ' ' + (tm / 60 | 0) + ':' + String(tm % 60).padStart(2, '0') + ' · Welle ' + Math.ceil(f.waveT) + ' s · Türme ' + f.city.towers.filter(twAlive).length + '/' + f.city.towers.length
+    const tm = Math.floor(f.t), slim = W < 560, txt = slim ? '⚔ ' + f.city.name + (f.siege ? ' ★' : '') + (f.empT > 0 ? ' ✦' : '') + ' ' + (tm / 60 | 0) + ':' + String(tm % 60).padStart(2, '0') + ' · Türme ' + f.city.towers.filter(twAlive).length + '/' + f.city.towers.length + ' · ' + (f.hk || 0) + '/' + (f.deaths || 0) + '/' + (f.cs || 0)
+      : '⚔ ' + f.city.name + (f.siege ? ' ★' : '') + (f.empT > 0 ? ' ✦' : '') + ' ' + (tm / 60 | 0) + ':' + String(tm % 60).padStart(2, '0') + ' · Welle ' + Math.ceil(f.waveT) + ' s · Türme ' + f.city.towers.filter(twAlive).length + '/' + f.city.towers.length
       + (f.src.outpost ? '' : ' · eigene ' + (f.own || [0, 0, 0]).join('/')) + ' · K/T/V ' + (f.hk || 0) + '/' + (f.deaths || 0) + '/' + (f.cs || 0);   // LR2: Punktestand wie in LoL (Kills, Tode, Vasallen)
     fitFont(txt, W - 150, 12); const w = g.measureText(txt).width + 14, y = 38 + i * 22;
     g.fillStyle = PAL[0]; g.fillRect(W / 2 - w / 2, y, w, 20); g.fillStyle = PAL[15]; g.fillText(txt, W / 2, y + 11);

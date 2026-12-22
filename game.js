@@ -1,7 +1,7 @@
 // Fantasy – Stufe 1. Reines JS + Canvas, kein Build.
 'use strict';
 
-const VERSION = 'v0.105';
+const VERSION = 'v0.106';
 
 // DawnBringer 16 (freie Palette). Index -> Farbe.
 const PAL = ['#140c1c', '#442434', '#30346d', '#4e4a4e', '#854c30', '#346524', '#d04648', '#757161',
@@ -32,6 +32,16 @@ for (const e of ['touchmove', 'gesturestart', 'contextmenu'])
 
 // ---------- Zufall mit Seed (gleiche Zahl -> gleiche Karte) ----------
 const SEED = 1337;
+// UI1: Schilder in der Welt (Namen, „Glut“, Vorkommen) nicht über die Bedienflächen malen: Porträts, obere Leiste, Knöpfe rechts, Minikarte, untere Leisten.
+function hudFree(sx, sy) {
+  if (sy < 46) return false;
+  if (sx < 70 && sy < 14 + 52 * (typeof heroes !== 'undefined' ? heroes.length : 2)) return false;
+  if (sx > W - 64 && sy < 112) return false;
+  if (typeof mmPos === 'function' && typeof MM !== 'undefined') { const [mx, my] = mmPos(); if (sx > mx - 30 && sx < mx + MM + 30 && sy > my - 10 && sy < my + MMH + 10) return false; }
+  if (typeof stratOn === 'function' && stratOn() && sy > H - 68) return false;
+  if (typeof panelOn === 'function' && panelOn() && sy > H - PANEL_H - 8) return false;
+  return true;
+}
 function hash2(x, y, s) {
   let h = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263) ^ Math.imul(s | 0, 1274126177);
   h = Math.imul(h ^ (h >>> 13), 1103515245);

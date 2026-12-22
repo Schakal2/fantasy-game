@@ -1349,6 +1349,16 @@ Als Spieler will ich auf der Minikarte sehen, wo die Wellen stehen und wo gekäm
   - Wildtiere sind nur noch kleine dunkle Punkte, damit der Krieg lesbar bleibt.
   - Die Wege des Kriegs sind als helle Linien zu sehen (aus LW1).
 
+### UI1 Keine überlappenden Texte oben und unten
+Als Spieler will ich, dass Schilder und Meldungen die Bedienflächen nicht überdecken, damit ich auf dem Handy alles lesen und treffen kann.
+- Status: OK (automatisch) (v0.106)
+- Prüfpunkte:
+  - Schilder in der Welt („Glut“, Vorkommen, Namen, Truhe, Händler, Stadtnamen) werden nicht mehr über Porträts, obere Leiste, Knöpfe rechts, Minikarte und untere Leisten gemalt.
+  - Die Meldung „Ork-Überfall in …“ steht oben unter den Kriegszeilen statt unten über den Knöpfen.
+  - Schmale Bildschirme (unter 560 px) bekommen eine kurze Kriegszeile: Stadt, Zeit, Türme, K/T/V.
+  - Die Unterzeile großer Einblendungen wird verkleinert, bis sie ins Bild passt.
+- Geprüft im Handy-Format 402 × 710 in Held-, Strategie- und Kriegsansicht.
+
 ### WP1 Reste alter Pflasterung auf den Wegen
 Als Spieler will ich, dass die Wege stellenweise gepflastert sind, damit sie nach alter Heerstraße aussehen und nicht nur nach Erde.
 - Status: OK (automatisch) (v0.105)

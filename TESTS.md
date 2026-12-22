@@ -615,3 +615,9 @@ Story FE1, FS1 · v0.104
 2. An einer Ork-Stadt brennen die Schalen rot-orange, auch neben jedem Turm.
 3. Einen Ork-Turm zerstören: seine Schale verschwindet kurz darauf.
 4. Ins Gebirge laufen: Felsen sind schiefe Brocken, keine Würfel.
+
+## TP52 – Texte überlappen nicht (ca. 3 Min, Handy)
+Story UI1 · v0.106
+1. Herauszoomen und die Karte so schieben, dass „Glut“-Schilder oben links wären: über den Helden-Bildern steht nichts mehr.
+2. Auf „Ork-Überfall in …“ warten: die Meldung steht oben, die Knöpfe unten sind frei.
+3. Krieg erklären: die Kriegszeile passt zwischen Helden-Bilder und Zahnrad, die Unterzeile der Einblendung ist ganz lesbar.

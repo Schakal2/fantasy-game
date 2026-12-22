@@ -361,7 +361,7 @@ function drawItems() {
   });
   if (R3) {                                         // Name über dem Händler
     const [sx, sy] = toScreen(merchant.x, merchant.y, 30 * USC);
-    g.font = '11px monospace'; g.fillStyle = PAL[0]; g.fillText('Händler', sx + 1, sy + 1); g.fillStyle = PAL[14]; g.fillText('Händler', sx, sy);
+    g.font = '11px monospace'; if (hudFree(sx, sy)) { g.fillStyle = PAL[0]; g.fillText('Händler', sx + 1, sy + 1); g.fillStyle = PAL[14]; g.fillText('Händler', sx, sy); }
   }
 }
 const SHOP_W = 270, ROW = 38;
