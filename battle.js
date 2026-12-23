@@ -417,7 +417,7 @@ HOOKS.update.push(dt => {
     const a = fshots[i], st = 200 * dt; a.x += Math.cos(a.a) * st; a.y += Math.sin(a.a) * st; a.left -= st;
     a.t.x = a.x + Math.cos(a.a) * 99; a.t.y = a.y + Math.sin(a.a) * 99;
     const t = [...heroes, ...mins, ...allies].find(u => u.hp > 0 && Math.hypot(u.x - a.x, u.y - a.y) < LINE_R);
-    if (t) { hit(t, a.dmg, a.src); if (a.slow && t.hp > 0) { t.slowK = 0.55; t.slowT = 2; floats.push({ x: t.x, y: t.y, h: 30, t: 0.8, txt: 'verlangsamt', c: 13 }); } fshots.splice(i, 1); } else if (a.left <= 0) fshots.splice(i, 1);
+    if (t) { dtype = 'm'; hit(t, a.dmg, a.src); dtype = null; if (a.slow && t.hp > 0) { t.slowK = 0.55; t.slowT = ccT(t, 2); floats.push({ x: t.x, y: t.y, h: 30, t: 0.8, txt: 'verlangsamt', c: 13 }); } fshots.splice(i, 1); } else if (a.left <= 0) fshots.splice(i, 1);
   }
   // Rückruf
   if (recall) {

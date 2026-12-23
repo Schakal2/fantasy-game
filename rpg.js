@@ -49,7 +49,10 @@ function heroStats(h) {
   h.mana = Math.min(h.mana ?? h.maxMana, h.maxMana);
   h.range = C.range + m('range');
   h.acd = C.cd * (1 - m('acdPct') / 100);
-  h.crit = m('crit'); h.leech = m('leech'); h.armor = m('armor'); h.regen = MANA_REGEN + m('regen');
+  h.crit = m('crit'); h.leech = m('leech'); h.regen = MANA_REGEN + m('regen');
+  h.armor = 20 + 2 * l + m('armor'); h.mr = 20 + l + m('mr');                    // SB1: Grundwerte wachsen mit dem Level
+  h.leth = m('leth'); h.apenPct = m('apenPct'); h.mpen = m('mpen'); h.ten = Math.min(TEN_MAX, m('ten'));
+  h.magic = h.cls === 'mage' || h.cls === 'summoner';                            // Magier und Beschwörer machen magischen Schaden
   h.baseSpeed = (STATS.hero.speed + bonus(h, 'speed') + m('speed')) * (1 + m('speedPct') / 100);
   if (!h.dash) h.speed = h.baseSpeed;
   if (h.hp > 0) h.hp = Math.round(h.maxHp * f);
@@ -60,7 +63,7 @@ function heroModel(h) { return typeof lookModel === 'function' && h.look ? lookM
 // Schaden würfeln: Vielfaches, Talent-Bonus der Fähigkeit (qPct …), kritischer Treffer = doppelt.
 function roll(h, mult, key) {
   const crit = Math.random() * 100 < h.crit;
-  return [Math.max(1, Math.round(h.dmg * mult * (1 + (key ? mod(h, key.toLowerCase() + 'Pct') : 0) / 100) * (crit ? 2 : 1))), crit];
+  return [Math.max(1, Math.round(h.dmg * mult * (1 + (key ? mod(h, key.toLowerCase() + 'Pct') : 0) / 100) * (crit ? 1.75 : 1))), crit];   // SB1: Krit = 175 %
 }
 // Angriff eines Helden: Nahkampf trifft sofort, Fernkampf schießt ein Geschoss.
 function heroAttack(h, t, mult = 1, key = null, c = null, fx = null) {
@@ -72,8 +75,8 @@ function heroAttack(h, t, mult = 1, key = null, c = null, fx = null) {
 // ST1: Zusatz-Wirkung einer Fähigkeit auf einen Gegner. fx = { slow: [Faktor, s], stun: s, burn: [Vielfaches des Schadens, s] }
 function applyFx(t, fx, src) {
   if (!fx || !t || !t.enemy || t.hp <= 0 || t.building) return;
-  if (fx.slow) { t.slowK = fx.slow[0]; t.slowT = Math.max(t.slowT || 0, fx.slow[1]); }
-  if (fx.stun) { t.frozen = Math.max(t.frozen || 0, fx.stun); floats.push({ x: t.x, y: t.y, h: 30, t: 0.8, txt: 'betäubt', c: 15 }); }
+  if (fx.slow) { t.slowK = fx.slow[0]; t.slowT = Math.max(t.slowT || 0, ccT(t, fx.slow[1])); }
+  if (fx.stun) { t.frozen = Math.max(t.frozen || 0, ccT(t, fx.stun)); floats.push({ x: t.x, y: t.y, h: 30, t: 0.8, txt: 'betäubt', c: 15 }); }
   if (fx.burn) t.burn = { t: fx.burn[1], dps: fx.burn[0] * src.dmg / fx.burn[1], src, tick: 0.5 };
 }
 for (const h of heroes) { h.lvl = 1; h.xp = 0; heroStats(h); }
@@ -172,7 +175,7 @@ function cast(k, h = sel, aim = null) {
     h.rain = { x, y, S, k, t: S.time + (S.delay || 0), tick: S.delay || 0 };
     rings.push({ x, y, r: S.r, t: (S.delay || 0) + 0.3, c: 6 });
   }
-  h.mana -= S.mana; h.cds[k] = S.cd * (1 - mod(h, 'cdPct') / 100);
+  h.mana -= S.mana; h.cds[k] = S.cd * 100 / (100 + mod(h, 'cdPct'));   // SB1: Zaubertempo wie Ability Haste
   sfx('swing');
 }
 function updateSkills(h, dt) {
@@ -265,14 +268,15 @@ const ITEMS = {
   // IT1: große Gegenstände – werden aus dem einfachen Teil des Platzes gebaut (from), jeder mit eigener Rolle
   blutklinge:   { name: 'Blutklinge',   info: '+14 Schaden, 10 % Lebensraub',      price: 450, dmg: 14, leech: 10, c: 6, slot: 'weapon', from: 'sword' },
   windklinge:   { name: 'Windschneide', info: '+8 Sch., 25 % schneller, 15 % Krit', price: 450, dmg: 8, acdPct: 25, crit: 15, c: 11, slot: 'weapon', from: 'sword' },
-  mauerbrecher: { name: 'Mauerbrecher', info: '+10 Sch., +40 % gegen Gebäude',     price: 420, dmg: 10, siege: 40, c: 9, slot: 'weapon', from: 'sword' },
-  runenklinge:  { name: 'Runenklinge',  info: '+8 Sch., +40 Mana, 20 % Tempo Zauber', price: 420, dmg: 8, mana: 40, cdPct: 20, c: 13, slot: 'weapon', from: 'sword' },
-  dornenpanzer: { name: 'Dornenpanzer', info: '+90 Leben, 10 Rüstung, 25 % zurück', price: 430, hp: 90, armor: 10, thorns: 25, c: 5, slot: 'armor', from: 'armor' },
+  mauerbrecher: { name: 'Mauerbrecher', info: '+10 Sch., +40 % Gebäude, 30 % Durchdr.', price: 420, dmg: 10, siege: 40, apenPct: 30, c: 9, slot: 'weapon', from: 'sword' },
+  runenklinge:  { name: 'Runenklinge',  info: '20 Zaubertempo, 15 Magiedurchdringung', price: 420, dmg: 8, mana: 40, cdPct: 20, mpen: 15, c: 13, slot: 'weapon', from: 'sword' },
+  schattendolch: { name: 'Schattendolch', info: '+12 Schaden, 15 Durchschlag',         price: 430, dmg: 12, leth: 15, c: 5, slot: 'weapon', from: 'sword' },
+  dornenpanzer: { name: 'Dornenpanzer', info: '+90 Leben, 40 Rüstung, 25 % zurück', price: 430, hp: 90, armor: 40, thorns: 25, c: 5, slot: 'armor', from: 'armor' },
   trollherz:    { name: 'Trollherz',    info: '+150 Leben, heilt 1,5 % je s',      price: 450, hp: 150, hpRegen: 1.5, c: 11, slot: 'armor', from: 'armor' },
-  geisterrobe:  { name: 'Geisterrobe',  info: '+70 Leben, +60 Mana, 10 % Zauber',  price: 400, hp: 70, mana: 60, cdPct: 10, c: 13, slot: 'armor', from: 'armor' },
+  geisterrobe:  { name: 'Geisterrobe',  info: '+70 Leben, 40 Magieres., 10 Zaubertempo', price: 400, hp: 70, mana: 60, mr: 40, cdPct: 10, c: 13, slot: 'armor', from: 'armor' },
   eilstiefel:   { name: 'Eilstiefel',   info: '+24 Tempo',                         price: 260, speed: 24, c: 14, slot: 'boots', from: 'boots' },
-  eisensohlen:  { name: 'Eisensohlen',  info: '+14 Tempo, 12 Rüstung',             price: 300, speed: 14, armor: 12, c: 7, slot: 'boots', from: 'boots' },
-  zauberschuhe: { name: 'Zauberschuhe', info: '+14 Tempo, 10 % Tempo Zauber',      price: 300, speed: 14, cdPct: 10, c: 13, slot: 'boots', from: 'boots' },
+  eisensohlen:  { name: 'Eisensohlen',  info: '+14 Tempo, 20 Rüstung, 30 % Zähigkeit', price: 300, speed: 14, armor: 20, ten: 30, c: 7, slot: 'boots', from: 'boots' },
+  zauberschuhe: { name: 'Zauberschuhe', info: '+14 Tempo, 10 Zaubertempo',          price: 300, speed: 14, cdPct: 10, c: 13, slot: 'boots', from: 'boots' },
   phoenixfeder: { name: 'Phönixfeder',  info: 'steht alle 3 min mit 40 % wieder auf', price: 500, revive: 1, c: 9, slot: 'ring', from: 'ring' },
   blutrubin:    { name: 'Blutrubin',    info: '+4 Schaden, 20 % Krit',             price: 400, dmg: 4, crit: 20, c: 6, slot: 'ring', from: 'ring' },
   quellstein:   { name: 'Quellstein',   info: '+60 Mana, +4 Mana je s',            price: 350, mana: 60, regen: 4, c: 8, slot: 'ring', from: 'ring' },
@@ -380,7 +384,7 @@ function drawItems() {
     g.font = '11px monospace'; if (hudFree(sx, sy)) { g.fillStyle = PAL[0]; g.fillText('Händler', sx + 1, sy + 1); g.fillStyle = PAL[14]; g.fillText('Händler', sx, sy); }
   }
 }
-const SHOP_W = 290, ROW = 38, SHOP_ROWS = 5, TAB_H = 30;
+const SHOP_W = 290, ROW = 38, SHOP_ROWS = 6, TAB_H = 30;
 // IT1: Laden mit Reitern je Platz; große Gegenstände kosten weniger, wenn das einfache Teil schon da ist (es wird verbaut).
 const SHOP_TABS = [['Tränke', null], ['Waffe', 'weapon'], ['Rüstung', 'armor'], ['Schuhe', 'boots'], ['Schmuck', 'ring']];
 let shopTab = 0;

@@ -52,8 +52,8 @@ const TALENTS = {
 function talText(h, k, v) {
   const S = skillsOf(h);
   const T = { dmgPct: '% Schaden', qPct: '% Schaden ' + S.Q.name, rPct: '% Schaden ' + S.R.name, crit: '% kritische Treffer', leech: '% Lebensraub',
-    acdPct: '% Angriffstempo', regen: ' Mana pro Sek.', hpPct: '% Leben', armor: '% weniger Schaden', healPct: '% Heilung', range: ' Reichweite',
-    speedPct: '% Tempo', cdPct: '% kürzere Abklingzeiten', freezePct: '% längeres Einfrieren', manaPct: '% Mana', petPct: '% stärkere Begleiter' };
+    acdPct: '% Angriffstempo', regen: ' Mana pro Sek.', hpPct: '% Leben', armor: ' Rüstung', healPct: '% Heilung', range: ' Reichweite',
+    speedPct: '% Tempo', cdPct: ' Zaubertempo', freezePct: '% längeres Einfrieren', manaPct: '% Mana', petPct: '% stärkere Begleiter' };
   return '+' + v + T[k];
 }
 const talOf = h => (h.tal && h.tal.length === 3 ? h.tal : (h.tal = [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]));

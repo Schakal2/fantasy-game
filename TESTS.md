@@ -637,3 +637,10 @@ Stories IT1, TR4 · v0.109
 3. Kämpfen: mit Blutklinge heilt jeder Treffer etwas.
 4. Truhe öffnen: gleiche Teile liegen auf einem Platz mit „×n“. „Überzählige verkaufen“ bringt Gold.
 5. Im Außenposten: Laden → „Gegenstände“ öffnet denselben Händler.
+
+## TP55 – Schadensrechnung wie in LoL (ca. 5 Min)
+Story SB1 · v0.110
+1. Truhe öffnen: unten stehen Rüstung, Magieresistenz, Zähigkeit, Durchschlag, Durchdringung, Krit, Zaubertempo.
+2. Dornenpanzer anlegen: Rüstung steigt um 40, Treffer von Orks machen sichtbar weniger Schaden.
+3. Schattendolch gegen einen Häuptling: Treffer machen mehr Schaden als mit dem Langschwert plus 6.
+4. Eisensohlen anlegen und vom Speer eines Häuptlings treffen lassen: die Verlangsamung endet früher.

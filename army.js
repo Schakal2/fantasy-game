@@ -23,7 +23,7 @@ function allyFight(u, dt) {
     if (t.building && u.st.bld) dmg *= u.st.bld;
     if (u.st.charge && u.lastT !== t) { dmg *= 2; floats.push({ x: u.x, y: u.y, h: 26, t: 0.7, txt: 'Ansturm!', c: 14 }); }
     u.lastT = t; dmg = Math.round(dmg);
-    if (u.st.root && u.rootT <= 0 && !t.building) { t.frozen = u.st.root.time; u.rootT = u.st.root.cd; }
+    if (u.st.root && u.rootT <= 0 && !t.building) { t.frozen = ccT(t, u.st.root.time); u.rootT = u.st.root.cd; }
     if (u.st.range > 30) shots.push({ x: u.x, y: u.y, h: 10, t, dmg, src: u, splash: u.st.splash, c: u.st.shot });
     else { hit(t, dmg, u); if (u.st.splash) splashHit(t, dmg, u, u.st.splash); }
   }

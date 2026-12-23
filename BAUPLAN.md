@@ -1349,6 +1349,22 @@ Als Spieler will ich auf der Minikarte sehen, wo die Wellen stehen und wo gekäm
   - Wildtiere sind nur noch kleine dunkle Punkte, damit der Krieg lesbar bleibt.
   - Die Wege des Kriegs sind als helle Linien zu sehen (aus LW1).
 
+### SB1 Schadensrechnung wie in LoL
+Als Spieler will ich, dass Schaden wie in LoL gerechnet wird, damit Rüstung, Magieresistenz, Durchschlag und Zähigkeit eine echte Wahl bei der Ausrüstung sind.
+- Status: OK (automatisch) (v0.110)
+- Quelle: LoL-Wiki (Armor, Armor penetration), per Websuche am 2026-12-23 gelesen; Zähigkeit, Zaubertempo und Krit 175 % aus meinem Wissen.
+- Prüfpunkte:
+  - Zwei Schadensarten plus absolut: physisch trifft auf Rüstung, magisch auf Magieresistenz. Magier, Beschwörer, Begleiter und die Wurfgeschosse der Häuptlinge sind magisch, alles andere physisch.
+  - Schaden = Rohschaden × 100 / (100 + Wert).
+  - Durchdringung in LoL-Reihenfolge: erst Prozent, dann fest. Durchschlag (Lethality) zählt × (0,6 + 0,4 × Level / 18). Nie unter 0.
+  - Zähigkeit (Tenacity) kürzt Verlangsamen, Betäuben und Festhalten um ihren Prozentwert, höchstens 60 %.
+  - Zaubertempo (Ability Haste): Abklingzeit = Grundzeit × 100 / (100 + Wert). Krit macht 175 % statt 200 %.
+  - Helden: Rüstung 20 + 2 je Level, Magieresistenz 20 + 1 je Level. Häuptlinge 40/30 und 30 % Zähigkeit, Türme und Hallen 40/40, große Wildtiere 50/20, Nahkampf-Vasallen 10/0.
+  - Gegenstände angepasst: Dornenpanzer 40 Rüstung, Eisensohlen 20 Rüstung + 30 % Zähigkeit, Geisterrobe 40 Magieresistenz, Mauerbrecher 30 % Durchdringung, Runenklinge 15 Magiedurchdringung, neu Schattendolch (15 Durchschlag).
+  - Das Truhenfenster zeigt unten die Kampfwerte des gewählten Helden.
+- Gemessen: 100 Schaden gegen Rüstung 0/50/100/200 → 100/67/50/33; 15 Durchschlag auf Level 1 gegen 50 Rüstung → 71; 30 % Durchdringung gegen 100 → 59; Zaubertempo 20: 5 s → 4,17 s; 30 % Zähigkeit: 2 s → 1,4 s.
+- Entscheidungen (von mir): Talente „Rüstung“ zählen jetzt als Punkte statt Prozent. Die Schmiede-Rüstung der Truppen bleibt in Prozent. Feste und prozentuale Rüstungssenkung am Ziel (LoL-Stufen 1 und 2) gibt es noch nicht, weil keine Fähigkeit sie nutzt.
+
 ### IT1 Große Gegenstände wie in einer MOBA
 Als Spieler will ich im Laden große Gegenstände mit eigener Rolle bauen, damit ich meinen Helden wie in LoL auf eine Spielweise ausrichten kann.
 - Status: OK (automatisch) (v0.109)

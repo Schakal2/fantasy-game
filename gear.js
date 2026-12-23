@@ -91,7 +91,7 @@ HOOKS.update.push(() => {
 const GS = 36, GP = 4;                             // Platzgröße, Abstand
 function gearLayout() {
   const w = Math.min(W - 12, 6 * (GS + GP) + 24), x = (W - w) / 2, cols = 6, ox = x + (w - cols * (GS + GP) + GP) / 2;
-  const h = 34 + 18 + GS + 18 + GS + 18 + 4 * (GS + GP) + 8 + 32 + 36 + 18 + SETS * 38 + 12, y = Math.max(8, (H - h) / 2);
+  const h = 34 + 18 + GS + 18 + GS + 18 + 4 * (GS + GP) + 8 + 32 + 36 + 18 + SETS * 38 + 12 + 44, y = Math.max(8, (H - h) / 2 - 34);
   let yy = y + 34;
   const L = { x, y, w, h, ox, close: [x + w - 34, y + 4, 30, 26] };
   L.eqY = yy + 16; yy += 18 + GS;
@@ -142,6 +142,10 @@ HOOKS.ui.push(() => {
   for (let i = 0; i < STASH; i++) { const r = cell(L, L.stY, i), n = ks[i] ? stash.filter(x => x === ks[i]).length : 0; drawSlot(r, ks[i], 0);
     if (n > 1) { g.textAlign = 'right'; g.font = 'bold 10px monospace'; g.fillStyle = PAL[0]; g.fillText('×' + n, r[0] + r[2] - 1, r[1] + r[3] - 5); g.fillStyle = PAL[15]; g.fillText('×' + n, r[0] + r[2] - 2, r[1] + r[3] - 6); } }
   btn(L.sell, spareGold() ? 'Überzählige verkaufen (+' + spareGold() + ' Gold)' : 'Nichts überzählig', spareGold() > 0);
+  g.textAlign = 'center'; g.fillStyle = PAL[10]; g.font = '10px monospace';   // SB1: Kampfwerte des Helden
+  g.fillText('Rüstung ' + Math.round(h.armor) + ' · Magieres. ' + Math.round(h.mr) + ' · Zähigkeit ' + h.ten + ' %', L.x + L.w / 2, L.y + L.h - 40);
+  g.fillText('Durchschlag ' + h.leth + ' · Durchdr. ' + h.apenPct + ' % · Krit ' + h.crit + ' %', L.x + L.w / 2, L.y + L.h - 26);
+  g.fillText('Magiedurchdringung ' + h.mpen + ' · Zaubertempo ' + mod(h, 'cdPct'), L.x + L.w / 2, L.y + L.h - 12);
   btn(L.drop, 'Alles ablegen (Tränke bleiben)', h.inv.some(id => !ITEMS[id].use));
   for (let n = 0; n < SETS; n++) {
     const B = setBtns(L, n), s = h.sets[n];

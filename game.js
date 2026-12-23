@@ -1,7 +1,7 @@
 // Fantasy – Stufe 1. Reines JS + Canvas, kein Build.
 'use strict';
 
-const VERSION = 'v0.109';
+const VERSION = 'v0.110';
 
 // DawnBringer 16 (freie Palette). Index -> Farbe.
 const PAL = ['#140c1c', '#442434', '#30346d', '#4e4a4e', '#854c30', '#346524', '#d04648', '#757161',
@@ -797,9 +797,27 @@ function updateMusic() {
 }
 // ---------- Treffer-Effekte ----------
 const floats = [];        // aufsteigende Schadenszahlen {x, y, t, txt, c}
+// SB1: Schadensrechnung wie in LoL. Physischer Schaden trifft auf Rüstung, magischer auf Magieresistenz:
+// Schaden = Rohschaden × 100 / (100 + Wert). Durchdringung: erst Prozent, dann fest (Durchschlag = Lethality × (0,6 + 0,4 × Level / 18)), nie unter 0.
+let dtype = null;                                   // 'm' magisch, 'p' physisch, 't' absolut – überschreibt die Art der Quelle für den nächsten Treffer
+function defOf(t) {                                 // [Rüstung, Magieresistenz] für alles ohne eigene Werte
+  if (t.ohero) return [40, 30];
+  if (t.type === 'otower' || t.r && typeof foeStructs !== 'undefined' && foeStructs.includes(t)) return [40, 40];
+  if (t.enemy && t.minion) return [t.ranged ? 0 : 10, 0];
+  if (t.enemy && t.maxHp >= 400) return [50, 20];
+  return [0, 0];
+}
+const TEN_MAX = 60;
+const ccT = (t, s) => s * (1 - Math.min(TEN_MAX, t.ten ?? (t.ohero ? 30 : 0)) / 100);   // Zähigkeit kürzt Verlangsamen, Betäuben, Festhalten
+function mitigate(t, dmg, src) {
+  const ty = dtype || (src && src.magic ? 'm' : 'p'); if (ty === 't') return dmg;
+  const m = ty === 'm', d = defOf(t); let a = m ? (t.mr ?? d[1]) : (t.armor ?? d[0]);
+  if (a > 0 && src) { a *= 1 - ((m ? src.mpenPct : src.apenPct) || 0) / 100; a = Math.max(0, a - (m ? (src.mpen || 0) : (src.leth || 0) * (0.6 + 0.4 * (src.lvl || 1) / 18))); }
+  return a ? Math.max(1, Math.round(dmg * 100 / (100 + a))) : dmg;
+}
 function hit(t, dmg, src, crit) {
   if (t.hp <= 0) return;
-  if (!t.enemy && t.armor) dmg = Math.max(1, Math.round(dmg * (1 - t.armor / 100)));   // Rüstungs-Talente
+  dmg = mitigate(t, dmg, src);
   if (t.ally && t.kind !== 'worker' && UPG.armor) dmg = Math.max(1, Math.round(dmg * (1 - UPG.armor / 10)));   // Schmiede: Rüstung
   if (t.ally && t.wall) dmg = Math.max(1, Math.round(dmg * 0.6));   // Schildwall der Zwerge (RA2)
   if (t.enemy && src && src.leech) src.hp = Math.min(src.maxHp, src.hp + dmg * src.leech / 100);   // Lebensraub

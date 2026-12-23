@@ -264,7 +264,7 @@ function summonPet(h, S) {
     if (old.length + i >= S.max) { const o = old.shift(); if (o) o.hp = 0; }        // voll: der älteste geht
     const [x, y] = nearFree(h.x + Math.cos(facing(h) + (i - (S.n - 1) / 2) * 1.2) * 16, h.y + Math.sin(facing(h) + (i - (S.n - 1) / 2) * 1.2) * 16);
     const hp = Math.round(P.hp(h.lvl) * k);
-    mins.push({ kind: S.pet, model: MODEL[S.pet], pet: true, owner: h, side: 0, ranged: P.ranged, x, y, tx: null, ty: null, speed: P.speed, hp, maxHp: hp,
+    mins.push({ kind: S.pet, model: MODEL[S.pet], pet: true, magic: true, owner: h, side: 0, ranged: P.ranged, x, y, tx: null, ty: null, speed: P.speed, hp, maxHp: hp,
       st: { hp, dmg: P.dmg(h.lvl) * k, range: P.range, cd: P.cd, speed: P.speed, shot: 12 }, cool: 0.3, swing: 0, face: 1, anim: 0, rd: facing(h), life: S.life, tc: h.tc,
       onDeath() { this.gone = true; } });
     rings.push({ x, y, r: 10, t: 0.5, c: 12 });
