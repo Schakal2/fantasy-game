@@ -629,3 +629,11 @@ Story HK1 · v0.107
 3. Hat er wenig Leben: „↩ zieht sich zurück“, kurz darauf kommt er wieder.
 4. Den anderen Helden oben links antippen: er gehorcht sofort wieder dir, der bisherige kämpft jetzt selbst.
 5. Menü → „Helden-Eigenleben: an (ausschalten)“: der freie Held bleibt stehen wie früher.
+
+## TP54 – Große Gegenstände und Truhe (ca. 6 Min)
+Stories IT1, TR4 · v0.109
+1. Zum Händler am Lager: oben sind Reiter (Tränke, Waffe, Rüstung, Schuhe, Schmuck).
+2. Langschwert kaufen, dann steht die Blutklinge grün für 330 statt 450 da. Kaufen: das Schwert ist weg, die Blutklinge angelegt.
+3. Kämpfen: mit Blutklinge heilt jeder Treffer etwas.
+4. Truhe öffnen: gleiche Teile liegen auf einem Platz mit „×n“. „Überzählige verkaufen“ bringt Gold.
+5. Im Außenposten: Laden → „Gegenstände“ öffnet denselben Händler.

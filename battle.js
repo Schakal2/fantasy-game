@@ -587,6 +587,7 @@ panelSpec = function () {
       btns: [...Object.keys(LADEN).map(k => ({ label: LADEN[k][2], sub: h.shop[k] >= LADEN_MAX ? 'voll' : shopCost(h.shop[k]) + ' Gold · ' + h.shop[k] + '/' + LADEN_MAX, ok: h.shop[k] < LADEN_MAX && gold >= shopCost(h.shop[k]), fn: () => shopBuy(h, k) })),
         ...(pc && pc.own ? [{ label: '▲ ' + pc.name + ' ausbauen', sub: pc.lvl >= CITY_MAX ? 'Stufe ' + CITY_MAX + ' (voll)' : 'Stufe ' + pc.lvl + ' → ' + (pc.lvl + 1) + ' · ' + cityUp(pc) + ' Gold', ok: pc.lvl < CITY_MAX && gold >= cityUp(pc),
           fn: () => { gold -= cityUp(pc); cityLevel(pc, 1); sfx('win'); floats.push({ x: pc.post.x, y: pc.post.y, h: 40, t: 1.6, txt: pc.name + ' Stufe ' + pc.lvl, c: 13 }); saveCities(); } }] : []),
+        { label: 'Gegenstände', sub: 'Waffen, Rüstung …', ok: true, fn: () => { pick = null; shopTab = 1; shopOpen = true; } },
         { label: '✕', ok: true, fn: () => { pick = null; } }] }; }
   if (!pick || !pick.city) return _panelB();
   const c = pick.city, f = frontOf(c), alive = cityAlive(c), tw = c.towers.filter(t => t.hp > 0 && foeStructs.includes(t)).length;

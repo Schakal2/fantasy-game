@@ -1349,6 +1349,27 @@ Als Spieler will ich auf der Minikarte sehen, wo die Wellen stehen und wo gekäm
   - Wildtiere sind nur noch kleine dunkle Punkte, damit der Krieg lesbar bleibt.
   - Die Wege des Kriegs sind als helle Linien zu sehen (aus LW1).
 
+### IT1 Große Gegenstände wie in einer MOBA
+Als Spieler will ich im Laden große Gegenstände mit eigener Rolle bauen, damit ich meinen Helden wie in LoL auf eine Spielweise ausrichten kann.
+- Status: OK (automatisch) (v0.109)
+- Prüfpunkte:
+  - 13 neue Gegenstände mit eigenen Namen, je Platz 3–4: Blutklinge, Windschneide, Mauerbrecher, Runenklinge · Dornenpanzer, Trollherz, Geisterrobe · Eilstiefel, Eisensohlen, Zauberschuhe · Phönixfeder, Blutrubin, Quellstein.
+  - Neue Werte: Lebensraub, Krit, Angriffstempo, Rüstung, Zaubertempo, Mana je s, Heilung je s, Schaden gegen Gebäude, Dornen, einmal wieder aufstehen (alle 3 min).
+  - Bauen wie in LoL: Ein großer Gegenstand kostet weniger, wenn das einfache Teil (Langschwert, Kettenhemd, Stiefel, Manaring) angelegt, im Rucksack oder in der Truhe ist; das Teil wird verbaut. Der Preis steht dann grün da.
+  - Der Händler hat Reiter: Tränke, Waffe, Rüstung, Schuhe, Schmuck. Im Laden des Außenpostens öffnet „Gegenstände“ denselben Händler.
+  - Große Gegenstände haben eine gelbe Ecke im Symbol.
+- Gemessen: Blutklinge 450 → 330 mit Schwert; Schaden 10 → 24; Windschneide Angriffszeit 1,0 → 0,75 s; Dornen 40 Schaden → 10 zurück; Phönixfeder fängt einen tödlichen Treffer ab (84/210 Leben), den zweiten nicht; Trollherz 100 → 195 Leben in 5 s; Mauerbrecher 100 → 146 am Turm.
+- Entscheidungen (von mir): eigene Namen und Wirkungen, kein Nachbau von LoL-Gegenständen. Es bleibt bei 4 Plätzen. Der selbst kämpfende Held kauft nichts (Julian).
+
+### TR4 Truhe wird nicht mehr voll
+Als Spieler will ich, dass die Truhe gleiche Teile stapelt, damit sie nicht nach kurzer Zeit voll ist.
+- Status: OK (automatisch) (v0.109)
+- Prüfpunkte:
+  - Ein Platz je Sorte mit Anzahl („×5“). Voll erst bei 24 verschiedenen Sorten (es gibt 19).
+  - Knopf „Überzählige verkaufen“: 2 je Sorte bleiben, der Rest bringt den halben Preis.
+  - Voller Rucksack: aufgehobene Ausrüstung geht direkt in die Truhe.
+- Gemessen: 45 Teile in 2 Sorten passen; Verkauf +2400 Gold, Rest 4.
+
 ### HK1 Eigenleben der Helden
 Als Spieler will ich, dass die Helden, die ich gerade nicht spiele, im Krieg selbst kämpfen, damit nicht nur einer kämpft und wir gewinnen können.
 - Status: OK (automatisch) (v0.107)
